@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import {themedStyles, cardShadow, radii} from '../theme';
+import {themedStyles, cardShadow, radii, rtl} from '../theme';
 
 interface CardProps {
   children: ReactNode;
@@ -27,6 +27,7 @@ export function Card({ children, style, padded = true, tone = 'surface' }: CardP
 
 const styles = themedStyles((c) => ({
   card: {
+    ...rtl,
     backgroundColor: c.surface,
     borderRadius: radii.lg,
     borderWidth: StyleSheet.hairlineWidth,

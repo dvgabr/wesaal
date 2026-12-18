@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 
 import { MEMORY_TAGS, type Memory, type MemoryTag } from '../store/types';
-import {themedStyles, colors, fonts, radii} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -182,14 +182,16 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
 const styles = themedStyles((c) => ({
   overlay: {
     flex: 1,
+    ...rtl,
     backgroundColor: 'rgba(30, 41, 38, 0.32)',
     justifyContent: 'flex-end',
-    direction: 'rtl',
   },
   sheetWrap: {
     width: '100%',
+    ...rtl,
   },
   sheet: {
+    ...rtl,
     backgroundColor: c.background,
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,
@@ -252,7 +254,7 @@ const styles = themedStyles((c) => ({
   removeImage: {
     position: 'absolute',
     top: 8,
-    start: 8,
+    right: 8,
     width: 26,
     height: 26,
     borderRadius: 13,

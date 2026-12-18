@@ -19,7 +19,7 @@ import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { SadaqahQuickCard } from '../../src/components/SadaqahQuickCard';
 import { TasbihCard } from '../../src/components/TasbihCard';
-import { ROTATING_DUAS, duaReference, formatDua } from '../../src/data/duas';
+import { ROTATING_DUAS, formatDua } from '../../src/data/duas';
 import { useDuaRotation } from '../../src/hooks/useDuaRotation';
 import { useActiveMemorial, useActiveTasbih, useMemorialStore } from '../../src/store/useMemorialStore';
 import {themedStyles, colors, fonts} from '../../src/theme';
@@ -251,7 +251,6 @@ export default function HomeScreen() {
 
         <DuaCard
           text={duaText}
-          source={rotating ? duaReference(rotating, memorial?.gender ?? 'male') || undefined : undefined}
           copied={copied}
           onNext={() => rotateDua(true)}
           onCopy={handleCopy}
@@ -270,7 +269,6 @@ export default function HomeScreen() {
         visible={cardOpen}
         text={duaText}
         name={memorial?.name ?? ''}
-        source={rotating ? duaReference(rotating, memorial?.gender ?? 'male') || undefined : undefined}
         dateLabel={passingLabel}
         onClose={() => setCardOpen(false)}
       />

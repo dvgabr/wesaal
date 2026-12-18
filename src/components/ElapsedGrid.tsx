@@ -103,6 +103,7 @@ const styles = themedStyles((c) => ({
     color: c.primary,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
+    writingDirection: 'rtl',
   },
   label: {
     fontFamily: fonts.medium,

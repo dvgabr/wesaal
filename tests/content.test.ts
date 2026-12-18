@@ -214,6 +214,7 @@ check('one dua category remains', CATEGORIES.length === 1 && CATEGORIES[0]?.key 
 check('no daily adhkar shipped', DUAS.every((dua) => dua.category === 'comprehensive'));
 check('no charity list shipped', !DUAS.some((dua) => dua.id.startsWith('s')), DUAS.map((dua) => dua.id).join(','));
 check('dua ids are unique', new Set(DUAS.map((dua) => dua.id)).size === DUAS.length);
+check('at least 50 duas ship', DUAS.length >= 50, String(DUAS.length));
 check('five share cards', SHARE_CARDS.length === 5, String(SHARE_CARDS.length));
 for (const card of SHARE_CARDS) {
   check(`share card ${card.id} has no gender tokens`, !card.text.includes('{'), card.text.slice(0, 40));

@@ -314,7 +314,7 @@ const styles = themedStyles((c) => ({
     writingDirection: 'rtl',
     paddingHorizontal: 16,
   },
-  fabWrap: { position: 'absolute', end: 20, bottom: 20 },
+  fabWrap: { position: 'absolute', left: 20, bottom: 20 },
   fab: {
     width: 56,
     height: 56,

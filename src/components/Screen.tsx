@@ -25,6 +25,7 @@ export function Screen({ children, style, edges = ['top'] }: ScreenProps) {
 const styles = themedStyles((c) => ({
   safe: {
     flex: 1,
+    ...rtl,
     backgroundColor: c.background,
   },
   inner: {

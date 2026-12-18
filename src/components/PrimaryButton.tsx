@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import {themedStyles, colors, fonts, radii} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl} from '../theme';
 import { PressableScale } from './PressableScale';
 
 interface PrimaryButtonProps {
@@ -67,6 +67,7 @@ const styles = themedStyles((c) => ({
     borderColor: c.primarySoft,
   },
   content: {
+    ...rtl,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,

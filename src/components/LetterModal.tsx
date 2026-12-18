@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Letter } from '../store/types';
-import {themedStyles, colors, fonts, radii} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl} from '../theme';
 import { Field } from './Field';
 import { IconButton } from './IconButton';
 import { PrimaryButton } from './PrimaryButton';
@@ -117,12 +117,13 @@ export function LetterModal({ visible, letter, onClose, onSave, onDelete }: Lett
 const styles = themedStyles((c) => ({
   overlay: {
     flex: 1,
+    ...rtl,
     backgroundColor: 'rgba(30, 41, 38, 0.32)',
     justifyContent: 'flex-end',
-    direction: 'rtl',
   },
-  sheetWrap: { width: '100%' },
+  sheetWrap: { width: '100%', ...rtl },
   sheet: {
+    ...rtl,
     backgroundColor: c.background,
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,

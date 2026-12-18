@@ -116,6 +116,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.primary,
+    textAlign: 'right',
     writingDirection: 'rtl',
   },
   editButton: {

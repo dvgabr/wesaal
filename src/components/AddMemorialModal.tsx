@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RELATIONSHIPS } from '../data/relationships';
 import { genderFromRelationship } from '../store/useMemorialStore';
 import type { Gender, Memorial } from '../store/types';
-import {themedStyles, colors, fonts, radii} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl} from '../theme';
 import { formatHijri, hijriCalendar } from '../utils/hijri';
 import { DateField } from './DateField';
 import { Dropdown } from './Dropdown';
@@ -199,12 +199,13 @@ const styles = themedStyles((c) => ({
   // Sheets live outside `Screen`, so they carry the direction themselves.
   overlay: {
     flex: 1,
+    ...rtl,
     backgroundColor: 'rgba(30, 41, 38, 0.32)',
     justifyContent: 'flex-end',
-    direction: 'rtl',
   },
   sheetWrap: { flex: 1, width: '100%', justifyContent: 'flex-end' },
   sheet: {
+    ...rtl,
     backgroundColor: c.background,
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,

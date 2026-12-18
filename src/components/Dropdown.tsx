@@ -2,7 +2,7 @@ import { Check, ChevronDown } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import {themedStyles, colors, fonts, radii} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl} from '../theme';
 
 export interface DropdownOption {
   value: string;
@@ -97,7 +97,7 @@ export function Dropdown({
 }
 
 const styles = themedStyles((c) => ({
-  block: { gap: 6 },
+  block: { ...rtl, gap: 6 },
   label: {
     fontFamily: fonts.semibold,
     fontSize: 13,

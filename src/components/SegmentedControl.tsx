@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import {themedStyles, fonts, radii} from '../theme';
+import {themedStyles, fonts, radii, rtl} from '../theme';
 import { PressableScale } from './PressableScale';
 
 interface Segment<T extends string> {
@@ -56,6 +56,7 @@ export function SegmentedControl<T extends string>({
 
 const styles = themedStyles((c) => ({
   track: {
+    ...rtl,
     flexDirection: 'row',
     backgroundColor: c.tile,
     borderRadius: radii.pill,

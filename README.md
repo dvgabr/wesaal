@@ -144,11 +144,16 @@ src/
 - **Sharing.** The share sheet offers the text as a copy and as a picture. It
   starts from the dua on screen and can switch to the general cards (لأمي،
   لأبي، لأخي، لأختي، لمن أحب), which are fixed, already-gendered prayers for
-  anyone — not tied to the memorial stored on the device. Every card carries
-  «وصال» and «© وصال», and the copied text ends with the same line, so a
-  shared prayer keeps its source. The capture is `react-native-view-shot`, so
-  it is a device feature: on the web the sheet previews the card and shares
-  the text instead, and says so.
+  anyone — not tied to the memorial stored on the device. The card's header
+  shows the app icon, the name «وصال», and the slogan «حتى لا ينقطع أثرهم»,
+  above «دعاء لـ…» (no «في ذكرى» line); «© وصال» stays centred at the bottom,
+  and the copied text ends with the same line, so a shared prayer keeps its
+  source. The card comes in a 9:16 status shape or a 1:1 square, with four
+  fixed palettes (زمردي، ورقي، ليلي، ذهبي) so the exported picture does not
+  depend on the app's active theme. The prayer is centred in a larger fitted
+  type size before `captureRef` renders at 1080×1920 or 1080×1080. The capture
+  is `react-native-view-shot`, so it is a device feature: on the web the sheet
+  previews the card and shares the text instead, and says so.
 
 ## Content sourcing
 
@@ -157,18 +162,23 @@ transmitted Arabic wording before it shipped:
 
 - Sahih Muslim 963a - «اللهم اغفر له وارحمه وعافه واعف عنه…» (complete, with the
   «وزوجًا خيرًا من زوجه» clause restored).
-- Sahih Muslim 920a - «اللهم ارفع درجته في المهديين…» (an excerpt; labelled
-  «مقتطف من الحديث» in the app).
+- Sahih Muslim 920a - «اللهم ارفع درجته في المهديين…» (an excerpt).
 - Sunan Abi Dawud 3202 - «اللهم إن فلان بن فلان في ذمتك وحبل جوارك…» (complete,
   including «وأنت أهل الوفاء والحمد»).
 - Sunan Abi Dawud 3201 - «اللهم لا تحرمنا أجره ولا تضلنا بعده».
 - Jami' at-Tirmidhi 1024 - «اللهم اغفر لحينا وميتنا…» (this ordering is
   Tirmidhi's, so the attribution is Tirmidhi alone).
 
-Everything else is a common supplication with no attribution. The daily adhkar
-list and the charity list are no longer shipped. No
-translation was presented as a quotation. A scholar's review is still worth
-having before release.
+The sources and provenance labels remain in `src/data/duas.ts` for content
+auditing, but the app ignores them: the duas list, the home card, and the
+share card show no source or fidelity label, and shared text leaves them out.
+
+The Qur'anic supplications (سورة إبراهيم: ٤١, الحشر: ١٠, البقرة: ٢٠١ و١٢٧
+و١٢٨, آل عمران: ٨, الأعراف: ١٢٦, يونس: ٨٥-٨٦) are quoted verbatim with their
+surah and ayah references. The remaining duas are common supplications with
+no attribution. The daily adhkar list and the
+charity list are no longer shipped. No translation was presented as a
+quotation. A scholar's review is still worth having before release.
 
 ## Tests
 

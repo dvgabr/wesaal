@@ -3,6 +3,7 @@
  * without a device.
  */
 export const SHARE_BRAND = 'وصال';
+export const SHARE_SLOGAN = 'حتى لا ينقطع أثرهم';
 export const SHARE_COPYRIGHT = '© وصال';
 
 /**

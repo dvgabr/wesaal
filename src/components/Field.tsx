@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {Platform, Text, TextInput, View, type KeyboardTypeOptions, type TextStyle} from 'react-native';
 
-import {themedStyles, colors, fonts, radii} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl} from '../theme';
 
 interface FieldProps {
   label: string;
@@ -58,6 +58,7 @@ export function Field({
 
 const styles = themedStyles((c) => ({
   wrapper: {
+    ...rtl,
     gap: 8,
   },
   label: {
