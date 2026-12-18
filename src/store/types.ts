@@ -1,0 +1,92 @@
+export type Gender = 'male' | 'female';
+
+export interface UserProfile {
+  name: string;
+  gender: Gender;
+}
+
+export interface Memorial {
+  id: string;
+  name: string;
+  relationship: string;
+  gender: Gender;
+  /** ISO calendar date: yyyy-mm-dd */
+  dateOfDeath: string;
+  createdAt: string;
+}
+
+export type MemoryTag = 'moment' | 'advice' | 'food' | 'photo' | 'other';
+
+export interface Memory {
+  id: string;
+  memorialId: string;
+  title: string;
+  body: string;
+  createdAt: string;
+  tag: MemoryTag;
+  imageUri?: string | null;
+}
+
+export interface Letter {
+  id: string;
+  memorialId: string;
+  title: string;
+  body: string;
+  createdAt: string;
+}
+
+export type SadaqahKind = 'money' | 'water' | 'food' | 'quran';
+
+export interface SadaqahEntry {
+  id: string;
+  memorialId: string;
+  kind: SadaqahKind;
+  note: string;
+  /** Qur'an log only: how many juz were completed. */
+  juz?: number;
+  createdAt: string;
+}
+
+export interface TasbihCount {
+  session: number;
+  overall: number;
+}
+
+export interface QuietHours {
+  enabled: boolean;
+  fromHour: number;
+  toHour: number;
+}
+
+export interface NotificationSettings {
+  enabled: boolean;
+  thresholdDays: number;
+  permission: 'unknown' | 'granted' | 'denied' | 'unavailable';
+  quietHours: QuietHours;
+  /** A time the user sets themselves; the app never computes prayer times. */
+  fridayReminder: { enabled: boolean; hour: number; minute: number };
+  anniversaryEnabled: boolean;
+}
+
+export type ThemeName = 'light' | 'night';
+
+export interface BiometricSettings {
+  enabled: boolean;
+  /** Set when the device has no usable biometrics, so the UI can explain it. */
+  unavailable: boolean;
+}
+
+export const MEMORY_TAGS: { key: MemoryTag; label: string }[] = [
+  { key: 'moment', label: 'موقف مضحك' },
+  { key: 'advice', label: 'نصيحة منه' },
+  { key: 'food', label: 'أكلة بيحبها' },
+  { key: 'photo', label: 'صورة قديمة' },
+  { key: 'other', label: 'ذكرى' },
+];
+
+export const SADAQAH_KINDS: { key: SadaqahKind; label: string }[] = [
+  { key: 'money', label: 'صدقة' },
+  { key: 'water', label: 'سقيا ماء' },
+  { key: 'food', label: 'إطعام' },
+  { key: 'quran', label: 'ختمة قرآن' },
+];

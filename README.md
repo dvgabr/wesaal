@@ -1,0 +1,218 @@
+# ذكرى — تطبيق تذكار هادئ
+
+A calm, Arabic-first (RTL) memorial app built with Expo + TypeScript + Expo Router.
+It counts the time since a passing, offers gender-aware supplications, keeps an
+istighfar tasbih, stores memories, and sends gentle local reminders when the app
+has not been opened for a while.
+
+## Running it
+
+```bash
+npm install
+npx expo start          # Expo Go / dev client on a phone
+npx expo export --platform web --output-dir dist   # static web preview
+```
+
+Everything runs locally. There is no backend, no account and no network call:
+the store persists to AsyncStorage under `memorial-app-storage-v2`. A
+`dhikra-store-v1` install is read once and carried forward (see below).
+
+## Store
+
+`src/store/useMemorialStore.ts` is the single source of truth, persisted to
+AsyncStorage under `memorial-app-storage-v2`:
+
+- `memorials[]` + `activeMemorialId` + `useActiveMemorial()`
+- per-memorial tasbih (`tasbihByMemorial`), memories, letters, sadaqah entries
+- `remembranceDays` per memorial: the local days on which something was done for
+  that person, counted once per day and never reset with a warning
+- `hasHydrated` guard for the router
+- `addMemorial`, `updateMemorial`, `deleteMemorial`, `setActiveMemorial`,
+  `incrementTasbih`, `resetSessionTasbih`, `addMemory`, `deleteMemory`, and the
+  letters / sadaqah / theme / notification actions
+
+`src/store/migrate.ts` carries a `dhikra-store-v1` install forward on first
+launch (one inline deceased becomes one memorial, the single tasbih counter
+becomes that memorial's counter, memories are attached to it). The old key is
+left untouched rather than deleted.
+
+`restoreFromBackup` validates the whole payload with
+`src/utils/backupSchema.ts` first and writes in one `set`. A partial or foreign
+file is rejected with the list of problems and the live state is never touched.
+
+## The elapsed grid
+
+The six cells are one duration, cut into parts, not six separate totals. The
+date of passing is a calendar date, so the count starts at local midnight of
+that day:
+
+| cell | what it holds |
+| --- | --- |
+| سنة / شهر | whole calendar years, then whole months, clamped to real month lengths |
+| يوم | the whole days left after the month carry (0-30) |
+| ساعة / دقيقة / ثانية | the elapsed time since midnight of today, split up (0-23 / 0-59 / 0-59) |
+
+`src/utils/time.ts` does the arithmetic in calendar days, so a 23- or 25-hour
+daylight-saving day still counts as one day. The clock cells are a straight
+timestamp subtraction, so they only move forward: on the 25-hour day the hours
+cell reads 24 during the repeated hour rather than restarting at 23.
+`tests/time.test.ts` pins the carries, the month-end clamps, the leap-day anchor
+and the DST cases.
+
+## Themes
+
+`src/theme/index.ts` holds two palettes with the same keys: Calm Ivory and Soft
+Night (a warm charcoal-green, never pure black). `colors` and `typography` read
+the active palette when they are used, and `themedStyles` rebuilds a screen's
+style sheet when the theme flips, so no screen has to know which theme it is in.
+Contrast is measured, not eyeballed: every text pair clears 4.5:1 in both themes.
+
+## The screen lock
+
+«قفل الشاشة ببصمة الجهاز» (Settings) locks the memories and letters screens with
+the device's own biometrics. It is not encryption and does not touch the backup
+file, which has its own password. It fails closed: a cancel, an error or a
+device with no enrolled biometric leaves the screen locked, and the toggle
+refuses to turn on when the device cannot do it.
+
+## Structure
+
+```
+app/
+  _layout.tsx          fonts, RTL, splash, onboarding gate (Stack.Protected)
+  onboarding.tsx       two-step first-launch flow
+  settings.tsx         profile, deceased details, reminders
+  (tabs)/
+    _layout.tsx        tabs with a custom RTL tab bar
+    index.tsx          home: elapsed grid, rotating dua, tasbih
+    duas.tsx           three categories, favourites, «قرأته» counter
+    memories.tsx       journal list + add/edit modal
+src/
+  components/          ElapsedGrid, DuaCard, TasbihCard, MemoryCard, UnsentLetterCard,
+                       SadaqahCard, LetterModal, MemoryModal, OnboardingSteps,
+                       MemorialSwitcher, AddMemorialModal, Dropdown,
+                       GentleStreakBanner, ShareableDuaCard, UI kit
+  data/                duas.ts (curated supplications), relationships.ts
+  hooks/               useDuaRotation, useReminders
+  store/               Zustand store persisted to AsyncStorage
+  theme/               colours, typography, spacing, radii, elevation
+  utils/               time.ts, text.ts (gender tokens), hijri.ts, remembrance.ts,
+                       biometrics.ts, backupCrypto.ts, backupSchema.ts,
+                       memorialCopy.ts, notifications.ts, share.ts, haptics.ts, rtl.ts
+```
+
+## Design decisions worth knowing
+
+- **Gender tokens.** Dua templates carry `{himHer}`, `{hu}`, `{was}`, `{who}`,
+  `{name}`; `genderize()` in `src/utils/text.ts` resolves them from the
+  relationship picked at onboarding, so no copy is ever half-masculine.
+  «أخرى» asks for the form explicitly instead of guessing.
+- **Elapsed grid.** Years / months / days are a non-overlapping calendar
+  decomposition of the time since the date of passing; hours, minutes and
+  seconds are the elapsed time since local midnight, which is what makes the
+  grid tick every second on a date-only input. The card says so in one line
+  under the grid.
+- **RTL.** `I18nManager.forceRTL` is set at startup, and every screen also
+  declares `direction: 'rtl'`, so the first launch is mirrored before the
+  native flag takes effect on the next cold start.
+- **Reminders.** On launch and whenever the app goes to the background, pending
+  reminders are cancelled and six are queued (one per threshold interval, at
+  10:00 local). This is a local-only stand-in for "has not opened the app for X
+  days" — there is no server, so nothing can fire while the OS has suspended
+  the app except the already-queued local notifications.
+
+## Content sourcing
+
+Every hadith attribution in `src/data/duas.ts` was checked against the
+transmitted Arabic wording before it shipped:
+
+- Sahih Muslim 963a - «اللهم اغفر له وارحمه وعافه واعف عنه…» (complete, with the
+  «وزوجًا خيرًا من زوجه» clause restored).
+- Sahih Muslim 920a - «اللهم ارفع درجته في المهديين…» (an excerpt; labelled
+  «مقتطف من الحديث» in the app).
+- Sunan Abi Dawud 3202 - «اللهم إن فلان بن فلان في ذمتك وحبل جوارك…» (complete,
+  including «وأنت أهل الوفاء والحمد»).
+- Sunan Abi Dawud 3201 - «اللهم لا تحرمنا أجره ولا تضلنا بعده».
+- Jami' at-Tirmidhi 1024 - «اللهم اغفر لحينا وميتنا…» (this ordering is
+  Tirmidhi's, so the attribution is Tirmidhi alone).
+
+Everything else is a common supplication with no attribution, and the daily
+adhkar carry practice notes only where the note is itself established. No
+translation was presented as a quotation. A scholar's review is still worth
+having before release.
+
+## Tests
+
+```bash
+npm test            # content + crypto + migration + import validation
+npm run typecheck   # app types and test types
+```
+
+Covers: backup encryption (round trip, wrong password, tampered payload,
+swapped nonce, unknown version, foreign file, short password, fresh salt and
+nonce per export), Hijri conversion and anniversary search, every reminder line
+in all four gender combinations, every dua in both genders, and the provenance
+labels.
+
+## Backup: what it does and does not contain
+
+`src/utils/backupCrypto.ts` encrypts the backup payload with AES-256-GCM and a
+PBKDF2-SHA256 key (120k iterations) derived from the user's password, with a
+fresh 16-byte salt and 12-byte nonce per export, in a versioned file. Decryption
+authenticates the ciphertext, so a wrong password and a modified file both fail
+loudly. Nothing leaves the device.
+
+Photos attached to memories are **not** in the backup: a memory stores a local
+file URI, and the image bytes are not serialised. Restoring on another device
+brings back every text field, memorial, tasbih count, sadaqah entry and letter,
+and leaves those memories without their image. The app must say so at export
+time rather than implying a complete backup.
+
+## Hijri dates
+
+`src/utils/hijri.ts` prefers the platform's Umm al-Qura calendar through Intl and
+falls back to the tabular arithmetic calendar when the runtime has no such
+calendar. The fallback can differ from Umm al-Qura by a day, and
+`hijriCalendar()` reports which one is in use so the UI can say so.
+
+Prayer-time reminders are not computed: the app does not know local prayer or
+iqamah times, so a "golden hour" reminder is only offered as a time the user
+sets from their own mosque timetable.
+
+## Verified
+
+- `npx tsc --noEmit` passes with `strict`, `noUnusedLocals`, `noUncheckedIndexedAccess`.
+- Every screen renders and navigates in the web export (same components, same
+  store) at 402×874; screenshots in `screenshots/`.
+- Onboarding → home → duas → memories → settings flows, memory create/read,
+  favourites and the gender-aware copy were exercised in that render.
+- Tasbih, asserted one tap at a time from clean storage: 0 → 1 → 2, reset
+  clears the session (0) and keeps the all-time total (2), and a reload keeps
+  both values.
+- Gender, asserted both ways: with a male deceased the duas read «اغفر له
+  وارحمه»; after switching the relationship to «أم» they read «اغفر لها
+  وارحمها», with the reminder preview switching to «لا تنسيني يا أحمد.. ادعي لي
+  اليوم» - a female speaker addressing the male user.
+- No personal data ships prefilled: a cleared store opens on onboarding with
+  user null, deceased null, no memories and a zero tasbih.
+- `npx expo install --check` reports dependencies up to date (react and
+  react-dom are pinned to the same 19.3.0 the SDK expects; a 19.3.1 mismatch
+  breaks the web render with React error #527).
+
+## Still to build
+
+Soft Night palette applied to the screens (the toggle persists the choice
+today), the memorial switcher and add/edit memorial sheet, the shareable dua
+image card, the biometrics screen gate, and the backup/restore screens. The
+modules they depend on are already in place and tested: the store actions, the
+AES-GCM backup crypto, the import validator, the Hijri utilities and the
+reminder pool.
+
+## Not verified (needs a real device)
+
+- Local notification delivery, permission prompts and the OS-level behaviour of
+  the queued reminders. The code paths are written and guarded, but nothing was
+  observed on iOS or Android.
+- Native date picker, haptics, and image picker.
+- The native build itself (`eas build` / `expo run:ios` / `expo run:android`)
+  was not run in this environment.

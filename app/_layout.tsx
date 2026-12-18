@@ -1,0 +1,87 @@
+import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
+import {
+  Cairo_400Regular,
+  Cairo_500Medium,
+  Cairo_600SemiBold,
+  Cairo_700Bold,
+} from '@expo-google-fonts/cairo';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import {View} from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { useReminders } from '../src/hooks/useReminders';
+import { useMemorialStore } from '../src/store/useMemorialStore';
+import { colors, setActiveTheme, themedStyles } from '../src/theme';
+import { configureNotifications } from '../src/utils/notifications';
+import { applyRTL } from '../src/utils/rtl';
+
+applyRTL();
+configureNotifications();
+
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Cairo_400Regular,
+    Cairo_500Medium,
+    Cairo_600SemiBold,
+    Cairo_700Bold,
+    Amiri_400Regular,
+    Amiri_700Bold,
+  });
+
+  const hasHydrated = useMemorialStore((state) => state.hasHydrated);
+  const onboardingCompleted = useMemorialStore((state) => state.onboardingCompleted);
+  const theme = useMemorialStore((state) => state.theme);
+
+  // The palette is chosen before anything below draws, so a theme change is a
+  // re-render of this tree rather than a second source of truth.
+  setActiveTheme(theme);
+
+  useReminders();
+
+  const ready = (fontsLoaded || Boolean(fontError)) && hasHydrated;
+
+  useEffect(() => {
+    if (ready) {
+      void SplashScreen.hideAsync().catch(() => undefined);
+    }
+  }, [ready]);
+
+  if (!ready) {
+    return <View style={styles.boot} />;
+  }
+
+  return (
+    <SafeAreaProvider>
+      <StatusBar style={theme === 'night' ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+          animation: 'fade',
+        }}
+      >
+        <Stack.Protected guard={!onboardingCompleted}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={onboardingCompleted}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="backup" />
+        </Stack.Protected>
+      </Stack>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = themedStyles((c) => ({
+  boot: {
+    flex: 1,
+    backgroundColor: c.background,
+  },
+}));

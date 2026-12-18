@@ -1,0 +1,93 @@
+import { format, parseISO } from 'date-fns';
+import { ar } from 'date-fns/locale';
+import {Text, View} from 'react-native';
+
+import type { Letter } from '../store/types';
+import {themedStyles, fonts} from '../theme';
+import { Card } from './Card';
+import { PressableScale } from './PressableScale';
+
+interface UnsentLetterCardProps {
+  letter: Letter;
+  onPress: () => void;
+}
+
+function formatDay(iso: string): string {
+  const parsed = parseISO(iso);
+  return Number.isNaN(parsed.getTime()) ? '' : format(parsed, 'd MMMM yyyy', { locale: ar });
+}
+
+/**
+ * A letter that was never sent, kept as written. It is deliberately not
+ * shareable: the point is that it stays here.
+ */
+export function UnsentLetterCard({ letter, onPress }: UnsentLetterCardProps) {
+  return (
+    <PressableScale
+      onPress={onPress}
+      scaleTo={0.99}
+      accessibilityRole="button"
+      accessibilityLabel={letter.title || 'رسالة'}
+    >
+      <Card style={styles.card}>
+        <View style={styles.header}>
+          <Text style={styles.title} numberOfLines={2}>
+            {letter.title || 'رسالة بلا عنوان'}
+          </Text>
+          <Text style={styles.date}>{formatDay(letter.createdAt)}</Text>
+        </View>
+        <Text style={styles.badge}>لم تُرسَل</Text>
+        <Text style={styles.body} numberOfLines={5}>
+          {letter.body}
+        </Text>
+      </Card>
+    </PressableScale>
+  );
+}
+
+const styles = themedStyles((c) => ({
+  card: { gap: 8 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  title: {
+    flex: 1,
+    fontFamily: fonts.semibold,
+    fontSize: 16,
+    lineHeight: 26,
+    color: c.text,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  date: {
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    lineHeight: 18,
+    color: c.textMuted,
+    writingDirection: 'rtl',
+  },
+  badge: {
+    alignSelf: 'flex-start',
+    fontFamily: fonts.medium,
+    fontSize: 10.5,
+    lineHeight: 16,
+    color: c.accent,
+    backgroundColor: c.accentSoft,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    overflow: 'hidden',
+    writingDirection: 'rtl',
+  },
+  body: {
+    fontFamily: fonts.dua,
+    fontSize: 15,
+    lineHeight: 28,
+    color: c.textSecondary,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+}));

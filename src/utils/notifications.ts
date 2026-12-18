@@ -1,0 +1,286 @@
+import { addDays, addMinutes, parseISO, setHours, setMinutes, setSeconds } from 'date-fns';
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+
+import { pickReminderCopy, renderReminderCopy } from '../data/notificationCopy';
+import type { Memorial, NotificationSettings } from '../store/types';
+import { getNextHijriAnniversary } from './hijri';
+import type { Gender } from './text';
+
+export const REMINDER_CHANNEL_ID = 'dhikra-reminders';
+const KIND_PREFIX = 'dhikra';
+
+/** How many inactivity reminders to leave queued ahead of the next app open. */
+const QUEUED_REMINDERS = 6;
+
+const isSupported = Platform.OS === 'ios' || Platform.OS === 'android';
+
+export type NotificationPermission = NotificationSettings['permission'];
+
+export function configureNotifications(): void {
+  if (!isSupported) return;
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
+}
+
+export async function ensureAndroidChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
+    name: 'تذكيرات ذكرى',
+    importance: Notifications.AndroidImportance.DEFAULT,
+    lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
+    vibrationPattern: [0, 120],
+    lightColor: '#C8A97E',
+  });
+}
+
+export async function getPermissionState(): Promise<NotificationPermission> {
+  if (!isSupported) return 'unavailable';
+  try {
+    const settings = await Notifications.getPermissionsAsync();
+    if (settings.granted) return 'granted';
+    return settings.canAskAgain ? 'unknown' : 'denied';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+export async function requestPermission(): Promise<NotificationPermission> {
+  if (!isSupported) return 'unavailable';
+  try {
+    const existing = await Notifications.getPermissionsAsync();
+    if (existing.granted) return 'granted';
+    if (!existing.canAskAgain) return 'denied';
+    const asked = await Notifications.requestPermissionsAsync({
+      ios: { allowAlert: true, allowBadge: false, allowSound: false },
+    });
+    return asked.granted ? 'granted' : 'denied';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+export async function cancelInactivityReminders(): Promise<number> {
+  if (!isSupported) return 0;
+  try {
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    const ours = scheduled.filter((request) =>
+      String(request.content.data?.kind ?? '').startsWith(KIND_PREFIX),
+    );
+    await Promise.all(
+      ours.map((request) => Notifications.cancelScheduledNotificationAsync(request.identifier)),
+    );
+    return ours.length;
+  } catch {
+    return 0;
+  }
+}
+
+export async function getScheduledReminderCount(): Promise<number> {
+  if (!isSupported) return 0;
+  try {
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    return scheduled.filter((request) =>
+      String(request.content.data?.kind ?? '').startsWith(KIND_PREFIX),
+    ).length;
+  } catch {
+    return 0;
+  }
+}
+
+/** Quiet hours move a late fire to the first quiet-free hour, never drop it. */
+export function respectQuietHours(
+  date: Date,
+  quiet: NotificationSettings['quietHours'],
+): Date {
+  if (!quiet.enabled) return date;
+  const hour = date.getHours();
+  const { fromHour, toHour } = quiet;
+  const insideQuiet =
+    fromHour === toHour
+      ? false
+      : fromHour > toHour
+        ? hour >= fromHour || hour < toHour
+        : hour >= fromHour && hour < toHour;
+  if (!insideQuiet) return date;
+
+  const shifted = setSeconds(setMinutes(setHours(date, toHour), 5), 0);
+  return shifted.getTime() <= date.getTime() ? addDays(shifted, 1) : shifted;
+}
+
+export interface SyncContext {
+  userName: string;
+  userGender: Gender;
+  memorial: Memorial;
+  settings: NotificationSettings;
+  history: string[];
+}
+
+export interface SyncResult {
+  scheduled: number;
+  permission: NotificationPermission;
+  usedIds: string[];
+}
+
+function atHour(date: Date, hour: number, minute = 0): Date {
+  return setSeconds(setMinutes(setHours(date, hour), minute), 0);
+}
+
+/**
+ * Cancels this app's queued reminders and lays down a fresh set: the
+ * inactivity sequence, the Hijri anniversary, and the user's own Friday time.
+ * Returns the copy ids it used so the pool does not repeat them.
+ */
+export async function syncMemorialNotifications(context: SyncContext): Promise<SyncResult> {
+  if (!isSupported) return { scheduled: 0, permission: 'unavailable', usedIds: [] };
+
+  const permission = await getPermissionState();
+  if (permission !== 'granted') return { scheduled: 0, permission, usedIds: [] };
+
+  try {
+    await ensureAndroidChannel();
+    await cancelInactivityReminders();
+
+    const now = new Date();
+    const { settings, memorial, userName, userGender } = context;
+    const history = [...context.history];
+    const usedIds: string[] = [];
+    let scheduled = 0;
+
+    const queue = async (title: string, body: string, fireAt: Date, kind: string, data: Record<string, unknown>) => {
+      if (fireAt.getTime() <= now.getTime()) return;
+      await Notifications.scheduleNotificationAsync({
+        content: { title, body, sound: false, data: { kind, ...data } },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: fireAt,
+          channelId: REMINDER_CHANNEL_ID,
+        },
+      });
+      scheduled += 1;
+    };
+
+    // Inactivity sequence.
+    for (let step = 1; step <= QUEUED_REMINDERS; step += 1) {
+      const days = settings.thresholdDays * step;
+      const copy = pickReminderCopy(history, 'any');
+      history.unshift(copy.id);
+      usedIds.push(copy.id);
+      const body = renderReminderCopy(copy, {
+        userName,
+        userGender,
+        deceasedGender: memorial.gender,
+        days,
+      });
+      const fireAt = respectQuietHours(atHour(addDays(now, days), 10), settings.quietHours);
+      await queue(`في ذكرى ${memorial.name}`, body, fireAt, `${KIND_PREFIX}-inactivity`, { days });
+    }
+
+    // Hijri anniversary, once a year, on the converted date.
+    if (settings.anniversaryEnabled) {
+      const passing = parseISO(memorial.dateOfDeath);
+      const anniversary = getNextHijriAnniversary(passing, now);
+      if (anniversary && anniversary.daysAway > 0) {
+        const copy = pickReminderCopy(history, 'anniversary');
+        history.unshift(copy.id);
+        usedIds.push(copy.id);
+        const body = renderReminderCopy(copy, {
+          userName,
+          userGender,
+          deceasedGender: memorial.gender,
+          days: anniversary.daysAway,
+        });
+        const fireAt = respectQuietHours(atHour(anniversary.date, 10), settings.quietHours);
+        await queue(`ذكرى ${memorial.name}`, body, fireAt, `${KIND_PREFIX}-anniversary`, {
+          hijri: anniversary.hijri,
+        });
+      }
+    }
+
+    // Friday: a time the user sets themselves; the app never computes prayer times.
+    if (settings.fridayReminder.enabled) {
+      const nextFriday = new Date(now);
+      const daysUntilFriday = (5 - nextFriday.getDay() + 7) % 7 || 7;
+      const friday = addDays(nextFriday, daysUntilFriday);
+      const fireAt = atHour(friday, settings.fridayReminder.hour, settings.fridayReminder.minute);
+      const copy = pickReminderCopy(history, 'friday');
+      history.unshift(copy.id);
+      usedIds.push(copy.id);
+      const body = renderReminderCopy(copy, {
+        userName,
+        userGender,
+        deceasedGender: memorial.gender,
+        days: daysUntilFriday,
+      });
+      await queue(`جمعة مباركة`, body, fireAt, `${KIND_PREFIX}-friday`, {});
+    }
+
+    return { scheduled, permission, usedIds };
+  } catch {
+    return { scheduled: 0, permission, usedIds: [] };
+  }
+}
+
+/** Fires in a few seconds so the user can verify delivery end to end. */
+export async function sendTestMemorialNotification(
+  context: SyncContext,
+): Promise<'scheduled' | 'denied' | 'unavailable'> {
+  if (!isSupported) return 'unavailable';
+
+  const permission = await getPermissionState();
+  if (permission !== 'granted') return 'denied';
+
+  try {
+    await ensureAndroidChannel();
+    const copy = pickReminderCopy(context.history, 'any');
+    const body = renderReminderCopy(copy, {
+      userName: context.userName,
+      userGender: context.userGender,
+      deceasedGender: context.memorial.gender,
+      days: context.settings.thresholdDays,
+    });
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: `في ذكرى ${context.memorial.name}`,
+        body,
+        sound: false,
+        data: { kind: `${KIND_PREFIX}-test` },
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: 5,
+        repeats: false,
+        channelId: REMINDER_CHANNEL_ID,
+      },
+    });
+    return 'scheduled';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+export const permissionLabels: Record<NotificationPermission, string> = {
+  granted: 'الإشعارات مسموحة',
+  denied: 'الإشعارات مرفوضة من إعدادات الجهاز',
+  unknown: 'لم يُطلب الإذن بعد',
+  unavailable: 'الإشعارات تعمل على الموبايل فقط',
+};
+
+/** Kept for callers that only need a preview line. */
+export function previewReminder(context: SyncContext, days: number): string {
+  const copy = pickReminderCopy(context.history, 'any');
+  return renderReminderCopy(copy, {
+    userName: context.userName,
+    userGender: context.userGender,
+    deceasedGender: context.memorial.gender,
+    days,
+  });
+}
+
+export { addMinutes };

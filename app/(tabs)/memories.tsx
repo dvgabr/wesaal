@@ -1,0 +1,331 @@
+import { Lock, NotebookPen, Plus } from 'lucide-react-native';
+import { useMemo, useState } from 'react';
+import {FlatList, Text, View} from 'react-native';
+
+import { Card } from '../../src/components/Card';
+import { Chip } from '../../src/components/Chip';
+import { LetterModal } from '../../src/components/LetterModal';
+import { MemoryCard } from '../../src/components/MemoryCard';
+import { MemoryModal } from '../../src/components/MemoryModal';
+import { PressableScale } from '../../src/components/PressableScale';
+import { PrimaryButton } from '../../src/components/PrimaryButton';
+import { Screen } from '../../src/components/Screen';
+import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { UnsentLetterCard } from '../../src/components/UnsentLetterCard';
+import { useMemorialStore } from '../../src/store/useMemorialStore';
+import type { Letter, Memory, MemoryTag } from '../../src/store/types';
+import {themedStyles, colors, fonts, radii} from '../../src/theme';
+import { confirmScreenUnlock } from '../../src/utils/biometrics';
+import { tapFeedback } from '../../src/utils/haptics';
+
+type Mode = 'memories' | 'letters';
+
+const MODES: { key: Mode; label: string }[] = [
+  { key: 'memories', label: 'الذكريات' },
+  { key: 'letters', label: 'رسائل لم تُرسَل' },
+];
+
+export default function MemoriesScreen() {
+  // Subscribes to the theme so a palette change redraws this screen.
+  useMemorialStore((state) => state.theme);
+  const allMemories = useMemorialStore((state) => state.memories);
+  const allLetters = useMemorialStore((state) => state.letters);
+  const activeMemorialId = useMemorialStore((state) => state.activeMemorialId);
+  const addMemory = useMemorialStore((state) => state.addMemory);
+  const updateMemory = useMemorialStore((state) => state.updateMemory);
+  const deleteMemory = useMemorialStore((state) => state.deleteMemory);
+  const addLetter = useMemorialStore((state) => state.addLetter);
+  const deleteLetter = useMemorialStore((state) => state.deleteLetter);
+
+  const [mode, setMode] = useState<Mode>('memories');
+  const [memoryModal, setMemoryModal] = useState(false);
+  const [letterModal, setLetterModal] = useState(false);
+  const [editingMemory, setEditingMemory] = useState<Memory | null>(null);
+  const [editingLetter, setEditingLetter] = useState<Letter | null>(null);
+  const biometrics = useMemorialStore((state) => state.biometrics);
+  const [unlocked, setUnlocked] = useState(false);
+  const [lockError, setLockError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  // Fail closed: while the lock is on and the check has not succeeded, nothing
+  // on this screen is rendered at all.
+  const locked = biometrics.enabled && !unlocked;
+
+  const attemptUnlock = async () => {
+    setChecking(true);
+    setLockError(null);
+    const ok = await confirmScreenUnlock();
+    setChecking(false);
+    if (ok) setUnlocked(true);
+    else setLockError('لم يكتمل التحقق. تبقى الذكريات والرسائل مقفلة.');
+  };
+
+  const memories = useMemo(
+    () => allMemories.filter((memory) => memory.memorialId === activeMemorialId),
+    [allMemories, activeMemorialId],
+  );
+  const letters = useMemo(
+    () => allLetters.filter((letter) => letter.memorialId === activeMemorialId),
+    [allLetters, activeMemorialId],
+  );
+
+  const openNew = () => {
+    tapFeedback();
+    if (mode === 'memories') {
+      setEditingMemory(null);
+      setMemoryModal(true);
+    } else {
+      setEditingLetter(null);
+      setLetterModal(true);
+    }
+  };
+
+  const handleSaveMemory = (input: {
+    title: string;
+    body: string;
+    tag: MemoryTag;
+    imageUri?: string | null;
+  }) => {
+    if (editingMemory) updateMemory(editingMemory.id, input);
+    else addMemory(input);
+    setMemoryModal(false);
+    setEditingMemory(null);
+  };
+
+  const handleSaveLetter = (input: { title: string; body: string }) => {
+    if (editingLetter) {
+      // Letters are append-only in spirit; editing replaces the text.
+      deleteLetter(editingLetter.id);
+    }
+    addLetter(input);
+    setLetterModal(false);
+    setEditingLetter(null);
+  };
+
+  const subtitle =
+    mode === 'memories'
+      ? memories.length === 0
+        ? 'احفظ ما لا تريد أن تنساه'
+        : `${memories.length} ${memories.length === 1 ? 'ذكرى محفوظة' : 'ذكريات محفوظة'}`
+      : letters.length === 0
+        ? 'ما لم تقله يبقى هنا'
+        : `${letters.length} ${letters.length === 1 ? 'رسالة محفوظة' : 'رسائل محفوظة'}`;
+
+  if (locked) {
+    return (
+      <Screen>
+        <View style={styles.lockScreen}>
+          <ScreenHeader title="الذكريات" subtitle="مقفلة على هذا الجهاز" />
+          <View style={styles.lockWrap}>
+          <Card style={styles.lockCard}>
+            <View style={styles.lockIcon}>
+              <Lock size={20} color={colors.primary} strokeWidth={1.8} />
+            </View>
+            <Text style={styles.lockTitle}>الذكريات والرسائل مقفلة</Text>
+            <Text style={styles.lockBody}>
+              فتحها يحتاج بصمة الجهاز. القفل يحمي الشاشة على هذا الجهاز فقط، ولا يغيّر النسخة
+              الاحتياطية.
+            </Text>
+            <PrimaryButton
+              label={checking ? 'جارٍ التحقق…' : 'افتح بالبصمة'}
+              onPress={attemptUnlock}
+              disabled={checking}
+            />
+              {lockError ? <Text style={styles.lockError}>{lockError}</Text> : null}
+            </Card>
+          </View>
+        </View>
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <View style={styles.body}>
+        <FlatList
+          data={mode === 'memories' ? memories : letters}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) =>
+            mode === 'memories' ? (
+              <MemoryCard
+                memory={item as Memory}
+                onPress={() => {
+                  setEditingMemory(item as Memory);
+                  setMemoryModal(true);
+                }}
+              />
+            ) : (
+              <UnsentLetterCard
+                letter={item as Letter}
+                onPress={() => {
+                  setEditingLetter(item as Letter);
+                  setLetterModal(true);
+                }}
+              />
+            )
+          }
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <View style={styles.header}>
+              <ScreenHeader title="الذكريات" subtitle={subtitle} />
+              <View style={styles.modes}>
+                {MODES.map((item) => (
+                  <Chip
+                    key={item.key}
+                    label={item.label}
+                    compact
+                    selected={mode === item.key}
+                    onPress={() => setMode(item.key)}
+                  />
+                ))}
+              </View>
+            </View>
+          }
+          ListEmptyComponent={
+            <Card style={styles.empty}>
+              <View style={styles.emptyIcon}>
+                <NotebookPen size={20} color={colors.primary} strokeWidth={1.8} />
+              </View>
+              <Text style={styles.emptyTitle}>
+                {mode === 'memories' ? 'لا توجد ذكريات بعد' : 'لا توجد رسائل بعد'}
+              </Text>
+              <Text style={styles.emptyHint}>
+                {mode === 'memories'
+                  ? 'اكتب موقفاً، أو صفة، أو دعاءً تحب أن يبقى. اضغط زر الإضافة للبدء.'
+                  : 'اكتب ما لم تستطع قوله. الرسالة تبقى على جهازك، ولا تُرسَل إلى أحد.'}
+              </Text>
+            </Card>
+          }
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
+        />
+
+        <PressableScale
+          onPress={openNew}
+          haptic
+          scaleTo={0.94}
+          style={styles.fabWrap}
+          accessibilityRole="button"
+          accessibilityLabel={mode === 'memories' ? 'إضافة ذكرى' : 'إضافة رسالة'}
+        >
+          <View style={styles.fab}>
+            <Plus size={24} color={colors.white} strokeWidth={2.2} />
+          </View>
+        </PressableScale>
+      </View>
+
+      <MemoryModal
+        visible={memoryModal}
+        memory={editingMemory}
+        onClose={() => {
+          setMemoryModal(false);
+          setEditingMemory(null);
+        }}
+        onSave={handleSaveMemory}
+        onDelete={(id) => {
+          deleteMemory(id);
+          setMemoryModal(false);
+          setEditingMemory(null);
+        }}
+      />
+
+      <LetterModal
+        visible={letterModal}
+        letter={editingLetter}
+        onClose={() => {
+          setLetterModal(false);
+          setEditingLetter(null);
+        }}
+        onSave={handleSaveLetter}
+        onDelete={(id) => {
+          deleteLetter(id);
+          setLetterModal(false);
+          setEditingLetter(null);
+        }}
+      />
+    </Screen>
+  );
+}
+
+const styles = themedStyles((c) => ({
+  lockScreen: { flex: 1, paddingHorizontal: 20, paddingTop: 18 },
+  lockWrap: { flex: 1, justifyContent: 'center' },
+  lockCard: { gap: 10, alignItems: 'center' },
+  lockIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: c.primaryFaint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lockTitle: {
+    fontFamily: fonts.bold,
+    fontSize: 17,
+    lineHeight: 26,
+    color: c.text,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+  },
+  lockBody: {
+    fontFamily: fonts.regular,
+    fontSize: 12.5,
+    lineHeight: 21,
+    color: c.textSecondary,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+  },
+  lockError: {
+    fontFamily: fonts.medium,
+    fontSize: 11.5,
+    lineHeight: 19,
+    color: c.danger,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+  },
+  body: { flex: 1 },
+  content: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 100 },
+  header: { paddingBottom: 14, gap: 12 },
+  modes: { flexDirection: 'row', gap: 8 },
+  separator: { height: 10 },
+  empty: { alignItems: 'center', gap: 8, paddingVertical: 30 },
+  emptyIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: c.primaryFaint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyTitle: {
+    fontFamily: fonts.semibold,
+    fontSize: 15,
+    lineHeight: 24,
+    color: c.text,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+  },
+  emptyHint: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    lineHeight: 21,
+    color: c.textSecondary,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+    paddingHorizontal: 16,
+  },
+  fabWrap: { position: 'absolute', end: 20, bottom: 20 },
+  fab: {
+    width: 56,
+    height: 56,
+    borderRadius: radii.lg + 8,
+    backgroundColor: c.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#1E2926',
+    shadowOpacity: 0.18,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
+  },
+}));

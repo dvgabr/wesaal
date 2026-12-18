@@ -1,0 +1,345 @@
+import { format } from 'date-fns';
+import { ar } from 'date-fns/locale';
+import * as Clipboard from 'expo-clipboard';
+import { useRouter } from 'expo-router';
+import { Settings } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
+import {Alert, Platform, ScrollView, Text, View} from 'react-native';
+
+import { AddMemorialModal, type MemorialDraft } from '../../src/components/AddMemorialModal';
+import { Card } from '../../src/components/Card';
+import { PrimaryButton } from '../../src/components/PrimaryButton';
+import { DuaCard } from '../../src/components/DuaCard';
+import { ElapsedGrid } from '../../src/components/ElapsedGrid';
+import { GentleStreakBanner } from '../../src/components/GentleStreakBanner';
+import { ShareableDuaCard } from '../../src/components/ShareableDuaCard';
+import { IconButton } from '../../src/components/IconButton';
+import { MemorialSwitcher } from '../../src/components/MemorialSwitcher';
+import { Screen } from '../../src/components/Screen';
+import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { TasbihCard } from '../../src/components/TasbihCard';
+import { ROTATING_DUAS, duaReference, formatDua } from '../../src/data/duas';
+import { useDuaRotation } from '../../src/hooks/useDuaRotation';
+import { useActiveMemorial, useActiveTasbih, useMemorialStore } from '../../src/store/useMemorialStore';
+import {themedStyles, colors, fonts} from '../../src/theme';
+import { successFeedback } from '../../src/utils/haptics';
+import { formatHijri, getNextHijriAnniversary } from '../../src/utils/hijri';
+import { deletionMessage } from '../../src/utils/memorialCopy';
+import { dayCountLabel, daysThisMonth, monthName } from '../../src/utils/remembrance';
+import { parseDeathDate } from '../../src/utils/time';
+
+export default function HomeScreen() {
+  // Subscribes to the theme so a palette change redraws this screen.
+  useMemorialStore((state) => state.theme);
+  const router = useRouter();
+  const user = useMemorialStore((state) => state.user);
+  const duaState = useMemorialStore((state) => state.dua);
+  const rotateDua = useMemorialStore((state) => state.rotateDua);
+  const incrementTasbih = useMemorialStore((state) => state.incrementTasbih);
+  const resetSessionTasbih = useMemorialStore((state) => state.resetSessionTasbih);
+  const memorials = useMemorialStore((state) => state.memorials);
+  const addMemorial = useMemorialStore((state) => state.addMemorial);
+  const updateMemorial = useMemorialStore((state) => state.updateMemorial);
+  const deleteMemorial = useMemorialStore((state) => state.deleteMemorial);
+  const setActiveMemorial = useMemorialStore((state) => state.setActiveMemorial);
+  const memorial = useActiveMemorial();
+  const tasbih = useActiveTasbih();
+
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [editingMemorial, setEditingMemorial] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [cardOpen, setCardOpen] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useDuaRotation();
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    },
+    [],
+  );
+
+  const remembranceDays = useMemorialStore((state) => state.remembranceDays);
+
+  const passingDate = parseDeathDate(memorial?.dateOfDeath);
+  const passingLabel = passingDate ? format(passingDate, 'd MMMM yyyy', { locale: ar }) : '';
+  const hijriLabel = passingDate ? `${formatHijri(passingDate)} هـ` : '';
+  const anniversary = passingDate ? getNextHijriAnniversary(passingDate) : null;
+  const nearAnniversary = anniversary !== null && anniversary.daysAway <= 7;
+  const rememberedThisMonth = memorial
+    ? daysThisMonth(remembranceDays[memorial.id] ?? [])
+    : 0;
+
+  const rotating = ROTATING_DUAS[duaState.index % ROTATING_DUAS.length] ?? ROTATING_DUAS[0];
+  const duaText = rotating
+    ? formatDua(rotating.text, memorial?.gender ?? 'male', memorial?.name)
+    : '';
+
+  const handleCopy = async () => {
+    await Clipboard.setStringAsync(duaText);
+    successFeedback();
+    setCopied(true);
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleShare = async () => {
+    setCardOpen(true);
+  };
+
+  const editing = memorials.find((item) => item.id === editingMemorial) ?? null;
+
+  const openAdd = () => {
+    setEditingMemorial(null);
+    setSwitcherOpen(true);
+  };
+
+  const openEdit = (id: string) => {
+    setEditingMemorial(id);
+    setSwitcherOpen(true);
+  };
+
+  const closeSwitcher = () => {
+    setSwitcherOpen(false);
+    setEditingMemorial(null);
+  };
+
+  const handleSaveMemorial = (draft: MemorialDraft) => {
+    const name = draft.name.trim();
+    if (!name || !draft.dateOfDeath) return;
+    if (editing) {
+      updateMemorial(editing.id, {
+        name,
+        relationship: draft.relationship,
+        gender: draft.gender,
+        dateOfDeath: draft.dateOfDeath,
+      });
+    } else {
+      const id = addMemorial({
+        name,
+        relationship: draft.relationship,
+        gender: draft.gender,
+        dateOfDeath: draft.dateOfDeath,
+      });
+      setActiveMemorial(id);
+    }
+    closeSwitcher();
+  };
+
+  const handleDeleteMemorial = (id: string) => {
+    const target = memorials.find((item) => item.id === id);
+    if (!target) return;
+    const snapshot = useMemorialStore.getState();
+    const question = deletionMessage(target.name, {
+      memories: snapshot.memories.filter((item) => item.memorialId === id).length,
+      letters: snapshot.letters.filter((item) => item.memorialId === id).length,
+      sadaqah: snapshot.sadaqah.filter((item) => item.memorialId === id).length,
+      tasbih: snapshot.tasbihByMemorial[id]?.overall ?? 0,
+    });
+    const remove = () => {
+      deleteMemorial(id);
+      closeSwitcher();
+    };
+    if (Platform.OS === 'web') {
+      if (typeof window !== 'undefined' && window.confirm(question)) remove();
+      return;
+    }
+    Alert.alert('حذف السجل', question, [
+      { text: 'إلغاء', style: 'cancel' },
+      { text: 'حذف', style: 'destructive', onPress: remove },
+    ]);
+  };
+
+  if (!memorial) {
+    return (
+      <Screen>
+        <View style={styles.emptyScreen}>
+          <ScreenHeader title={`أهلاً، ${user?.name ?? ''}`} subtitle="لم يبدأ شيء بعد" />
+          <Card style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>من تحب أن تتذكّره؟</Text>
+            <Text style={styles.emptyBody}>
+              أضف اسمًا واحدًا لتبدأ: عدّاد الوقت، والأدعية، وسبحة الاستغفار، والذكريات كلها تُبنى
+              حوله.
+            </Text>
+            <PrimaryButton label="إضافة سجل" onPress={openAdd} />
+          </Card>
+        </View>
+
+        <AddMemorialModal
+          visible={switcherOpen}
+          memorial={null}
+          onClose={closeSwitcher}
+          onSave={handleSaveMemorial}
+          canDelete={false}
+        />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScreenHeader
+          title={`أهلاً، ${user?.name ?? ''}`}
+          subtitle={`في ذكرى: ${memorial?.name ?? ''}`}
+          action={
+            <IconButton
+              accessibilityLabel="الإعدادات"
+              tone="surface"
+              size={40}
+              onPress={() => router.push('/settings')}
+              icon={<Settings size={18} color={colors.primary} strokeWidth={1.8} />}
+            />
+          }
+        />
+
+        {memorials.length > 0 ? (
+          <MemorialSwitcher
+            memorials={memorials}
+            activeId={memorial?.id ?? null}
+            onSelect={setActiveMemorial}
+            onAdd={openAdd}
+            onEdit={(item) => openEdit(item.id)}
+          />
+        ) : null}
+
+        <Card style={styles.gridCard}>
+          <View style={styles.cardHeader}>
+            <Text style={styles.cardLabel}>الوقت منذ الرحيل</Text>
+            <Text style={styles.cardHint}>{passingLabel}</Text>
+          </View>
+
+          <View style={styles.dateRow}>
+            <Text style={styles.hijriLine}>{hijriLabel}</Text>
+            {nearAnniversary && anniversary ? (
+              <View style={[styles.badge, anniversary.daysAway === 0 && styles.badgeToday]}>
+                <Text style={[styles.badgeText, anniversary.daysAway === 0 && styles.badgeTextToday]}>
+                  {anniversary.daysAway === 0
+                    ? 'ذكرى الرحيل اليوم'
+                    : `ذكرى الرحيل بعد ${dayCountLabel(anniversary.daysAway)}`}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
+          <ElapsedGrid dateOfDeath={memorial?.dateOfDeath ?? ''} />
+        </Card>
+
+        {memorial ? (
+          <GentleStreakBanner
+            name={memorial.name}
+            days={rememberedThisMonth}
+            month={monthName()}
+          />
+        ) : null}
+
+        <DuaCard
+          text={duaText}
+          source={rotating ? duaReference(rotating, memorial?.gender ?? 'male') || undefined : undefined}
+          copied={copied}
+          onNext={() => rotateDua(true)}
+          onCopy={handleCopy}
+          onShare={handleShare}
+        />
+
+        <TasbihCard
+          session={tasbih.session}
+          overall={tasbih.overall}
+          onTap={incrementTasbih}
+          onReset={resetSessionTasbih}
+        />
+      </ScrollView>
+
+      <ShareableDuaCard
+        visible={cardOpen}
+        text={duaText}
+        name={memorial?.name ?? ''}
+        source={rotating ? duaReference(rotating, memorial?.gender ?? 'male') || undefined : undefined}
+        dateLabel={passingLabel}
+        onClose={() => setCardOpen(false)}
+      />
+
+      <AddMemorialModal
+        visible={switcherOpen}
+        memorial={editing}
+        onClose={closeSwitcher}
+        onSave={handleSaveMemorial}
+        onDelete={handleDeleteMemorial}
+        canDelete={memorials.length > 1}
+      />
+    </Screen>
+  );
+}
+
+const styles = themedStyles((c) => ({
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 28,
+    gap: 14,
+  },
+  gridCard: {
+    gap: 12,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  cardLabel: {
+    fontFamily: fonts.semibold,
+    fontSize: 12,
+    lineHeight: 20,
+    color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
+  emptyScreen: { flex: 1, paddingHorizontal: 20, paddingTop: 10, gap: 14 },
+  emptyCard: { gap: 10 },
+  emptyTitle: {
+    fontFamily: fonts.bold,
+    fontSize: 18,
+    lineHeight: 28,
+    color: colors.text,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  emptyBody: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    lineHeight: 22,
+    color: colors.textSecondary,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  dateRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  hijriLine: {
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    lineHeight: 20,
+    color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
+  badge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: c.accentSoft,
+  },
+  badgeToday: { backgroundColor: c.primary },
+  badgeText: {
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+    lineHeight: 18,
+    color: c.warning,
+    writingDirection: 'rtl',
+  },
+  badgeTextToday: { color: c.white },
+  cardHint: {
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    lineHeight: 18,
+    color: c.textMuted,
+    writingDirection: 'rtl',
+  },
+}));

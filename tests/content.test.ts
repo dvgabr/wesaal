@@ -1,0 +1,183 @@
+/**
+ * Content and crypto tests that do not need a device.
+ * Run with: npx tsx tests/content.test.ts
+ */
+import { randomBytes } from 'node:crypto';
+
+import { DUAS, ROTATING_DUAS, duaReference, formatDua } from '../src/data/duas';
+import { REMINDER_COPIES, renderReminderCopy } from '../src/data/notificationCopy';
+import {
+  BackupError,
+  base64ToBytes,
+  bytesToBase64,
+  decryptBackup,
+  encryptBackup,
+} from '../src/utils/backupCrypto';
+import {
+  formatHijri,
+  getNextHijriAnniversary,
+  hijriCalendar,
+  toHijriParts,
+} from '../src/utils/hijri';
+import { genderize } from '../src/utils/text';
+
+let passed = 0;
+const failures: string[] = [];
+
+function check(name: string, condition: boolean, detail = ''): void {
+  if (condition) {
+    passed += 1;
+  } else {
+    failures.push(`${name}${detail ? ` — ${detail}` : ''}`);
+  }
+}
+
+function expectThrow(name: string, fn: () => unknown): void {
+  try {
+    fn();
+    failures.push(`${name} — did not throw`);
+  } catch (error) {
+    check(name, error instanceof BackupError, error instanceof Error ? error.message : 'unknown');
+  }
+}
+
+const random = (length: number) => new Uint8Array(randomBytes(length));
+
+// ── Encryption ──────────────────────────────────────────────────────────────
+const payload = {
+  app: 'dhikra',
+  memorials: [{ id: 'm1', name: 'أبي', relationship: 'أب', gender: 'male' }],
+  memories: [{ id: 'x', title: 'صوته في صباح العيد', body: 'كان يفتح النافذة قبل الفجر.' }],
+  tasbih: { session: 0, overall: 42 },
+};
+
+const password = 'كلمة-سر-قوية-2026';
+const sealed = encryptBackup(payload, password, random, 20_000);
+check('round trip returns the same data', JSON.stringify(decryptBackup(sealed, password)) === JSON.stringify(payload));
+check('ciphertext does not contain the plaintext', !sealed.includes('صوته في صباح العيد'));
+check('file declares format and version', JSON.parse(sealed).format === 'dhikra-backup' && JSON.parse(sealed).version === 1);
+expectThrow('wrong password fails', () => decryptBackup(sealed, 'كلمة-سر-خاطئة-2026'));
+
+const tampered = (() => {
+  const file = JSON.parse(sealed);
+  const bytes = base64ToBytes(file.payload);
+  bytes[5] = (bytes[5] ?? 0) ^ 0xff;
+  file.payload = bytesToBase64(bytes);
+  return JSON.stringify(file);
+})();
+expectThrow('tampered payload fails', () => decryptBackup(tampered, password));
+
+const swappedNonce = (() => {
+  const file = JSON.parse(sealed);
+  file.cipher.nonce = bytesToBase64(random(12));
+  return JSON.stringify(file);
+})();
+expectThrow('swapped nonce fails', () => decryptBackup(swappedNonce, password));
+
+const wrongVersion = (() => {
+  const file = JSON.parse(sealed);
+  file.version = 99;
+  return JSON.stringify(file);
+})();
+expectThrow('unknown version is rejected', () => decryptBackup(wrongVersion, password));
+expectThrow('foreign file is rejected', () => decryptBackup('{"hello":"world"}', password));
+expectThrow('short password is refused', () => encryptBackup(payload, '123', random));
+
+const sealedAgain = encryptBackup(payload, password, random, 20_000);
+check('fresh salt and nonce per export', JSON.parse(sealed).kdf.salt !== JSON.parse(sealedAgain).kdf.salt && JSON.parse(sealed).cipher.nonce !== JSON.parse(sealedAgain).cipher.nonce);
+check('both exports decrypt to the same data', JSON.stringify(decryptBackup(sealedAgain, password)) === JSON.stringify(payload));
+const sample = random(37);
+check('base64 round trips', bytesToBase64(base64ToBytes(bytesToBase64(sample))) === bytesToBase64(sample));
+
+// ── Hijri ───────────────────────────────────────────────────────────────────
+const reference = new Date(Date.UTC(2026, 11, 18));
+const parts = toHijriParts(reference);
+check('hijri parts are plausible', parts.year > 1400 && parts.month >= 1 && parts.month <= 12 && parts.day >= 1 && parts.day <= 30, JSON.stringify(parts));
+check('hijri format includes a month name', /[0-9]+ [\u0600-\u06FF ]+ [0-9]+/.test(formatHijri(reference)), formatHijri(reference));
+check('calendar is reported', hijriCalendar() === 'umalqura' || hijriCalendar() === 'arithmetic');
+
+const death = new Date(Date.UTC(2022, 10, 5));
+const anniversary = getNextHijriAnniversary(death, reference);
+check('anniversary found', anniversary !== null);
+if (anniversary) {
+  const target = toHijriParts(death);
+  check('anniversary matches the hijri day and month', anniversary.hijri.day === target.day && anniversary.hijri.month === target.month, JSON.stringify(anniversary.hijri));
+  check('anniversary is within a hijri year', anniversary.daysAway >= 0 && anniversary.daysAway <= 355, String(anniversary.daysAway));
+}
+
+// ── Reminder pool ───────────────────────────────────────────────────────────
+check('at least 30 reminder lines', REMINDER_COPIES.length >= 30, String(REMINDER_COPIES.length));
+check('reminder ids are unique', new Set(REMINDER_COPIES.map((copy) => copy.id)).size === REMINDER_COPIES.length);
+
+const genders = ['male', 'female'] as const;
+for (const copy of REMINDER_COPIES) {
+  for (const userGender of genders) {
+    for (const deceasedGender of genders) {
+      const rendered = renderReminderCopy(copy, { userName: 'أحمد', userGender, deceasedGender, days: 3 });
+      check(`${copy.id} renders clean (${userGender}/${deceasedGender})`, !rendered.includes('{') && rendered.length > 8, rendered);
+    }
+  }
+}
+
+const first = REMINDER_COPIES[0]!;
+for (const deceasedGender of genders) {
+  const toMan = renderReminderCopy(first, { userName: 'أحمد', userGender: 'male', deceasedGender, days: 2 });
+  const toWoman = renderReminderCopy(first, { userName: 'سارة', userGender: 'female', deceasedGender, days: 2 });
+  check(`man is addressed with «لا تنسني… ادعُ» (deceased ${deceasedGender})`, toMan.includes('لا تنسني') && toMan.includes('ادعُ لي'), toMan);
+  check(`woman is addressed with «لا تنسيني… ادعي» (deceased ${deceasedGender})`, toWoman.includes('لا تنسيني') && toWoman.includes('ادعي لي'), toWoman);
+}
+
+const referenceLine = REMINDER_COPIES.find((copy) => copy.id === 'r23')!;
+const referenceMale = renderReminderCopy(referenceLine, { userName: 'أحمد', userGender: 'male', deceasedGender: 'male', days: 2 });
+const referenceFemale = renderReminderCopy(referenceLine, { userName: 'أحمد', userGender: 'male', deceasedGender: 'female', days: 2 });
+check('reference line uses «اغفر له» for a man', referenceMale.includes('اغفر له وارحمه'), referenceMale);
+check('reference line uses «اغفر لها» for a woman', referenceFemale.includes('اغفر لها وارحمها'), referenceFemale);
+
+// ── Dua pronouns ────────────────────────────────────────────────────────────
+const NAMES = { male: 'محمد', female: 'فاطمة' } as const;
+for (const dua of [...DUAS, ...ROTATING_DUAS]) {
+  const label = 'id' in dua ? dua.id : 'rot';
+  for (const gender of genders) {
+    const text = genderize(dua.text, gender, NAMES[gender]);
+    check(`dua ${label} clean (${gender})`, !text.includes('{'), text.slice(0, 60));
+  }
+}
+
+// A display name can itself be a relationship word («أبي», «جدتي»). No sentence
+// may then treat the deceased as a man when the gender says otherwise.
+const c3FemaleAsFather = genderize(DUAS.find((dua) => dua.id === 'c3')!.text, 'female', 'أبي');
+check('female deceased named «أبي» is still feminine', c3FemaleAsFather.startsWith('اللهم إنها') && !c3FemaleAsFather.includes('إن أبي'), c3FemaleAsFather.slice(0, 40));
+const c3MaleAsFather = genderize(DUAS.find((dua) => dua.id === 'c3')!.text, 'male', 'أبي');
+check('male deceased named «أبي» is masculine', c3MaleAsFather.startsWith('اللهم إنه'), c3MaleAsFather.slice(0, 40));
+
+const femaleC1 = genderize(DUAS[0]!.text, 'female');
+check('female dua uses لها وارحمها', femaleC1.includes('اغفر لها وارحمها'));
+const femaleC3 = genderize(DUAS.find((dua) => dua.id === 'c3')!.text, 'female', 'فاطمة');
+check('female adapted dua opens with إنها', femaleC3.startsWith('اللهم إنها في ذمّتِك'), femaleC3.slice(0, 40));
+const maleC3 = genderize(DUAS.find((dua) => dua.id === 'c3')!.text, 'male', 'محمد');
+check('male adapted dua opens with إنه', maleC3.startsWith('اللهم إنه في ذمّتِك'), maleC3.slice(0, 40));
+
+// ── Provenance labels ───────────────────────────────────────────────────────
+const c2 = DUAS.find((dua) => dua.id === 'c2')!;
+check('excerpt is labelled', duaReference(c2).includes('مقتطف'), duaReference(c2));
+const c3 = DUAS.find((dua) => dua.id === 'c3')!;
+check('adaptation is labelled', duaReference(c3).includes('بصياغة معدّلة'), duaReference(c3));
+const c1 = DUAS.find((dua) => dua.id === 'c1')!;
+check('verbatim male render is «بلفظه»', duaReference(c1, 'male').includes('بلفظه') && duaReference(c1, 'male').includes('رواه مسلم'), duaReference(c1, 'male'));
+check('verbatim female render is a pronoun adaptation', duaReference(c1, 'female').includes('بتعديل الضمائر') && !duaReference(c1, 'female').includes('بلفظه'), duaReference(c1, 'female'));
+check('token-free excerpt is not labelled as a pronoun change', duaReference(c2, 'female') === duaReference(c2, 'male'), duaReference(c2, 'female'));
+const c4 = DUAS.find((dua) => dua.id === 'c4')!;
+check('gendered excerpt carries both labels', duaReference(c4, 'female').includes('مقتطف') && duaReference(c4, 'female').includes('بتعديل الضمائر'), duaReference(c4, 'female'));
+check('excerpt without gendered tokens stays plain (male)', duaReference(c2, 'male') === 'رواه الترمذي · مقتطف', duaReference(c2, 'male'));
+const charity = DUAS.find((dua) => dua.category === 'charity')!;
+check('unsourced prayer has no reference', duaReference(charity, 'female') === '', duaReference(charity, 'female'));
+
+// the contract's named API: formatDua is the same render as genderize
+check('formatDua is exported and matches genderize', formatDua(c1.text, 'female', 'فاطمة') === genderize(c1.text, 'female', 'فاطمة'), formatDua(c1.text, 'female', 'فاطمة'));
+check('formatDua fills the name token', formatDua(DUAS.find((dua) => dua.text.includes('{name}'))!.text, 'male', 'أبي').includes('أبي'), 'name');
+check('formatDua leaves a token-free dua untouched', formatDua(c2.text, 'female') === c2.text, formatDua(c2.text, 'female'));
+check('formatDua keeps a masculine render masculine', formatDua(c1.text, 'male').includes('وارحمه') && !formatDua(c1.text, 'male').includes('وارحمها'), formatDua(c1.text, 'male'));
+
+console.log(`\n${passed} passed, ${failures.length} failed`);
+for (const failure of failures) console.log('FAIL:', failure);
+if (failures.length > 0) process.exit(1);

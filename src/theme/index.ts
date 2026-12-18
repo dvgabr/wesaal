@@ -1,0 +1,197 @@
+import { Platform, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
+
+/**
+ * Dhikra design tokens.
+ *
+ * Two palettes, one shape: warm ivory paper with deep emerald ink by day, and
+ * a warm charcoal-green night that never goes to pure black. Muted gold stays
+ * the only accent in both. `colors` reads from whichever palette is active, so
+ * a screen does not have to know which theme it is drawn in; only styles built
+ * once at import need `themedStyles` so they can be rebuilt on a flip.
+ */
+export const lightColors = {
+  background: '#F9F7F2',
+  surface: '#FFFFFF',
+  tile: '#F2EFE9',
+  primary: '#2D5A4C',
+  primarySoft: '#E6EDE9',
+  primaryFaint: '#F0F4F2',
+  accent: '#C8A97E',
+  accentSoft: '#F4ECDF',
+  text: '#1E2926',
+  textSecondary: '#59615E',
+  textMuted: '#6F7672',
+  border: '#EAE4D8',
+  divider: '#F0EBE1',
+  danger: '#A4553F',
+  warning: '#7A5A2B',
+  warningSoft: '#FBF2E2',
+  white: '#FFFFFF',
+} as const;
+
+/** The night palette keeps every key, so any screen can switch without knowing. */
+export type Palette = { [K in keyof typeof lightColors]: string };
+
+export const nightColors: Palette = {
+  background: '#111614',
+  surface: '#19211D',
+  tile: '#222B27',
+  primary: '#8FC4AE',
+  primarySoft: '#2A3833',
+  primaryFaint: '#1E2724',
+  accent: '#D8BC93',
+  accentSoft: '#2B2418',
+  text: '#E9E7E1',
+  textSecondary: '#AEB6B1',
+  textMuted: '#8A938E',
+  border: '#2C3531',
+  divider: '#232B27',
+  danger: '#E29A80',
+  warning: '#E2B97A',
+  warningSoft: '#2C2418',
+  white: '#101614',
+};
+
+let activePalette: Palette = lightColors;
+
+export function setActiveTheme(theme: 'light' | 'night'): void {
+  activePalette = theme === 'night' ? nightColors : lightColors;
+}
+
+export function activeColors(): Palette {
+  return activePalette;
+}
+
+/** Reads the active palette at the moment it is used, not at import time. */
+export const colors: Palette = new Proxy({} as Palette, {
+  get: (_target, key) => activePalette[key as keyof Palette],
+});
+
+/**
+ * Builds a style sheet from the active palette and rebuilds it when the theme
+ * changes. Call sites stay exactly as they were.
+ */
+export function themedStyles<T extends Record<string, ViewStyle | TextStyle>>(
+  factory: (c: Palette) => T,
+): T {
+  let builtFor: Palette | null = null;
+  let built: T | null = null;
+  return new Proxy({} as T, {
+    get: (_target, key) => {
+      if (builtFor !== activePalette || built === null) {
+        built = StyleSheet.create(factory(activePalette));
+        builtFor = activePalette;
+      }
+      return built[key as keyof T];
+    },
+  });
+}
+
+export const spacing = {
+  xxs: 2,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 28,
+  xxxl: 36,
+} as const;
+
+export const radii = {
+  sm: 10,
+  md: 14,
+  lg: 20,
+  xl: 26,
+  pill: 999,
+} as const;
+
+export const fonts = {
+  regular: 'Cairo_400Regular',
+  medium: 'Cairo_500Medium',
+  semibold: 'Cairo_600SemiBold',
+  bold: 'Cairo_700Bold',
+  dua: 'Amiri_400Regular',
+  duaBold: 'Amiri_700Bold',
+} as const;
+
+/** Soft elevation. Cards sit on the page rather than float above it. */
+export const cardShadow: ViewStyle = Platform.select<ViewStyle>({
+  ios: {
+    shadowColor: '#1E2926',
+    shadowOpacity: 0.05,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+  },
+  android: { elevation: 2 },
+  default: { boxShadow: '0 8px 22px rgba(30, 41, 38, 0.05)' } as unknown as ViewStyle,
+}) ?? {};
+
+function buildTypography(c: Palette): Record<string, TextStyle> {
+  return {
+  screenTitle: {
+    fontFamily: fonts.bold,
+    fontSize: 24,
+    lineHeight: 34,
+    color: c.text,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  screenSubtitle: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    lineHeight: 22,
+    color: c.textSecondary,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  sectionLabel: {
+    fontFamily: fonts.semibold,
+    fontSize: 13,
+    lineHeight: 20,
+    color: c.textSecondary,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  body: {
+    fontFamily: fonts.regular,
+    fontSize: 15,
+    lineHeight: 26,
+    color: c.text,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  caption: {
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    lineHeight: 18,
+    color: c.textMuted,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  dua: {
+    fontFamily: fonts.dua,
+    fontSize: 21,
+    lineHeight: 38,
+    color: c.text,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  numeric: {
+    fontFamily: fonts.bold,
+    color: c.text,
+    fontVariant: ['tabular-nums'] as TextStyle['fontVariant'],
+    textAlign: 'center',
+  },
+};
+}
+
+/**
+ * Typography is part of the palette too: its text colours flip with the theme,
+ * so the tokens are built on demand rather than frozen at import.
+ */
+type Typography = ReturnType<typeof buildTypography>;
+
+export const typography: Typography = new Proxy({} as Typography, {
+  get: (_target, key) => buildTypography(activePalette)[key as keyof Typography],
+});

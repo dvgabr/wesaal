@@ -1,0 +1,138 @@
+/**
+ * Migration and backup-validation tests. Pure modules only, no device.
+ * Run with: npx tsx tests/store.test.ts
+ */
+import { migrateLegacyState } from '../src/store/migrate';
+import { validateBackupPayload } from '../src/utils/backupSchema';
+
+let passed = 0;
+const failures: string[] = [];
+const check = (name: string, condition: boolean, detail = '') => {
+  if (condition) passed += 1;
+  else failures.push(`${name}${detail ? ` — ${detail}` : ''}`);
+};
+
+// A v1 store as zustand persist actually wrote it.
+const legacy = {
+  state: {
+    onboardingComplete: true,
+    user: { name: 'أحمد', gender: 'male' },
+    deceased: { name: 'أبي', relationship: 'أب', gender: 'male', dateOfDeath: '2022-11-05' },
+    tasbih: { session: 3, overall: 41 },
+    dua: { index: 4, rotatedAt: 1_700_000_000_000 },
+    favorites: ['c1', 's3'],
+    readTotal: 7,
+    readById: { c1: 2, s3: 1 },
+    memories: [
+      { id: 'm1', title: 'صوته', body: 'كان يفتح النافذة', createdAt: '2024-01-01T00:00:00.000Z', imageUri: 'file:///photo.jpg' },
+    ],
+    notifications: { enabled: true, thresholdDays: 3, permission: 'granted' },
+    lastOpenedAt: '2026-12-18T10:00:00.000Z',
+  },
+  version: 1,
+};
+
+const migrated = migrateLegacyState(legacy);
+check('v1 store migrates', migrated !== null);
+if (migrated) {
+  check('user carried over', migrated.user?.name === 'أحمد' && migrated.user?.gender === 'male');
+  check('one memorial created', migrated.memorials.length === 1);
+  check('memorial keeps name, gender and date', migrated.memorials[0]?.name === 'أبي' && migrated.memorials[0]?.gender === 'male' && migrated.memorials[0]?.dateOfDeath === '2022-11-05');
+  check('active memorial points at it', migrated.activeMemorialId === migrated.memorials[0]?.id);
+  check('tasbih carried to the memorial', migrated.tasbihByMemorial[migrated.memorials[0]!.id]?.overall === 41 && migrated.tasbihByMemorial[migrated.memorials[0]!.id]?.session === 3);
+  check('memories carried and attached to the memorial', migrated.memories.length === 1 && migrated.memories[0]?.memorialId === migrated.memorials[0]?.id);
+  check('memory image path kept locally', migrated.memories[0]?.imageUri === 'file:///photo.jpg');
+  check('favourites and read counts kept', migrated.favorites.length === 2 && migrated.readTotal === 7 && migrated.readById.c1 === 2);
+  check('dua rotation kept', migrated.dua.index === 4);
+  check('notification settings kept', migrated.notifications.thresholdDays === 3 && migrated.notifications.permission === 'granted');
+  check('onboarding state kept', migrated.onboardingCompleted === true);
+}
+
+check('null is rejected', migrateLegacyState(null) === null);
+check('a random object is rejected', migrateLegacyState({ hello: 'world' }) === null);
+check('an array is rejected', migrateLegacyState([1, 2, 3]) === null);
+check('a v1 store without a deceased still migrates', migrateLegacyState({ state: { onboardingComplete: false, user: null, deceased: null } })?.memorials.length === 0);
+
+// ── Backup validation ───────────────────────────────────────────────────────
+const validPayload = {
+  app: 'dhikra',
+  schemaVersion: 1,
+  exportedAt: '2026-12-18T10:00:00.000Z',
+  state: {
+    onboardingCompleted: true,
+    user: { name: 'أحمد', gender: 'male' },
+    memorials: [{ id: 'mem_1', name: 'أبي', relationship: 'أب', gender: 'male', dateOfDeath: '2022-11-05', createdAt: '2026-01-01T00:00:00.000Z' }],
+    activeMemorialId: 'mem_1',
+    tasbihByMemorial: { mem_1: { session: 1, overall: 9 } },
+    memories: [{ id: 'x1', memorialId: 'mem_1', title: 'صوته', body: 'كان يفتح النافذة', createdAt: '2024-01-01T00:00:00.000Z', tag: 'moment', imageUri: 'file:///local/photo.jpg' }],
+    letters: [{ id: 'l1', memorialId: 'mem_1', title: 'رسالة', body: 'وحشتني', createdAt: '2024-02-01T00:00:00.000Z' }],
+    sadaqah: [{ id: 's1', memorialId: 'mem_1', kind: 'water', note: 'سقيا', createdAt: '2024-03-01T00:00:00.000Z' }],
+    favorites: ['c1'],
+    readTotal: 3,
+    readById: { c1: 3 },
+    notifications: { enabled: true, thresholdDays: 2, permission: 'granted' },
+    theme: 'night',
+    lastOpenedAt: '2026-12-18T10:00:00.000Z',
+  },
+};
+
+const good = validateBackupPayload(validPayload);
+check('a complete payload validates', good.ok);
+if (good.ok) {
+  check('photos are dropped on restore', good.value.state.memories[0]?.imageUri === null);
+  check('letters and sadaqah survive', good.value.state.letters.length === 1 && good.value.state.sadaqah.length === 1);
+  check('theme survives', good.value.state.theme === 'night');
+  check('tasbih survives', good.value.state.tasbihByMemorial.mem_1?.overall === 9);
+}
+
+const reject = (name: string, mutate: (payload: any) => void) => {
+  const copy = JSON.parse(JSON.stringify(validPayload));
+  mutate(copy);
+  const result = validateBackupPayload(copy);
+  check(name, result.ok === false, result.ok ? 'accepted' : result.errors.join(' | '));
+};
+
+reject('a foreign file is rejected', (p) => { p.app = 'something-else'; });
+reject('an unsupported schema is rejected', (p) => { p.schemaVersion = 2; });
+reject('a payload with no state is rejected', (p) => { delete p.state; });
+reject('a payload with no memorials is rejected', (p) => { p.state.memorials = []; });
+reject('a memorial without a name is rejected', (p) => { p.state.memorials[0].name = ''; });
+reject('a memorial with a bad date is rejected', (p) => { p.state.memorials[0].dateOfDeath = '05/11/2022'; });
+reject('an unknown gender is rejected', (p) => { p.state.memorials[0].gender = 'other'; });
+reject('a memory pointing at a missing memorial is rejected', (p) => { p.state.memories[0].memorialId = 'ghost'; });
+reject('a memory without a body is rejected', (p) => { delete p.state.memories[0].body; });
+reject('a letter pointing at a missing memorial is rejected', (p) => { p.state.letters[0].memorialId = 'ghost'; });
+reject('an unknown sadaqah kind is rejected', (p) => { p.state.sadaqah[0].kind = 'crypto'; });
+reject('an active id that is not in the file is rejected', (p) => { p.state.activeMemorialId = 'ghost'; });
+reject('an invalid user is rejected', (p) => { p.state.user = { name: 5 }; });
+reject('a non-array memory list is rejected', (p) => { p.state.memories = 'nope'; });
+
+// remembrance days survive the file, and a malformed one is refused
+{
+  const withDays = JSON.parse(JSON.stringify(validPayload));
+  withDays.state.remembranceDays = { [withDays.state.memorials[0].id]: ['2026-12-18', '2026-12-17'] };
+  const ok = validateBackupPayload(withDays);
+  check('remembrance days are accepted', ok.ok === true, ok.ok ? '' : ok.errors.join(' | '));
+  check(
+    'remembrance days arrive sorted',
+    ok.ok && JSON.stringify(ok.value.state.remembranceDays[withDays.state.memorials[0].id]) === JSON.stringify(['2026-12-18', '2026-12-17']),
+  );
+
+  const withoutDays = JSON.parse(JSON.stringify(validPayload));
+  delete withoutDays.state.remembranceDays;
+  const old = validateBackupPayload(withoutDays);
+  check('an older file without remembrance days still restores', old.ok === true);
+  check('the missing field defaults to empty', old.ok && JSON.stringify(old.value.state.remembranceDays) === '{}');
+
+  const duplicateDays = JSON.parse(JSON.stringify(validPayload));
+  duplicateDays.state.remembranceDays = { [duplicateDays.state.memorials[0].id]: ['2026-12-18', '2026-12-18'] };
+  const deduped = validateBackupPayload(duplicateDays);
+  check(
+    'a repeated day counts once',
+    deduped.ok && deduped.value.state.remembranceDays[duplicateDays.state.memorials[0].id].length === 1,
+  );
+}
+
+console.log(`\n${passed} passed, ${failures.length} failed`);
+for (const failure of failures) console.log('FAIL:', failure);
+if (failures.length > 0) process.exit(1);

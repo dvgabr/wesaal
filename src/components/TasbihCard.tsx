@@ -1,0 +1,164 @@
+import { RotateCcw } from 'lucide-react-native';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { TASBIH_SHORT } from '../data/duas';
+import {themedStyles, colors, fonts} from '../theme';
+import { formatNumber } from '../utils/text';
+import { Card } from './Card';
+import { IconButton } from './IconButton';
+import { PressableScale } from './PressableScale';
+
+interface TasbihCardProps {
+  session: number;
+  overall: number;
+  onTap: () => void;
+  onReset: () => void;
+}
+
+export function TasbihCard({ session, overall, onTap, onReset }: TasbihCardProps) {
+  return (
+    <Card style={styles.card}>
+      <View style={styles.header}>
+        <Text style={styles.label}>سبحة الاستغفار</Text>
+        <IconButton
+          accessibilityLabel="تصفير الجلسة"
+          onPress={onReset}
+          size={34}
+          icon={<RotateCcw size={15} color={colors.textSecondary} strokeWidth={1.9} />}
+        />
+      </View>
+
+      <View style={styles.circleWrap}>
+        <PressableScale
+          onPress={onTap}
+          haptic
+          scaleTo={0.95}
+          accessibilityRole="button"
+          accessibilityLabel="تسبيحة"
+        >
+          <View style={styles.halo}>
+            <View style={styles.circle}>
+              <Text style={styles.dhikr}>{TASBIH_SHORT}</Text>
+              <Text style={styles.count} numberOfLines={1} adjustsFontSizeToFit>
+                {formatNumber(session)}
+              </Text>
+              <Text style={styles.tapHint}>اضغط للتسبيح</Text>
+            </View>
+          </View>
+        </PressableScale>
+      </View>
+
+      <View style={styles.stats}>
+        <View style={styles.stat}>
+          <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+            {formatNumber(session)}
+          </Text>
+          <Text style={styles.statLabel}>هذه الجلسة</Text>
+        </View>
+        <View style={styles.statDivider} />
+        <View style={styles.stat}>
+          <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+            {formatNumber(overall)}
+          </Text>
+          <Text style={styles.statLabel}>الإجمالي</Text>
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+const styles = themedStyles((c) => ({
+  card: {
+    gap: 14,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  label: {
+    fontFamily: fonts.semibold,
+    fontSize: 12,
+    lineHeight: 20,
+    color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
+  circleWrap: {
+    alignItems: 'center',
+  },
+  halo: {
+    width: 168,
+    height: 168,
+    borderRadius: 84,
+    backgroundColor: c.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  circle: {
+    width: 144,
+    height: 144,
+    borderRadius: 72,
+    backgroundColor: c.surface,
+    borderWidth: 1,
+    borderColor: c.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    paddingHorizontal: 12,
+  },
+  dhikr: {
+    fontFamily: fonts.dua,
+    fontSize: 18,
+    lineHeight: 24,
+    color: c.textSecondary,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+  },
+  count: {
+    fontFamily: fonts.bold,
+    fontSize: 34,
+    lineHeight: 46,
+    color: c.primary,
+    fontVariant: ['tabular-nums'],
+    textAlign: 'center',
+  },
+  tapHint: {
+    fontFamily: fonts.regular,
+    fontSize: 10,
+    lineHeight: 16,
+    color: c.textMuted,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+  },
+  stats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: c.primaryFaint,
+    borderRadius: 14,
+    paddingVertical: 10,
+  },
+  stat: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 2,
+  },
+  statDivider: {
+    width: StyleSheet.hairlineWidth,
+    alignSelf: 'stretch',
+    backgroundColor: c.primarySoft,
+  },
+  statValue: {
+    fontFamily: fonts.bold,
+    fontSize: 18,
+    lineHeight: 28,
+    color: c.primary,
+    fontVariant: ['tabular-nums'],
+  },
+  statLabel: {
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    lineHeight: 18,
+    color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
+}));
