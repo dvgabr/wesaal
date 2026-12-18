@@ -72,6 +72,8 @@ const styles = themedStyles((c) => ({
   },
   counterEmpty: { backgroundColor: c.tile, borderColor: c.border },
   count: {
+    textAlign: 'center',
+    writingDirection: 'rtl',
     fontFamily: fonts.bold,
     fontSize: 17,
     lineHeight: 26,

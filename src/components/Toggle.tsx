@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import {Animated, Pressable, View} from 'react-native';
 
-import {themedStyles} from '../theme';
+import { rtl, themedStyles } from '../theme';
 import { tapFeedback } from '../utils/haptics';
 
 interface ToggleProps {
@@ -17,7 +17,12 @@ const THUMB = 26;
 /**
  * A hand-drawn switch instead of the platform one: it mirrors correctly in
  * RTL and keeps the same calm palette on iOS, Android and the web build.
- * The thumb travels with `marginStart`, which follows the writing direction.
+ *
+ * The thumb is placed from the right edge and travels left when it turns on.
+ * `marginStart` used to do that, but it resolves against `I18nManager.isRTL`,
+ * which is still false on a first launch (the forced flag only reaches the
+ * native layer on the next cold start) — so the switch moved the wrong way
+ * until the app was restarted. `marginRight` means the same thing everywhere.
  */
 export function Toggle({ value, onValueChange, accessibilityLabel }: ToggleProps) {
   const travel = useRef(new Animated.Value(value ? TRACK_WIDTH - THUMB - 4 : 0)).current;
@@ -42,7 +47,7 @@ export function Toggle({ value, onValueChange, accessibilityLabel }: ToggleProps
       hitSlop={8}
     >
       <View style={[styles.track, value && styles.trackOn]}>
-        <Animated.View style={[styles.thumb, { marginStart: travel }]} />
+        <Animated.View style={[styles.thumb, { marginRight: travel }]} />
       </View>
     </Pressable>
   );
@@ -50,6 +55,7 @@ export function Toggle({ value, onValueChange, accessibilityLabel }: ToggleProps
 
 const styles = themedStyles((c) => ({
   track: {
+    ...rtl,
     width: TRACK_WIDTH,
     height: TRACK_HEIGHT,
     borderRadius: TRACK_HEIGHT / 2,

@@ -69,6 +69,7 @@ const styles = themedStyles((c) => ({
     writingDirection: 'rtl',
   },
   input: {
+    textAlign: 'right',
     minHeight: 52,
     borderRadius: radii.md,
     backgroundColor: c.tile,

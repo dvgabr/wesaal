@@ -2,9 +2,9 @@
 
 A calm, Arabic-first (RTL) memorial app built with Expo + TypeScript + Expo Router.
 It counts the time since a passing, offers gender-aware supplications, keeps a
-log of what was given in their name, keeps an istighfar tasbih, stores memories,
-and sends gentle local reminders in Egyptian Arabic when the app has not been
-opened for a while.
+log of what was given in their name with one-tap giving on the home screen,
+keeps an istighfar tasbih, stores memories, and sends gentle local reminders in
+Egyptian Arabic when the app has not been opened for a while.
 
 ## Running it
 
@@ -85,13 +85,13 @@ app/
   settings.tsx         profile, deceased details, reminders
   (tabs)/
     _layout.tsx        tabs with a custom RTL tab bar
-    index.tsx          home: elapsed grid, rotating dua, tasbih
+    index.tsx          home: elapsed grid, quick giving, rotating dua, tasbih
     duas.tsx           supplications, favourites, «قرأته» counter, share sheet
     memories.tsx       journal list + add/edit modal
     sadaqah.tsx        the giving log, its own tab
 src/
   components/          ElapsedGrid, DuaCard, TasbihCard, MemoryCard, UnsentLetterCard,
-                       SadaqahCard, LetterModal, MemoryModal, OnboardingSteps,
+                       SadaqahCard, SadaqahQuickCard, LetterModal, MemoryModal, OnboardingSteps,
                        MemorialSwitcher, AddMemorialModal, Dropdown,
                        GentleStreakBanner, ShareableDuaCard, UI kit
   data/                duas.ts (supplications + share cards), notificationCopy.ts
@@ -101,7 +101,8 @@ src/
   theme/               colours, typography, spacing, radii, elevation
   utils/               time.ts, text.ts (gender tokens), hijri.ts, remembrance.ts,
                        biometrics.ts, backupCrypto.ts, backupSchema.ts,
-                       memorialCopy.ts, notifications.ts, share.ts, haptics.ts, rtl.ts
+                       memorialCopy.ts, notifications.ts, share.ts, sadaqah.ts,
+                       haptics.ts, rtl.ts
 ```
 
 ## Design decisions worth knowing
@@ -121,6 +122,16 @@ src/
   sit outside `Screen`, so they carry the same `rtl` token themselves
   (`src/theme/index.ts`); without it the navigation would run left-to-right on
   a first launch while the screens above it are already mirrored.
+  Mirroring the layout is only half of it: text alignment follows the platform
+  RTL flag, which is still false on that first launch, so every text style
+  states its own `textAlign` (`'right'`, or `'center'` where the design centres
+  it) next to `writingDirection: 'rtl'`. `writingDirection` alone is iOS-only,
+  which is what left the copy starting from the left on Android. The toggle is
+  positioned with `marginRight` rather than `marginStart` for the same reason:
+  `start`/`end` resolve against the platform flag, so the switch would travel
+  the wrong way until the app was restarted. Mixed Arabic-and-number lines are
+  written as one template string so the bidi order is decided once, by the
+  paragraph, and not by how JSX happened to split the runs.
 - **Reminders.** The lines speak in the first person of the person remembered,
   in everyday Egyptian Arabic, and can address the user by name: «متنسانيش من
   الدعاء يا أحمد، دعوتك بتوصلني». Speaker gender and addressee gender are
@@ -169,8 +180,10 @@ npm run typecheck   # app types and test types
 Covers: backup encryption (round trip, wrong password, tampered payload,
 swapped nonce, unknown version, foreign file, short password, fresh salt and
 nonce per export), Hijri conversion and anniversary search, every reminder line
-in all four gender combinations, every dua in both genders, and the provenance
-labels.
+in all four gender combinations, every dua in both genders, the provenance
+labels, and the giving totals the home screen and the giving log both read
+(per-kind counts, a kind nobody used, one count per entry, juz summed, and
+another person's entries staying out of the total).
 
 ## Backup: what it does and does not contain
 

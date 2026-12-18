@@ -63,6 +63,7 @@ const styles = themedStyles((c) => ({
     writingDirection: 'rtl',
   },
   date: {
+    textAlign: 'right',
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
@@ -70,6 +71,7 @@ const styles = themedStyles((c) => ({
     writingDirection: 'rtl',
   },
   badge: {
+    textAlign: 'right',
     alignSelf: 'flex-start',
     fontFamily: fonts.medium,
     fontSize: 10.5,

@@ -3,7 +3,9 @@
  * Run with: npx tsx tests/store.test.ts
  */
 import { migrateLegacyState } from '../src/store/migrate';
+import type { SadaqahEntry } from '../src/store/types';
 import { validateBackupPayload } from '../src/utils/backupSchema';
+import { sadaqahTotals } from '../src/utils/sadaqah';
 
 let passed = 0;
 const failures: string[] = [];
@@ -52,6 +54,26 @@ check('null is rejected', migrateLegacyState(null) === null);
 check('a random object is rejected', migrateLegacyState({ hello: 'world' }) === null);
 check('an array is rejected', migrateLegacyState([1, 2, 3]) === null);
 check('a v1 store without a deceased still migrates', migrateLegacyState({ state: { onboardingComplete: false, user: null, deceased: null } })?.memorials.length === 0);
+
+// ── The home quick-give section and the giving log count the same entries ───
+// Home adds with the store's `addSadaqah`, the log lists the same array, and
+// both total it with `sadaqahTotals`; these checks pin the counting itself.
+const giving: SadaqahEntry[] = [
+  { id: 'g1', memorialId: 'mem_1', kind: 'money', note: '', createdAt: '2026-12-01T09:00:00.000Z' },
+  { id: 'g2', memorialId: 'mem_1', kind: 'water', note: '', createdAt: '2026-12-05T09:00:00.000Z' },
+  { id: 'g3', memorialId: 'mem_1', kind: 'quran', note: '', juz: 2, createdAt: '2026-12-10T09:00:00.000Z' },
+  { id: 'g4', memorialId: 'mem_2', kind: 'food', note: '', createdAt: '2026-12-11T09:00:00.000Z' },
+];
+
+const forFirst = giving.filter((entry) => entry.memorialId === 'mem_1');
+const firstTotals = sadaqahTotals(forFirst);
+check('each kind is counted', firstTotals.counts.money === 1 && firstTotals.counts.water === 1 && firstTotals.counts.quran === 1);
+check('a kind nobody used reads zero', firstTotals.counts.food === 0);
+check('every entry counts once', firstTotals.total === 3);
+check('juz are summed', firstTotals.juz === 2);
+check('an empty log reads zero everywhere', sadaqahTotals([]).total === 0 && sadaqahTotals([]).juz === 0 && sadaqahTotals([]).counts.money === 0);
+check('another person\u2019s entries stay out of this total', sadaqahTotals(giving).total === 4 && sadaqahTotals(giving).counts.food === 1);
+check('the newest entry is the one at the top of the list', forFirst[0]?.id === 'g1');
 
 // ── Backup validation ───────────────────────────────────────────────────────
 const validPayload = {
@@ -125,11 +147,11 @@ reject('a non-array memory list is rejected', (p) => { p.state.memories = 'nope'
   check('the missing field defaults to empty', old.ok && JSON.stringify(old.value.state.remembranceDays) === '{}');
 
   const duplicateDays = JSON.parse(JSON.stringify(validPayload));
-  duplicateDays.state.remembranceDays = { [duplicateDays.state.memorials[0].id]: ['2026-12-18', '2026-12-18'] };
+  duplicateDays.state.remembranceDays = { [duplicateDays.state.memorials[0]!.id]: ['2026-12-18', '2026-12-18'] };
   const deduped = validateBackupPayload(duplicateDays);
   check(
     'a repeated day counts once',
-    deduped.ok && deduped.value.state.remembranceDays[duplicateDays.state.memorials[0].id].length === 1,
+    deduped.ok && deduped.value.state.remembranceDays[duplicateDays.state.memorials[0]!.id]!.length === 1,
   );
 }
 

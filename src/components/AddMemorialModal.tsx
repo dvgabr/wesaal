@@ -228,6 +228,7 @@ const styles = themedStyles((c) => ({
     marginBottom: 10,
   },
   title: {
+    textAlign: 'right',
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
@@ -254,6 +255,7 @@ const styles = themedStyles((c) => ({
   },
   hijri: { gap: 1, backgroundColor: c.tile, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 },
   hijriLabel: {
+    textAlign: 'right',
     fontFamily: fonts.medium,
     fontSize: 12,
     lineHeight: 22,
@@ -294,6 +296,7 @@ const styles = themedStyles((c) => ({
     paddingVertical: 6,
   },
   deleteLabel: {
+    textAlign: 'right',
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,

@@ -77,6 +77,7 @@ const styles = themedStyles((c) => ({
     justifyContent: 'space-between',
   },
   label: {
+    textAlign: 'right',
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,
@@ -148,6 +149,8 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.primarySoft,
   },
   statValue: {
+    textAlign: 'center',
+    writingDirection: 'rtl',
     fontFamily: fonts.bold,
     fontSize: 18,
     lineHeight: 28,
@@ -155,6 +158,7 @@ const styles = themedStyles((c) => ({
     fontVariant: ['tabular-nums'],
   },
   statLabel: {
+    textAlign: 'center',
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,

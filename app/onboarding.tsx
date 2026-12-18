@@ -144,6 +144,7 @@ const styles = themedStyles((c) => ({
     height: 30,
   },
   brand: {
+    textAlign: 'right',
     fontFamily: fonts.duaBold,
     fontSize: 20,
     lineHeight: 30,
@@ -156,6 +157,7 @@ const styles = themedStyles((c) => ({
     gap: 4,
   },
   backLabel: {
+    textAlign: 'right',
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,

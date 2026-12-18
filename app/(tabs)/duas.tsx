@@ -227,6 +227,7 @@ const styles = themedStyles((c) => ({
     borderColor: c.primary,
   },
   readLabel: {
+    textAlign: 'right',
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,
@@ -237,6 +238,8 @@ const styles = themedStyles((c) => ({
     color: c.white,
   },
   readCount: {
+    textAlign: 'right',
+    writingDirection: 'rtl',
     fontFamily: fonts.bold,
     fontSize: 11,
     lineHeight: 18,

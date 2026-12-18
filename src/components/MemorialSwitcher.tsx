@@ -92,6 +92,7 @@ const styles = themedStyles((c) => ({
   },
   chipActive: { backgroundColor: c.primary, borderColor: c.primary },
   label: {
+    textAlign: 'right',
     fontFamily: fonts.medium,
     fontSize: 12.5,
     lineHeight: 20,

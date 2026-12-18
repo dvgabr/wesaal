@@ -214,6 +214,7 @@ const styles = themedStyles((c) => ({
   bodyContent: { gap: 14 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: {
+    textAlign: 'right',
     fontFamily: fonts.bold,
     fontSize: 17,
     lineHeight: 26,
@@ -279,6 +280,7 @@ const styles = themedStyles((c) => ({
     borderTopColor: c.divider,
   },
   cardDate: {
+    textAlign: 'right',
     fontFamily: fonts.regular,
     fontSize: 10.5,
     lineHeight: 18,
@@ -287,6 +289,7 @@ const styles = themedStyles((c) => ({
   },
   brandBlock: { alignItems: 'flex-end', gap: 1 },
   cardBrand: {
+    textAlign: 'right',
     fontFamily: fonts.bold,
     fontSize: 12,
     lineHeight: 20,
@@ -294,6 +297,7 @@ const styles = themedStyles((c) => ({
     writingDirection: 'rtl',
   },
   cardCopyright: {
+    textAlign: 'right',
     fontFamily: fonts.regular,
     fontSize: 9.5,
     lineHeight: 16,
@@ -311,6 +315,7 @@ const styles = themedStyles((c) => ({
   },
   optionActive: { backgroundColor: c.primary, borderColor: c.primary },
   optionLabel: {
+    textAlign: 'right',
     fontFamily: fonts.medium,
     fontSize: 12,
     lineHeight: 20,
@@ -333,6 +338,7 @@ const styles = themedStyles((c) => ({
     gap: 8,
   },
   quietLabel: {
+    textAlign: 'right',
     fontFamily: fonts.semibold,
     fontSize: 15,
     lineHeight: 24,

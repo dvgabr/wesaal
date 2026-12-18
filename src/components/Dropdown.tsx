@@ -128,7 +128,12 @@ const styles = themedStyles((c) => ({
     textAlign: 'right',
     writingDirection: 'rtl',
   },
-  placeholder: { fontFamily: fonts.regular, color: c.textMuted },
+  placeholder: {
+    fontFamily: fonts.regular,
+    color: c.textMuted,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
   chevronOpen: { transform: [{ rotate: '180deg' }] },
   list: {
     maxHeight: 232,
@@ -150,6 +155,7 @@ const styles = themedStyles((c) => ({
   optionSelected: { backgroundColor: c.primaryFaint },
   optionPressed: { backgroundColor: c.tile },
   optionLabel: {
+    textAlign: 'right',
     fontFamily: fonts.regular,
     fontSize: 14,
     lineHeight: 22,

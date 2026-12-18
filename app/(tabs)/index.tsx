@@ -3,7 +3,7 @@ import { ar } from 'date-fns/locale';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { Settings } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {Alert, Platform, ScrollView, Text, View} from 'react-native';
 
 import { AddMemorialModal, type MemorialDraft } from '../../src/components/AddMemorialModal';
@@ -17,6 +17,7 @@ import { IconButton } from '../../src/components/IconButton';
 import { MemorialSwitcher } from '../../src/components/MemorialSwitcher';
 import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { SadaqahQuickCard } from '../../src/components/SadaqahQuickCard';
 import { TasbihCard } from '../../src/components/TasbihCard';
 import { ROTATING_DUAS, duaReference, formatDua } from '../../src/data/duas';
 import { useDuaRotation } from '../../src/hooks/useDuaRotation';
@@ -42,6 +43,8 @@ export default function HomeScreen() {
   const updateMemorial = useMemorialStore((state) => state.updateMemorial);
   const deleteMemorial = useMemorialStore((state) => state.deleteMemorial);
   const setActiveMemorial = useMemorialStore((state) => state.setActiveMemorial);
+  const allSadaqah = useMemorialStore((state) => state.sadaqah);
+  const addSadaqah = useMemorialStore((state) => state.addSadaqah);
   const memorial = useActiveMemorial();
   const tasbih = useActiveTasbih();
 
@@ -70,6 +73,12 @@ export default function HomeScreen() {
   const rememberedThisMonth = memorial
     ? daysThisMonth(remembranceDays[memorial.id] ?? [])
     : 0;
+
+  // The same entries the giving log reads, filtered to the person on screen.
+  const sadaqahEntries = useMemo(
+    () => allSadaqah.filter((entry) => entry.memorialId === memorial?.id),
+    [allSadaqah, memorial?.id],
+  );
 
   const rotating = ROTATING_DUAS[duaState.index % ROTATING_DUAS.length] ?? ROTATING_DUAS[0];
   const duaText = rotating
@@ -234,6 +243,12 @@ export default function HomeScreen() {
           />
         ) : null}
 
+        <SadaqahQuickCard
+          entries={sadaqahEntries}
+          onAdd={(kind) => addSadaqah({ kind })}
+          onOpenLog={() => router.navigate('/sadaqah')}
+        />
+
         <DuaCard
           text={duaText}
           source={rotating ? duaReference(rotating, memorial?.gender ?? 'male') || undefined : undefined}
@@ -288,6 +303,7 @@ const styles = themedStyles((c) => ({
     justifyContent: 'space-between',
   },
   cardLabel: {
+    textAlign: 'right',
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,
@@ -314,6 +330,7 @@ const styles = themedStyles((c) => ({
   },
   dateRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   hijriLine: {
+    textAlign: 'right',
     fontFamily: fonts.medium,
     fontSize: 12,
     lineHeight: 20,
@@ -328,6 +345,7 @@ const styles = themedStyles((c) => ({
   },
   badgeToday: { backgroundColor: c.primary },
   badgeText: {
+    textAlign: 'right',
     fontFamily: fonts.semibold,
     fontSize: 11,
     lineHeight: 18,
@@ -336,6 +354,7 @@ const styles = themedStyles((c) => ({
   },
   badgeTextToday: { color: c.white },
   cardHint: {
+    textAlign: 'right',
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,

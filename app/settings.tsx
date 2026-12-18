@@ -470,8 +470,7 @@ export default function SettingsScreen() {
                 <View style={styles.switchText}>
                   <Text style={styles.blockLabel}>ساعات هادئة</Text>
                   <Text style={styles.sectionHint}>
-                    لا شيء يصل بين {notifications.quietHours.fromHour}:00 و
-                    {notifications.quietHours.toHour}:00؛ يُؤجَّل إلى الصباح.
+                    {`لا شيء يصل بين الساعة ${notifications.quietHours.fromHour}:00 والساعة ${notifications.quietHours.toHour}:00؛ يُؤجَّل إلى الصباح.`}
                   </Text>
                 </View>
                 <Toggle
@@ -547,8 +546,7 @@ export default function SettingsScreen() {
                   strokeWidth={1.9}
                 />
                 <Text style={styles.permissionText}>
-                  {permissionLabels[permission]}
-                  {scheduledCount ? ` · ${scheduledCount} تذكير في الانتظار` : ''}
+                  {`${permissionLabels[permission]}${scheduledCount ? ` · ${scheduledCount} تذكير في الانتظار` : ''}`}
                 </Text>
               </View>
 
@@ -619,6 +617,7 @@ const styles = themedStyles((c) => ({
   },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   backLabel: {
+    textAlign: 'right',
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
@@ -626,6 +625,7 @@ const styles = themedStyles((c) => ({
     writingDirection: 'rtl',
   },
   savedHint: {
+    textAlign: 'right',
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
@@ -691,6 +691,7 @@ const styles = themedStyles((c) => ({
     paddingVertical: 3,
   },
   activeLabel: {
+    textAlign: 'right',
     fontFamily: fonts.semibold,
     fontSize: 10,
     lineHeight: 16,
@@ -718,6 +719,7 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.primaryFaint,
   },
   addLabel: {
+    textAlign: 'right',
     fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 20,
@@ -792,6 +794,7 @@ const styles = themedStyles((c) => ({
     paddingTop: 6,
   },
   resetLabel: {
+    textAlign: 'right',
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,

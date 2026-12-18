@@ -33,23 +33,29 @@ export const lightColors = {
 export type Palette = { [K in keyof typeof lightColors]: string };
 
 export const nightColors: Palette = {
-  background: '#111614',
-  surface: '#19211D',
-  tile: '#222B27',
-  primary: '#8FC4AE',
-  primarySoft: '#2A3833',
-  primaryFaint: '#1E2724',
-  accent: '#D8BC93',
-  accentSoft: '#2B2418',
-  text: '#E9E7E1',
-  textSecondary: '#AEB6B1',
-  textMuted: '#8A938E',
-  border: '#2C3531',
-  divider: '#232B27',
-  danger: '#E29A80',
-  warning: '#E2B97A',
-  warningSoft: '#2C2418',
-  white: '#101614',
+  background: '#17212B',
+  surface: '#1F2C3A',
+  tile: '#243342',
+
+  primary: '#2cc18f',
+  primarySoft: '#263F56',
+  primaryFaint: '#202F3D',
+
+  accent: '#0feca2',
+  accentSoft: '#263B50',
+
+  text: '#F5F5F5',
+  textSecondary: '#A8B5C2',
+  textMuted: '#708499',
+
+  border: '#293A4A',
+  divider: '#253442',
+
+  danger: '#E57373',
+  warning: '#E6B566',
+  warningSoft: '#3D3426',
+
+  white: '#FFFFFF',
 };
 
 let activePalette: Palette = lightColors;

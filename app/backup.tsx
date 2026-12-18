@@ -311,6 +311,7 @@ const styles = themedStyles((c) => ({
   header: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 10 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   backLabel: {
+    textAlign: 'right',
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
@@ -376,6 +377,7 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.surface,
   },
   input: {
+    textAlign: 'right',
     minHeight: 50,
     borderRadius: radii.md,
     backgroundColor: c.tile,

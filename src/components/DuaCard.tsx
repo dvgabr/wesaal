@@ -76,6 +76,7 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.accent,
   },
   label: {
+    textAlign: 'right',
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,

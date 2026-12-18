@@ -4,6 +4,7 @@ import { BookOpen, Droplets, HandCoins, Trash2, UtensilsCrossed } from 'lucide-r
 import { StyleSheet, Text, View } from 'react-native';
 
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahKind } from '../store/types';
+import { sadaqahTotals } from '../utils/sadaqah';
 import {themedStyles, colors, fonts} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { Card } from './Card';
@@ -32,11 +33,9 @@ function formatDay(iso: string): string {
  * counts what has been given in this memorial's name. Nothing is scored.
  */
 export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
-  const counts = SADAQAH_KINDS.map((kind) => ({
-    ...kind,
-    count: entries.filter((entry) => entry.kind === kind.key).length,
-  }));
-  const juzTotal = entries.reduce((sum, entry) => sum + (entry.juz ?? 0), 0);
+  const totals = sadaqahTotals(entries);
+  const counts = SADAQAH_KINDS.map((kind) => ({ ...kind, count: totals.counts[kind.key] }));
+  const juzTotal = totals.juz;
 
   return (
     <View style={styles.wrapper}>
@@ -54,7 +53,9 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
             );
           })}
         </View>
-        {juzTotal > 0 ? <Text style={styles.juz}>أجزاء مقروءة: {juzTotal}</Text> : null}
+        {juzTotal > 0 ? (
+          <Text style={styles.juz}>{`أجزاء مقروءة: ${juzTotal}`}</Text>
+        ) : null}
       </Card>
 
       <Card style={styles.addCard}>
@@ -141,6 +142,8 @@ const styles = themedStyles((c) => ({
     paddingVertical: 10,
   },
   summaryValue: {
+    textAlign: 'center',
+    writingDirection: 'rtl',
     fontFamily: fonts.bold,
     fontSize: 17,
     lineHeight: 26,
@@ -148,6 +151,7 @@ const styles = themedStyles((c) => ({
     fontVariant: ['tabular-nums'],
   },
   summaryLabel: {
+    textAlign: 'center',
     fontFamily: fonts.regular,
     fontSize: 10,
     lineHeight: 16,
@@ -183,6 +187,7 @@ const styles = themedStyles((c) => ({
     paddingVertical: 10,
   },
   kindLabel: {
+    textAlign: 'center',
     fontFamily: fonts.medium,
     fontSize: 11,
     lineHeight: 18,

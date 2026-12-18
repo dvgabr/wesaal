@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import {View, type StyleProp, type ViewStyle} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import {themedStyles} from '../theme';
+import { rtl, themedStyles } from '../theme';
 
 interface ScreenProps {
   children: ReactNode;
@@ -29,7 +29,7 @@ const styles = themedStyles((c) => ({
   },
   inner: {
     flex: 1,
-    direction: 'rtl',
+    ...rtl,
     backgroundColor: c.background,
   },
 }));

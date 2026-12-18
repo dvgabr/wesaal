@@ -152,6 +152,7 @@ const styles = themedStyles((c) => ({
     marginBottom: 14,
   },
   title: {
+    textAlign: 'right',
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
@@ -169,6 +170,7 @@ const styles = themedStyles((c) => ({
   },
   deleteRow: { alignItems: 'center', paddingVertical: 10 },
   deleteLabel: {
+    textAlign: 'right',
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,

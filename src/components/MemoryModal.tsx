@@ -219,6 +219,7 @@ const styles = themedStyles((c) => ({
     marginBottom: 14,
   },
   title: {
+    textAlign: 'right',
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
@@ -272,6 +273,7 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.surface,
   },
   imagePickerLabel: {
+    textAlign: 'right',
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,
@@ -286,6 +288,7 @@ const styles = themedStyles((c) => ({
     paddingVertical: 10,
   },
   deleteLabel: {
+    textAlign: 'right',
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,
