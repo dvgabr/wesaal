@@ -269,7 +269,8 @@ export default function HomeScreen() {
         visible={cardOpen}
         text={duaText}
         name={memorial?.name ?? ''}
-        dateLabel={passingLabel}
+        relationship={memorial?.relationship}
+        dateOfDeath={memorial?.dateOfDeath}
         onClose={() => setCardOpen(false)}
       />
 

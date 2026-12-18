@@ -1,5 +1,3 @@
-import { format, parseISO } from 'date-fns';
-import { ar } from 'date-fns/locale';
 import * as Clipboard from 'expo-clipboard';
 import { BookOpen, Check, Copy, Heart, Share2, Sparkles } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
@@ -204,7 +202,8 @@ export default function DuasScreen() {
         visible={cardDua !== null}
         text={cardDua ? formatDua(cardDua.text, gender, memorial?.name) : ''}
         name={memorial?.name ?? ''}
-        dateLabel={memorial ? format(parseISO(memorial.dateOfDeath), 'd MMMM yyyy', { locale: ar }) : ''}
+        relationship={memorial?.relationship}
+        dateOfDeath={memorial?.dateOfDeath}
         onClose={() => setCardDua(null)}
       />
     </Screen>

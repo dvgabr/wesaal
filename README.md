@@ -93,7 +93,7 @@ src/
   components/          ElapsedGrid, DuaCard, TasbihCard, MemoryCard, UnsentLetterCard,
                        SadaqahCard, SadaqahQuickCard, LetterModal, MemoryModal, OnboardingSteps,
                        MemorialSwitcher, AddMemorialModal, Dropdown,
-                       GentleStreakBanner, ShareableDuaCard, UI kit
+                       GentleStreakBanner, ShareableDuaCard, WesaalLogo, UI kit
   data/                duas.ts (supplications + share cards), notificationCopy.ts
                        (the Egyptian reminder pool), relationships.ts
   hooks/               useDuaRotation, useReminders
@@ -144,16 +144,23 @@ src/
 - **Sharing.** The share sheet offers the text as a copy and as a picture. It
   starts from the dua on screen and can switch to the general cards (لأمي،
   لأبي، لأخي، لأختي، لمن أحب), which are fixed, already-gendered prayers for
-  anyone — not tied to the memorial stored on the device. The card's header
-  shows the app icon, the name «وصال», and the slogan «حتى لا ينقطع أثرهم»,
-  above «دعاء لـ…» (no «في ذكرى» line); «© وصال» stays centred at the bottom,
-  and the copied text ends with the same line, so a shared prayer keeps its
-  source. The card comes in a 9:16 status shape or a 1:1 square, with four
-  fixed palettes (زمردي، ورقي، ليلي، ذهبي) so the exported picture does not
-  depend on the app's active theme. The prayer is centred in a larger fitted
-  type size before `captureRef` renders at 1080×1920 or 1080×1080. The capture
-  is `react-native-view-shot`, so it is a device feature: on the web the sheet
-  previews the card and shares the text instead, and says so.
+  anyone. The card is laid out in the order Ahmed asked for: «دعاء لأمي» from
+  the memorial's relationship (the name only when the relationship is one the
+  app does not know), the date of passing as `dd/mm/yyyy`, a gold rule, the
+  prayer, then the app's own mark (`WesaalLogo`, traced from `assets/logo.svg`)
+  with the line «حتى لا ينقطع أثرهم» under it. A general card prints a date
+  only when its relationship is the one whose memorial is open, so «لأبي» never
+  borrows the date of the user's mother. The type is the app's own Cairo rather
+  than the calligraphic Amiri used for reading, which is what the approved
+  reference uses. «© وصال» sits small under the slogan, and the copied text ends
+  with the same line, so a shared prayer keeps its source. The card comes in a 9:16 status shape or a
+  1:1 square, with four fixed palettes (زمردي، ورقي، ليلي، ذهبي) so the exported
+  picture does not depend on the app's active theme. Every measurement is the
+  reference card's, taken at its own 764-pixel width and scaled to the width
+  being drawn, and the prayer is fitted so the mark and its line always stay
+  inside the picture. The capture is `react-native-view-shot`, so it is a
+  device feature: on the web the sheet previews the card and shares the text
+  instead, and says so.
 
 ## Content sourcing
 

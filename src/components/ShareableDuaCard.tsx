@@ -10,29 +10,40 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 
 import { SHARE_CARDS } from '../data/duas';
 import { colors, fonts, radii, rtl, themedStyles } from '../theme';
 import { successFeedback } from '../utils/haptics';
-import { SHARE_BRAND, SHARE_COPYRIGHT, SHARE_SLOGAN, composeShareText, shareText } from '../utils/share';
+import {
+  SHARE_COPYRIGHT,
+  SHARE_SLOGAN,
+  composeShareText,
+  shareCardDate,
+  shareCardHeading,
+  shareCardShowsDate,
+  shareText,
+} from '../utils/share';
 import { PressableScale } from './PressableScale';
 import { PrimaryButton } from './PrimaryButton';
+import { WesaalLogo } from './WesaalLogo';
 
 interface ShareableDuaCardProps {
   visible: boolean;
   text: string;
   name: string;
+  /** The relationship of the person remembered: «أم», «أب»… */
+  relationship?: string;
+  /** ISO `yyyy-mm-dd` of the passing, read from the open memorial. */
+  dateOfDeath?: string;
   source?: string;
-  dateLabel: string;
   onClose: () => void;
 }
 
-const BRAND = SHARE_BRAND;
 const SLOGAN = SHARE_SLOGAN;
 const COPYRIGHT = SHARE_COPYRIGHT;
-const APP_ICON = require('../../assets/icon.jpeg');
 
 type RatioKey = 'story' | 'square';
 type CardThemeKey = 'emerald' | 'ivory' | 'night' | 'gold';
@@ -71,10 +82,11 @@ const RATIOS: RatioOption[] = [
   },
 ];
 
-interface CardPalette {
+export interface CardPalette {
   label: string;
+  /** Top and bottom of the card's own background, drawn as a gradient. */
   background: string;
-  surface: string;
+  backgroundDeep: string;
   border: string;
   text: string;
   accent: string;
@@ -85,30 +97,33 @@ interface CardPalette {
  * The picture is independent of the app theme: a shared card should look the
  * same on every device, so the palette is chosen here and printed into the
  * capture instead of read from the active theme.
+ *
+ * The emerald palette is the one in Ahmed's reference: deep green ground, gold
+ * rule and mark, white text.
  */
-const CARD_THEMES: Record<CardThemeKey, CardPalette> = {
+export const CARD_THEMES: Record<CardThemeKey, CardPalette> = {
   emerald: {
     label: 'زمردي',
-    background: '#0B352C',
-    surface: '#11463A',
-    border: '#D9BE8F',
-    text: '#F8F3E8',
-    accent: '#E4C99C',
-    muted: '#B8C9C1',
+    background: '#336655',
+    backgroundDeep: '#2B584B',
+    border: '#DDC798',
+    text: '#FFFFFF',
+    accent: '#DDC798',
+    muted: '#D8E2DE',
   },
   ivory: {
     label: 'ورقي',
-    background: '#F1E7D5',
-    surface: '#FCF8EF',
+    background: '#F7F0E2',
+    backgroundDeep: '#EFE4CF',
     border: '#C6A575',
     text: '#26302C',
     accent: '#A67B41',
-    muted: '#7B7468',
+    muted: '#6B6A62',
   },
   night: {
     label: 'ليلي',
-    background: '#101820',
-    surface: '#17232E',
+    background: '#131D26',
+    backgroundDeep: '#0C141B',
     border: '#2CC18F',
     text: '#F4F7F6',
     accent: '#2CC18F',
@@ -116,16 +131,53 @@ const CARD_THEMES: Record<CardThemeKey, CardPalette> = {
   },
   gold: {
     label: 'ذهبي',
-    background: '#C9A97A',
-    surface: '#D9BD95',
+    background: '#CFB085',
+    backgroundDeep: '#C2A070',
     border: '#5B4322',
     text: '#2B2114',
     accent: '#5B4322',
-    muted: '#6E5B3F',
+    muted: '#5E4E36',
   },
 };
 
 const CARD_THEME_KEYS = Object.keys(CARD_THEMES) as CardThemeKey[];
+
+/**
+ * Every measurement below is the reference card's, taken at its own 764-pixel
+ * width and divided down to the width being drawn. Horizontal sizes, type and
+ * the rules scale with the width; the vertical rhythm scales with the height,
+ * so the same card holds its shape as a 9:16 story and as a 1:1 post.
+ */
+const DESIGN_WIDTH = 764;
+const DESIGN_HEIGHT = 1369;
+
+function cardMetrics(width: number, height: number, compact: boolean) {
+  const s = width / DESIGN_WIDTH;
+  const v = height / DESIGN_HEIGHT;
+  const type = s * (compact ? 0.86 : 1);
+  return {
+    s,
+    type,
+    outerPad: 27 * s,
+    innerPadH: 44 * s,
+    innerPadTop: 110 * v,
+    innerPadBottom: 45 * v,
+    middlePadTop: 72 * v,
+    middlePadBottom: 82 * v,
+    titleSize: 68 * type,
+    dateSize: 23 * type,
+    dateGap: 2 * v,
+    sloganSize: 30 * type,
+    logoWidth: 128 * s,
+    ruleWidth: 484 * s,
+    ruleGap: 36 * v,
+    footerGap: 12 * v,
+    copyrightSize: 19 * type,
+    copyrightGap: 6 * v,
+  };
+}
+
+type CardMetrics = ReturnType<typeof cardMetrics>;
 
 /**
  * Pick the largest type size that keeps the whole prayer inside the card.
@@ -137,47 +189,251 @@ const CARD_THEME_KEYS = Object.keys(CARD_THEMES) as CardThemeKey[];
  */
 function fitDuaType(input: {
   text: string;
-  previewWidth: number;
-  previewHeight: number;
+  width: number;
+  height: number;
   compact: boolean;
   hasSource: boolean;
   hasDate: boolean;
+  metrics: CardMetrics;
 }): { fontSize: number; maxLines: number } {
-  const { text, previewWidth, previewHeight, compact, hasSource, hasDate } = input;
-  const outer = compact ? 16 : 18;
-  const innerPadV = compact ? 20 : 32;
-  const contentWidth = previewWidth - outer - (compact ? 28 : 36) - 2.8;
-  const topHeight = compact ? 52 : 69;
-  const bottomHeight =
-    (hasDate ? (compact ? 15 : 19) : 0) + (compact ? 12 : 15);
-  const middleChrome =
-    (compact ? 8 : 12) +
-    (compact ? 8 : 16) +
-    1 +
-    (hasSource ? (compact ? 13 : 16) : 0);
-  const available = previewHeight - outer - innerPadV - topHeight - bottomHeight - middleChrome;
-  const minimum = compact ? 8 : 11;
-  const maximum = compact ? 30 : 38;
-  const lineRatio = 1.58;
-  if (available < 24) return { fontSize: minimum, maxLines: compact ? 8 : 10 };
+  const { text, width, height, compact, hasSource, hasDate, metrics } = input;
+  const border = 2.8;
+  const innerHeight = height - 2 * metrics.outerPad - border;
+  const contentWidth = width - 2 * metrics.outerPad - border - 2 * metrics.innerPadH;
+  const headerHeight =
+    metrics.titleSize * 1.35 + (hasDate ? metrics.dateGap + metrics.dateSize * 1.5 : 0);
+  const footerHeight =
+    metrics.logoWidth * 0.981 +
+    metrics.footerGap +
+    metrics.sloganSize * 1.4 +
+    metrics.copyrightGap +
+    metrics.copyrightSize * 1.4;
+  const chrome =
+    metrics.innerPadTop +
+    metrics.innerPadBottom +
+    headerHeight +
+    footerHeight +
+    metrics.middlePadTop +
+    metrics.middlePadBottom +
+    2 * metrics.ruleGap +
+    2 +
+    (hasSource ? metrics.sloganSize * 1.6 : 0);
+  const available = innerHeight - chrome;
 
-  const paragraphs = text.split('\n');
+  const maximum = 46 * metrics.type;
+  const minimum = compact ? 7 : 8.5;
+  const lineRatio = 1.28;
+  const lineCount = (size: number): number => {
+    const charsPerLine = Math.max(6, Math.floor(contentWidth / (size * 0.355)));
+    return text
+      .split('\n')
+      .reduce((total, paragraph) => total + Math.max(1, Math.ceil(paragraph.length / charsPerLine)), 0);
+  };
+
+  if (available < 20) return { fontSize: minimum, maxLines: compact ? 10 : 12 };
+
   for (let size = maximum; size >= minimum; size -= 0.5) {
-    const charsPerLine = Math.max(6, Math.floor(contentWidth / (size * 0.52)));
-    const lines = paragraphs.reduce(
-      (total, paragraph) => total + Math.max(1, Math.ceil(paragraph.length / charsPerLine)),
-      0,
-    );
-    if (lines * size * lineRatio <= available) {
-      return { fontSize: size, maxLines: lines + 2 };
+    if (lineCount(size) * size * lineRatio <= available) {
+      return { fontSize: size, maxLines: lineCount(size) + 2 };
     }
   }
-  const charsPerLine = Math.max(6, Math.floor(contentWidth / (minimum * 0.52)));
-  const lines = paragraphs.reduce(
-    (total, paragraph) => total + Math.max(1, Math.ceil(paragraph.length / charsPerLine)),
-    0,
+  return { fontSize: minimum, maxLines: lineCount(minimum) + 2 };
+}
+
+interface DuaShareCardProps {
+  title: string;
+  dateLabel?: string;
+  text: string;
+  source?: string;
+  palette: CardPalette;
+  width: number;
+  height: number;
+  compact: boolean;
+}
+
+/**
+ * The picture itself, drawn to one size and nothing else: the same component
+ * paints the preview in the sheet and the pixels that get captured, so what is
+ * on screen is what is shared.
+ *
+ * The order is Ahmed's: «دعاء لأمي», the date of passing, the prayer, then the
+ * mark and its line at the foot.
+ */
+export function DuaShareCard({
+  title,
+  dateLabel,
+  text,
+  source,
+  palette,
+  width,
+  height,
+  compact,
+}: DuaShareCardProps) {
+  const metrics = cardMetrics(width, height, compact);
+  const type = fitDuaType({
+    text,
+    width,
+    height,
+    compact,
+    hasSource: Boolean(source),
+    hasDate: Boolean(dateLabel),
+    metrics,
+  });
+
+  return (
+    <View
+      style={[
+        styles.captureCard,
+        { width, height, padding: metrics.outerPad, backgroundColor: palette.backgroundDeep },
+      ]}
+    >
+      <View
+        style={[
+          styles.captureInner,
+          {
+            borderColor: palette.border,
+            paddingHorizontal: metrics.innerPadH,
+            paddingTop: metrics.innerPadTop,
+            paddingBottom: metrics.innerPadBottom,
+          },
+        ]}
+      >
+        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <Defs>
+            <LinearGradient id="wesaalCardGround" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={palette.background} />
+              <Stop offset="1" stopColor={palette.backgroundDeep} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100" height="100" fill="url(#wesaalCardGround)" />
+        </Svg>
+
+        <View style={styles.cardTop}>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+            allowFontScaling={false}
+            style={[
+              styles.cardTitle,
+              {
+                color: palette.text,
+                fontSize: metrics.titleSize,
+                lineHeight: Math.round(metrics.titleSize * 1.35),
+              },
+            ]}
+          >
+            {title}
+          </Text>
+          {dateLabel ? (
+            <Text
+              numberOfLines={1}
+              allowFontScaling={false}
+              style={[
+                styles.cardDate,
+                {
+                  color: palette.muted,
+                  fontSize: metrics.dateSize,
+                  lineHeight: Math.round(metrics.dateSize * 1.5),
+                  marginTop: metrics.dateGap,
+                },
+              ]}
+            >
+              {dateLabel}
+            </Text>
+          ) : null}
+        </View>
+
+        <View
+          style={[
+            styles.cardMiddle,
+            {
+              paddingTop: metrics.middlePadTop,
+              paddingBottom: metrics.middlePadBottom,
+              gap: metrics.ruleGap,
+            },
+          ]}
+        >
+          <View
+            style={[styles.rule, { width: metrics.ruleWidth, backgroundColor: palette.border }]}
+          />
+          <View style={styles.duaGroup}>
+            <Text
+              allowFontScaling={false}
+              numberOfLines={type.maxLines}
+              adjustsFontSizeToFit
+              minimumFontScale={0.6}
+              style={[
+                styles.cardDua,
+                {
+                  color: palette.text,
+                  fontSize: type.fontSize,
+                  lineHeight: Math.round(type.fontSize * 1.28),
+                },
+              ]}
+            >
+              {text}
+            </Text>
+            {source ? (
+              <Text
+                numberOfLines={2}
+                allowFontScaling={false}
+                style={[
+                  styles.cardSource,
+                  {
+                    color: palette.muted,
+                    fontSize: metrics.sloganSize * 0.8,
+                    lineHeight: Math.round(metrics.sloganSize * 1.25),
+                  },
+                ]}
+              >
+                {source}
+              </Text>
+            ) : null}
+          </View>
+          <View
+            style={[styles.rule, { width: metrics.ruleWidth, backgroundColor: palette.border }]}
+          />
+        </View>
+
+        <View style={styles.cardFooter}>
+          <WesaalLogo width={metrics.logoWidth} color={palette.accent} />
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+            allowFontScaling={false}
+            style={[
+              styles.cardSlogan,
+              {
+                color: palette.text,
+                fontSize: metrics.sloganSize,
+                lineHeight: Math.round(metrics.sloganSize * 1.4),
+                marginTop: metrics.footerGap,
+              },
+            ]}
+          >
+            {SLOGAN}
+          </Text>
+          <Text
+            numberOfLines={1}
+            allowFontScaling={false}
+            style={[
+              styles.cardCopyright,
+              {
+                color: palette.muted,
+                fontSize: metrics.copyrightSize,
+                lineHeight: Math.round(metrics.copyrightSize * 1.4),
+                marginTop: metrics.copyrightGap,
+              },
+            ]}
+          >
+            {COPYRIGHT}
+          </Text>
+        </View>
+      </View>
+    </View>
   );
-  return { fontSize: minimum, maxLines: lines + 2 };
 }
 
 /**
@@ -185,9 +441,10 @@ function fitDuaType(input: {
  * and shared as a picture.
  *
  * The picture comes in the two shapes people actually post: a 9:16 status and
- * a 1:1 square. The text is centred and sized to fit, the frame is printed
- * with the app name centred at the bottom, and four palettes keep a shared
- * card readable without depending on the app's own light or night theme.
+ * a 1:1 square. The card is drawn by `DuaShareCard`, which the preview and the
+ * capture share, so the sheet shows exactly the pixels it shares. The text is
+ * centred and sized to fit, and four palettes keep a shared card readable
+ * without depending on the app's own light or night theme.
  *
  * The capture needs a real device; on the web the card still previews and the
  * button shares the text instead, saying so plainly.
@@ -196,8 +453,9 @@ export function ShareableDuaCard({
   visible,
   text,
   name,
+  relationship,
+  dateOfDeath,
   source,
-  dateLabel,
   onClose,
 }: ShareableDuaCardProps) {
   const cardRef = useRef<ComponentRef<typeof View>>(null);
@@ -223,22 +481,20 @@ export function ShareableDuaCard({
 
   const chosen = SHARE_CARDS.find((card) => card.id === choice) ?? null;
   const cardText = chosen ? chosen.text : text;
-  const cardName = chosen ? '' : name;
+  const cardTitle = shareCardHeading({
+    relationship,
+    name,
+    cardLabel: chosen ? chosen.label : null,
+  });
+  // The date of passing belongs to the person whose memorial is open, so a
+  // ready-made card only carries it when it is for that same relationship.
+  const cardDate = !chosen || shareCardShowsDate(chosen.id, relationship) ? shareCardDate(dateOfDeath) : '';
   const cardSource = chosen ? undefined : source;
-  const cardDate = chosen ? '' : dateLabel;
 
   const plainText = composeShareText(cardText, cardSource);
   const previewWidth = Math.min(ratio.previewWidth, windowWidth - 76);
   const previewHeight = Math.round(previewWidth / ratio.aspect);
   const compact = ratioKey === 'square';
-  const type = fitDuaType({
-    text: cardText,
-    previewWidth,
-    previewHeight,
-    compact,
-    hasSource: Boolean(cardSource),
-    hasDate: Boolean(cardDate),
-  });
 
   const handleCopy = async () => {
     await Clipboard.setStringAsync(plainText);
@@ -302,160 +558,17 @@ export function ShareableDuaCard({
             contentContainerStyle={styles.bodyContent}
             showsVerticalScrollIndicator={false}
           >
-            <View
-              ref={cardRef}
-              collapsable={false}
-              style={[
-                styles.captureCard,
-                {
-                  width: previewWidth,
-                  height: previewHeight,
-                  backgroundColor: palette.background,
-                  padding: compact ? 8 : 9,
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.captureInner,
-                  compact && styles.captureInnerCompact,
-                  { backgroundColor: palette.surface, borderColor: palette.border },
-                ]}
-              >
-                <View
-                  style={[
-                    styles.corner,
-                    styles.cornerTopRight,
-                    { borderColor: palette.border },
-                  ]}
-                />
-                <View
-                  style={[
-                    styles.corner,
-                    styles.cornerTopLeft,
-                    { borderColor: palette.border },
-                  ]}
-                />
-                <View
-                  style={[
-                    styles.corner,
-                    styles.cornerBottomRight,
-                    { borderColor: palette.border },
-                  ]}
-                />
-                <View
-                  style={[
-                    styles.corner,
-                    styles.cornerBottomLeft,
-                    { borderColor: palette.border },
-                  ]}
-                />
-
-                <View style={[styles.cardTop, compact && styles.cardTopCompact]}>
-                  <View style={[styles.brandRow, compact && styles.brandRowCompact]}>
-                    <View
-                      style={[
-                        styles.brandIconWrap,
-                        compact && styles.brandIconWrapCompact,
-                        { borderColor: palette.border },
-                      ]}
-                    >
-                      <Image source={APP_ICON} style={styles.brandIcon} resizeMode="cover" />
-                    </View>
-                    <Text
-                      style={[
-                        styles.cardBrand,
-                        compact && styles.cardBrandCompact,
-                        { color: palette.accent },
-                      ]}
-                    >
-                      {BRAND}
-                    </Text>
-                  </View>
-                  <Text
-                    numberOfLines={1}
-                    style={[
-                      styles.brandSlogan,
-                      compact && styles.brandSloganCompact,
-                      { color: palette.accent },
-                    ]}
-                  >
-                    {SLOGAN}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.cardFor,
-                      compact && styles.cardForCompact,
-                      { color: palette.muted },
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {cardName ? `دعاء لـ${cardName}` : 'دعاء'}
-                  </Text>
-                </View>
-
-                <View style={[styles.cardMiddle, compact && styles.cardMiddleCompact]}>
-                  <View
-                    style={[
-                      styles.rule,
-                      compact && styles.ruleCompact,
-                      { backgroundColor: palette.border },
-                    ]}
-                  />
-                  <Text
-                    style={[
-                      styles.cardDua,
-                      {
-                        color: palette.text,
-                        fontSize: type.fontSize,
-                        lineHeight: Math.round(type.fontSize * 1.58),
-                      },
-                    ]}
-                    numberOfLines={type.maxLines}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.6}
-                    allowFontScaling={false}
-                  >
-                    {cardText}
-                  </Text>
-                  {cardSource ? (
-                    <Text
-                      style={[
-                        styles.cardSource,
-                        compact && styles.cardSourceCompact,
-                        { color: palette.muted },
-                      ]}
-                      numberOfLines={2}
-                    >
-                      {cardSource}
-                    </Text>
-                  ) : null}
-                </View>
-
-                <View style={[styles.cardBottom, compact && styles.cardBottomCompact]}>
-                  {cardDate ? (
-                    <Text
-                      style={[
-                        styles.cardDate,
-                        compact && styles.cardDateCompact,
-                        { color: palette.muted },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {cardDate}
-                    </Text>
-                  ) : null}
-                  <Text
-                    style={[
-                      styles.cardCopyright,
-                      compact && styles.cardCopyrightCompact,
-                      { color: palette.muted },
-                    ]}
-                  >
-                    {COPYRIGHT}
-                  </Text>
-                </View>
-              </View>
+            <View ref={cardRef} collapsable={false}>
+              <DuaShareCard
+                title={cardTitle}
+                dateLabel={cardDate}
+                text={cardText}
+                source={cardSource}
+                palette={palette}
+                width={previewWidth}
+                height={previewHeight}
+                compact={compact}
+              />
             </View>
 
             <View style={styles.section}>
@@ -650,7 +763,6 @@ const styles = themedStyles((c) => ({
   },
   captureCard: {
     alignSelf: 'center',
-    padding: 9,
     borderRadius: 26,
     overflow: 'hidden',
   },
@@ -658,144 +770,52 @@ const styles = themedStyles((c) => ({
     flex: 1,
     borderWidth: 1.4,
     borderRadius: 18,
-    paddingHorizontal: 18,
-    paddingVertical: 16,
     justifyContent: 'space-between',
     alignItems: 'center',
     overflow: 'hidden',
   },
-  captureInnerCompact: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  corner: {
-    position: 'absolute',
-    width: 14,
-    height: 14,
-  },
-  cornerTopRight: {
-    top: 6,
-    right: 6,
-    borderTopWidth: 1.4,
-    borderRightWidth: 1.4,
-    borderTopRightRadius: 4,
-  },
-  cornerTopLeft: {
-    top: 6,
-    left: 6,
-    borderTopWidth: 1.4,
-    borderLeftWidth: 1.4,
-    borderTopLeftRadius: 4,
-  },
-  cornerBottomRight: {
-    bottom: 6,
-    right: 6,
-    borderBottomWidth: 1.4,
-    borderRightWidth: 1.4,
-    borderBottomRightRadius: 4,
-  },
-  cornerBottomLeft: {
-    bottom: 6,
-    left: 6,
-    borderBottomWidth: 1.4,
-    borderLeftWidth: 1.4,
-    borderBottomLeftRadius: 4,
-  },
-  cardTop: { alignSelf: 'stretch', alignItems: 'center', gap: 2 },
-  cardTopCompact: { gap: 1 },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  brandRowCompact: { gap: 4 },
-  brandSlogan: {
-    textAlign: 'center',
-    fontFamily: fonts.duaBold,
-    fontSize: 11.5,
-    lineHeight: 18,
-    writingDirection: 'rtl',
-  },
-  brandSloganCompact: { fontSize: 9.5, lineHeight: 14 },
-  brandIconWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    borderWidth: 1,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandIconWrapCompact: { width: 24, height: 24, borderRadius: 8 },
-  brandIcon: {
-    width: '100%',
-    height: '100%',
-    transform: [{ scale: 1.34 }],
-  },
-  cardBrand: {
+  cardTop: { alignSelf: 'stretch', alignItems: 'center' },
+  cardTitle: {
     textAlign: 'center',
     fontFamily: fonts.bold,
-    fontSize: 17,
-    lineHeight: 26,
     writingDirection: 'rtl',
   },
-  cardBrandCompact: { fontSize: 13, lineHeight: 20 },
-  cardFor: {
+  cardDate: {
     textAlign: 'center',
-    fontFamily: fonts.semibold,
-    fontSize: 9.5,
-    lineHeight: 15,
+    fontFamily: fonts.regular,
     writingDirection: 'rtl',
+    fontVariant: ['tabular-nums'],
   },
-  cardForCompact: { fontSize: 8, lineHeight: 12 },
   cardMiddle: {
     flex: 1,
     alignSelf: 'stretch',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 4,
+    justifyContent: 'space-between',
     overflow: 'hidden',
   },
-  cardMiddleCompact: { gap: 4, paddingVertical: 2 },
-  rule: {
-    width: 42,
-    height: 1,
-    opacity: 0.7,
-  },
-  ruleCompact: { width: 28 },
+  duaGroup: { alignItems: 'center', gap: 6 },
+  rule: { height: 1, opacity: 0.9 },
   cardDua: {
     textAlign: 'center',
-    fontFamily: fonts.dua,
+    fontFamily: fonts.regular,
     writingDirection: 'rtl',
   },
   cardSource: {
     textAlign: 'center',
     fontFamily: fonts.regular,
-    fontSize: 9.5,
-    lineHeight: 16,
     writingDirection: 'rtl',
   },
-  cardSourceCompact: { fontSize: 8, lineHeight: 13 },
-  cardBottom: { alignItems: 'center', gap: 4 },
-  cardBottomCompact: { gap: 3 },
-  cardDate: {
+  cardFooter: { alignItems: 'center' },
+  cardSlogan: {
     textAlign: 'center',
-    fontFamily: fonts.regular,
-    fontSize: 9,
-    lineHeight: 15,
+    fontFamily: fonts.semibold,
     writingDirection: 'rtl',
   },
-  cardDateCompact: { fontSize: 8, lineHeight: 12 },
   cardCopyright: {
     textAlign: 'center',
     fontFamily: fonts.regular,
-    fontSize: 8.5,
-    lineHeight: 15,
     writingDirection: 'rtl',
   },
-  cardCopyrightCompact: { fontSize: 7.5, lineHeight: 12 },
   section: { width: '100%', gap: 8 },
   sectionLabel: {
     textAlign: 'right',

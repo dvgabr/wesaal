@@ -19,7 +19,13 @@ import {
   hijriCalendar,
   toHijriParts,
 } from '../src/utils/hijri';
-import { composeShareText } from '../src/utils/shareText';
+import {
+  composeShareText,
+  possessiveRelationship,
+  shareCardDate,
+  shareCardHeading,
+  shareCardShowsDate,
+} from '../src/utils/shareText';
 import { genderize } from '../src/utils/text';
 
 let passed = 0;
@@ -235,6 +241,55 @@ check(
   composeShareText(sisterCard.text).endsWith('وصال · © وصال'),
   composeShareText(sisterCard.text),
 );
+// the card's heading and date, as the reference card writes them
+check(
+  'the heading says the relationship, not the name',
+  shareCardHeading({ relationship: 'أم', name: 'فاطمة' }) === 'دعاء لأمي',
+  shareCardHeading({ relationship: 'أم', name: 'فاطمة' }),
+);
+check(
+  'an unknown relationship falls back to the name',
+  shareCardHeading({ relationship: 'أخرى', name: 'فاطمة' }) === 'دعاء لفاطمة',
+  shareCardHeading({ relationship: 'أخرى', name: 'فاطمة' }),
+);
+check(
+  'a heading with neither is still a dua',
+  shareCardHeading({}) === 'دعاء',
+  shareCardHeading({}),
+);
+check(
+  'a ready-made card keeps its own wording',
+  shareCardHeading({ relationship: 'أم', name: 'فاطمة', cardLabel: 'لأبي' }) === 'دعاء لأبي',
+  shareCardHeading({ relationship: 'أم', name: 'فاطمة', cardLabel: 'لأبي' }),
+);
+check(
+  'the date is written dd/mm/yyyy',
+  shareCardDate('2024-11-29') === '29/11/2024',
+  shareCardDate('2024-11-29'),
+);
+check(
+  'a missing or malformed date prints nothing',
+  shareCardDate('') === '' && shareCardDate(undefined) === '' && shareCardDate('29/11/2024') === '',
+  `${shareCardDate('')}|${shareCardDate(undefined)}|${shareCardDate('29/11/2024')}`,
+);
+check(
+  'a general card prints the date of its own relationship only',
+  shareCardShowsDate('mother', 'أم') &&
+    !shareCardShowsDate('father', 'أم') &&
+    !shareCardShowsDate('mother', 'أب') &&
+    !shareCardShowsDate('all', 'أم') &&
+    !shareCardShowsDate('mother', undefined),
+  'gating',
+);
+check(
+  'relationships become possessives, unknown ones become null',
+  possessiveRelationship('أخت') === 'أختي' &&
+    possessiveRelationship('جدة') === 'جدتي' &&
+    possessiveRelationship('أخرى') === null &&
+    possessiveRelationship(undefined) === null,
+  `${possessiveRelationship('أخت')}|${possessiveRelationship('أخرى')}`,
+);
+
 check(
   'sister card is feminine and brother card masculine',
   SHARE_CARDS.find((card) => card.id === 'sister')!.text.includes('وارحمها') &&

@@ -1,6 +1,15 @@
 import { Platform, Share } from 'react-native';
 
-export { SHARE_BRAND, SHARE_COPYRIGHT, SHARE_SLOGAN, composeShareText } from './shareText';
+export {
+  SHARE_BRAND,
+  SHARE_COPYRIGHT,
+  SHARE_SLOGAN,
+  composeShareText,
+  possessiveRelationship,
+  shareCardDate,
+  shareCardHeading,
+  shareCardShowsDate,
+} from './shareText';
 
 export async function shareText(message: string): Promise<boolean> {
   if (Platform.OS === 'web') {
