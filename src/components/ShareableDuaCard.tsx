@@ -1,11 +1,15 @@
+import * as Clipboard from 'expo-clipboard';
 import * as Sharing from 'expo-sharing';
-import { X } from 'lucide-react-native';
-import { useRef, useState, type ComponentRef } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Check, Copy, Share2, X } from 'lucide-react-native';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
-import { colors, fonts, radii, themedStyles } from '../theme';
-import { shareText } from '../utils/share';
+import { SHARE_CARDS } from '../data/duas';
+import { colors, fonts, radii, rtl, themedStyles } from '../theme';
+import { successFeedback } from '../utils/haptics';
+import { SHARE_BRAND, SHARE_COPYRIGHT, composeShareText, shareText } from '../utils/share';
+import { PressableScale } from './PressableScale';
 import { PrimaryButton } from './PrimaryButton';
 
 interface ShareableDuaCardProps {
@@ -17,11 +21,20 @@ interface ShareableDuaCardProps {
   onClose: () => void;
 }
 
+const BRAND = SHARE_BRAND;
+const COPYRIGHT = SHARE_COPYRIGHT;
+
 /**
- * A dua as a picture: the text, whose memory it is for, and the day.
+ * A dua as something you can hand over: copied as text, or drawn as a card
+ * and shared as a picture.
  *
- * The capture needs a real device, so on the web the card still previews and
- * the button offers the text instead; nothing pretends a picture was made.
+ * Besides the dua the screen opened with, the sheet offers the general cards
+ * (لأمي، لأبي، لأخي، لأختي) so a prayer can be sent for anyone, not only for
+ * the memorial stored on this device. Every version carries the app's own
+ * copyright, so a shared card is always traceable back to Wesaal.
+ *
+ * The capture needs a real device; on the web the card still previews and the
+ * button shares the text instead, saying so plainly.
  */
 export function ShareableDuaCard({
   visible,
@@ -34,13 +47,43 @@ export function ShareableDuaCard({
   const cardRef = useRef<ComponentRef<typeof View>>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [choice, setChoice] = useState<string>('current');
   const canCapture = Platform.OS !== 'web';
 
-  const handleShare = async () => {
+  const options = useMemo(
+    () => [
+      { id: 'current', label: 'الدعاء الحالي' },
+      ...SHARE_CARDS.map((card) => ({ id: card.id, label: card.label })),
+    ],
+    [],
+  );
+
+  const chosen = SHARE_CARDS.find((card) => card.id === choice) ?? null;
+  const cardText = chosen ? chosen.text : text;
+  const cardName = chosen ? '' : name;
+  const cardSource = chosen ? undefined : source;
+  const cardDate = chosen ? '' : dateLabel;
+
+  const plainText = composeShareText(cardText, cardSource);
+
+  const handleCopy = async () => {
+    await Clipboard.setStringAsync(plainText);
+    successFeedback();
+    setStatus('تم نسخ الدعاء.');
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleShareImage = async () => {
     setStatus(null);
     if (!canCapture) {
-      await shareText(`${text}\n\nفي ذكرى ${name} · ${dateLabel}`);
-      setStatus('مشاركة الصورة تعمل على الموبايل، وهنا تمت مشاركة النص.');
+      const shared = await shareText(plainText);
+      setStatus(
+        shared
+          ? 'مشاركة الصورة تعمل على الموبايل، وهنا تمت مشاركة النص.'
+          : 'مشاركة الصورة تعمل على الموبايل. النص جاهز من زر النسخ.',
+      );
       return;
     }
     try {
@@ -49,7 +92,7 @@ export function ShareableDuaCard({
       await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'مشاركة الدعاء' });
       setStatus('تم تجهيز الصورة.');
     } catch {
-      setStatus('تعذّر تجهيز الصورة. جرّب مشاركة النص.');
+      setStatus('تعذّر تجهيز الصورة. جرّب نسخ النص.');
     } finally {
       setBusy(false);
     }
@@ -57,11 +100,11 @@ export function ShareableDuaCard({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, rtl]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="إغلاق" />
         <View style={styles.sheet}>
           <View style={styles.header}>
-            <Text style={styles.title}>بطاقة الدعاء</Text>
+            <Text style={styles.title}>مشاركة الدعاء</Text>
             <Pressable
               onPress={onClose}
               accessibilityRole="button"
@@ -72,23 +115,83 @@ export function ShareableDuaCard({
             </Pressable>
           </View>
 
-          <View ref={cardRef} collapsable={false} style={styles.card}>
-            <Text style={styles.cardLabel}>في ذكرى</Text>
-            <Text style={styles.cardName}>{name}</Text>
-            <Text style={styles.cardDua}>{text}</Text>
-            {source ? <Text style={styles.cardSource}>{source}</Text> : null}
+          <ScrollView
+            style={styles.body}
+            contentContainerStyle={styles.bodyContent}
+            showsVerticalScrollIndicator={false}
+          >
+          <View ref={cardRef} collapsable={false} style={[styles.card, rtl]}>
+            <Text style={styles.cardLabel}>{cardName ? 'في ذكرى' : 'دعاء'}</Text>
+            {cardName ? <Text style={styles.cardName}>{cardName}</Text> : null}
+            <Text style={styles.cardDua}>{cardText}</Text>
+            {cardSource ? <Text style={styles.cardSource}>{cardSource}</Text> : null}
             <View style={styles.cardFooter}>
-              <Text style={styles.cardDate}>{dateLabel}</Text>
-              <Text style={styles.cardBrand}>ذكرى</Text>
+              {cardDate ? <Text style={styles.cardDate}>{cardDate}</Text> : null}
+              <View style={styles.brandBlock}>
+                <Text style={styles.cardBrand}>{BRAND}</Text>
+                <Text style={styles.cardCopyright}>{COPYRIGHT}</Text>
+              </View>
             </View>
           </View>
 
-          <PrimaryButton
-            label={busy ? 'جارٍ التجهيز…' : canCapture ? 'مشاركة كصورة' : 'مشاركة النص'}
-            onPress={handleShare}
-            disabled={busy}
-          />
+          <View style={styles.options}>
+            {options.map((option) => {
+              const active = option.id === choice;
+              return (
+                <PressableScale
+                  key={option.id}
+                  onPress={() => {
+                    setChoice(option.id);
+                    setStatus(null);
+                  }}
+                  haptic
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={option.label}
+                >
+                  <View style={[styles.option, active && styles.optionActive]}>
+                    <Text style={[styles.optionLabel, active && styles.optionLabelActive]}>
+                      {option.label}
+                    </Text>
+                  </View>
+                </PressableScale>
+              );
+            })}
+          </View>
+
+          <View style={styles.actions}>
+            <View style={styles.actionRow}>
+              <PressableScale
+                onPress={() => void handleCopy()}
+                haptic
+                accessibilityRole="button"
+                accessibilityLabel="نسخ النص"
+                style={styles.actionButton}
+              >
+                <View style={styles.quietButton}>
+                  {copied ? (
+                    <Check size={16} color={colors.primary} strokeWidth={2.1} />
+                  ) : (
+                    <Copy size={16} color={colors.primary} strokeWidth={1.9} />
+                  )}
+                  <Text style={styles.quietLabel}>نسخ النص</Text>
+                </View>
+              </PressableScale>
+            </View>
+            <View style={styles.actionRow}>
+              <PrimaryButton
+                label={busy ? 'جارٍ التجهيز…' : canCapture ? 'مشاركة كصورة' : 'مشاركة النص'}
+                onPress={() => void handleShareImage()}
+                disabled={busy}
+                icon={<Share2 size={16} color={colors.white} strokeWidth={1.9} />}
+              />
+            </View>
+          </View>
           {status ? <Text style={styles.status}>{status}</Text> : null}
+          {!canCapture ? (
+            <Text style={styles.hint}>الصورة تُجهَّز من التطبيق على الموبايل.</Text>
+          ) : null}
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -104,8 +207,11 @@ const styles = themedStyles((c) => ({
     paddingHorizontal: 20,
     paddingTop: 14,
     paddingBottom: 24,
-    gap: 14,
+    gap: 12,
+    maxHeight: '92%',
   },
+  body: { flexGrow: 0, flexShrink: 1 },
+  bodyContent: { gap: 14 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: {
     fontFamily: fonts.bold,
@@ -179,11 +285,58 @@ const styles = themedStyles((c) => ({
     color: c.textMuted,
     writingDirection: 'rtl',
   },
+  brandBlock: { alignItems: 'flex-end', gap: 1 },
   cardBrand: {
-    fontFamily: fonts.semibold,
-    fontSize: 11,
-    lineHeight: 18,
+    fontFamily: fonts.bold,
+    fontSize: 12,
+    lineHeight: 20,
     color: c.accent,
+    writingDirection: 'rtl',
+  },
+  cardCopyright: {
+    fontFamily: fonts.regular,
+    fontSize: 9.5,
+    lineHeight: 16,
+    color: c.textMuted,
+    writingDirection: 'rtl',
+  },
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  option: {
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: radii.pill,
+    backgroundColor: c.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: c.border,
+  },
+  optionActive: { backgroundColor: c.primary, borderColor: c.primary },
+  optionLabel: {
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    lineHeight: 20,
+    color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
+  optionLabelActive: { fontFamily: fonts.semibold, color: c.white },
+  actions: { flexDirection: 'row', gap: 8 },
+  actionRow: { flex: 1 },
+  actionButton: { width: '100%' },
+  quietButton: {
+    height: 54,
+    borderRadius: radii.pill,
+    backgroundColor: c.primaryFaint,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: c.primarySoft,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  quietLabel: {
+    fontFamily: fonts.semibold,
+    fontSize: 15,
+    lineHeight: 24,
+    color: c.primary,
     writingDirection: 'rtl',
   },
   status: {
@@ -191,6 +344,14 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 19,
     color: c.textSecondary,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+  },
+  hint: {
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    lineHeight: 18,
+    color: c.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',
   },

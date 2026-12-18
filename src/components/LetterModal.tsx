@@ -119,6 +119,7 @@ const styles = themedStyles((c) => ({
     flex: 1,
     backgroundColor: 'rgba(30, 41, 38, 0.32)',
     justifyContent: 'flex-end',
+    direction: 'rtl',
   },
   sheetWrap: { width: '100%' },
   sheet: {

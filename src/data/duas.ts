@@ -10,9 +10,13 @@ import { genderize } from '../utils/text';
  *
  * Sources are only listed where the wording is a known transmitted text;
  * everything else is a common supplication and carries no attribution.
+ *
+ * One list, no categories: the charity list and the daily adhkar list were
+ * removed on request, so the sadaqah log (its own tab now) is the only place
+ * giving is recorded, and this screen is supplications only.
  */
 
-export type DuaCategory = 'comprehensive' | 'charity' | 'daily';
+export type DuaCategory = 'comprehensive';
 
 /**
  * How the text relates to its source. The UI shows this next to the reference,
@@ -38,12 +42,9 @@ export interface CategoryMeta {
 
 export const CATEGORIES: CategoryMeta[] = [
   { key: 'comprehensive', label: 'أدعية شاملة', hint: 'دعوات جامعة لمن رحل' },
-  { key: 'charity', label: 'صدقة جارية', hint: 'أعمال يبقى أجرها' },
-  { key: 'daily', label: 'أذكار يومية', hint: 'وردٌ خفيف كل يوم' },
 ];
 
 export const DUAS: Dua[] = [
-  // ── أدعية شاملة ────────────────────────────────────────────────────────────
   {
     id: 'c1',
     category: 'comprehensive',
@@ -118,107 +119,44 @@ export const DUAS: Dua[] = [
     source: 'سورة إبراهيم: ٤١',
     provenance: 'verbatim',
   },
+];
 
-  // ── صدقة جارية ─────────────────────────────────────────────────────────────
-  {
-    id: 's1',
-    category: 'charity',
-    text: 'اللهم اجعل هذه الصدقة في ميزان حسنات{hu}، ونورًا في قبر{hu}، وشفيعًا {himHer} يوم القيامة.',
-  },
-  {
-    id: 's2',
-    category: 'charity',
-    text: 'اللهم اجعل ما نتصدّق به عن{hu} صدقةً جاريةً لا تنقطع، وعلمًا يُنتفع به، وولدًا صالحًا يدعو {himHer}.',
-  },
-  {
-    id: 's3',
-    category: 'charity',
-    text: 'اللهم اجعل كل قطرة ماءٍ نُسقيها عن{hu} بردًا وسلامًا على قبر{hu}، ورفعةً في درجت{hu}.',
-  },
-  {
-    id: 's4',
-    category: 'charity',
-    text: 'اللهم إنّا تصدّقنا عن {name}، فاكتب لنا و{himHer} الأجر، وضاعِف ل{hu} الثواب.',
-  },
-  {
-    id: 's5',
-    category: 'charity',
-    text: 'اللهم اجعل كل حرفٍ نقرؤه عن{hu} أنسًا في وحدت{hu}، وطمأنينةً في قبر{hu}.',
-  },
-  {
-    id: 's6',
-    category: 'charity',
-    text: 'اللهم اجعل ما نبنيه ونزرعه وننفع به الناس عن{hu} صدقةً مقبولة، لا تُردّ ولا تضيع.',
-  },
-  {
-    id: 's7',
-    category: 'charity',
-    text: 'اللهم اجعل مساهمتنا عن{hu} في كفالة يتيمٍ أو إطعام جائعٍ سببًا في سعة رحمت{hu} يوم الفزع الأكبر.',
-  },
-  {
-    id: 's8',
-    category: 'charity',
-    text: 'اللهم اجعل صدقتنا اليوم عن{hu} دعوةً مستجابة، وذنبًا مغفورًا، وعملًا متقبَّلًا.',
-  },
+/**
+ * Cards anyone can share, not tied to a stored memorial: the same prayer for
+ * a mother, a father, a brother or a sister, already in the right gender, so
+ * a card can be sent to whoever needs it.
+ */
+export interface ShareCard {
+  id: string;
+  label: string;
+  text: string;
+}
 
-  // ── أذكار يومية ────────────────────────────────────────────────────────────
+export const SHARE_CARDS: ShareCard[] = [
   {
-    id: 'd1',
-    category: 'daily',
-    text: 'أستغفر الله العظيم وأتوب إليه.',
-    note: 'تُقال مئة مرة في اليوم',
+    id: 'mother',
+    label: 'لأمي',
+    text: 'اللهم اغفر لأمي وارحمها، وعافِها واعفُ عنها، وأكرم نُزُلَها، ووسِّع مُدخَلَها، واجعل قبرها روضةً من رياض الجنة، ولا تجعلها حفرةً من حُفَر النار.',
   },
   {
-    id: 'd2',
-    category: 'daily',
-    text: 'سبحان الله وبحمده، سبحان الله العظيم.',
-    note: 'كلمتان خفيفتان على اللسان',
+    id: 'father',
+    label: 'لأبي',
+    text: 'اللهم اغفر لأبي وارحمه، وعافِه واعفُ عنه، وأكرم نُزُلَه، ووسِّع مُدخَلَه، واجعل قبره روضةً من رياض الجنة، ولا تجعله حفرةً من حُفَر النار.',
   },
   {
-    id: 'd3',
-    category: 'daily',
-    text: 'اللهم صلِّ وسلِّم على نبينا محمد.',
-    note: 'أكثِر منها يوم الجمعة وليلتها',
+    id: 'brother',
+    label: 'لأخي',
+    text: 'اللهم اغفر لأخي وارحمه، وعافِه واعفُ عنه، وأنزِل على قبره الضياءَ والنور، والفسحةَ والسرور، واجعل عمله كلَّه خيرًا.',
   },
   {
-    id: 'd4',
-    category: 'daily',
-    text: 'لا حول ولا قوة إلا بالله.',
-    note: 'كنزٌ من كنوز الجنة',
+    id: 'sister',
+    label: 'لأختي',
+    text: 'اللهم اغفر لأختي وارحمها، وعافِها واعفُ عنها، وأنزِل على قبرها الضياءَ والنور، والفسحةَ والسرور، واجعل عملها كلَّه خيرًا.',
   },
   {
-    id: 'd5',
-    category: 'daily',
-    text: 'سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر.',
-    note: 'تُقال في كل حين',
-  },
-  {
-    id: 'd6',
-    category: 'daily',
-    text: 'اللهم إني أسألك علمًا نافعًا، ورزقًا طيبًا، وعملًا متقبَّلًا.',
-  },
-  {
-    id: 'd7',
-    category: 'daily',
-    text: 'أعوذ بكلمات الله التامّات من شرِّ ما خلق.',
-    note: 'حين تمسي وحين تصبح',
-  },
-  {
-    id: 'd8',
-    category: 'daily',
-    text: 'اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري.',
-  },
-  {
-    id: 'd9',
-    category: 'daily',
-    text: 'اللهم إنك عفوٌّ كريم تحب العفو فاعفُ عني.',
-    note: 'دعاء ليلة القدر',
-  },
-  {
-    id: 'd10',
-    category: 'daily',
-    text: 'حسبي الله ونعم الوكيل.',
-    note: 'عند الضيق',
+    id: 'all',
+    label: 'لمن أحب',
+    text: 'اللهم اغفر لمن أحبّ وأحبّني، وارحمه رحمةً تُغني عن رحمة من سواك، وآنِس وحدته، واجعل قبره روضةً من رياض الجنة.',
   },
 ];
 

@@ -196,7 +196,13 @@ export function AddMemorialModal({
 }
 
 const styles = themedStyles((c) => ({
-  overlay: { flex: 1, backgroundColor: 'rgba(30, 41, 38, 0.32)', justifyContent: 'flex-end' },
+  // Sheets live outside `Screen`, so they carry the direction themselves.
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(30, 41, 38, 0.32)',
+    justifyContent: 'flex-end',
+    direction: 'rtl',
+  },
   sheetWrap: { flex: 1, width: '100%', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: c.background,

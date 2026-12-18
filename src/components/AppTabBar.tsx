@@ -1,27 +1,33 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { router } from 'expo-router';
-import { BookOpen, Home, NotebookPen, type LucideIcon } from 'lucide-react-native';
+import { BookOpen, HandCoins, Home, NotebookPen, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {themedStyles, colors, fonts} from '../theme';
+import {themedStyles, colors, fonts, rtl} from '../theme';
 import { PressableScale } from './PressableScale';
 
 const TABS: Record<string, { label: string; icon: LucideIcon; href: string }> = {
   index: { label: 'الرئيسية', icon: Home, href: '/' },
   duas: { label: 'الأدعية', icon: BookOpen, href: '/duas' },
   memories: { label: 'الذكريات', icon: NotebookPen, href: '/memories' },
+  sadaqah: { label: 'سجل الصدقات', icon: HandCoins, href: '/sadaqah' },
 };
 
 /**
  * A custom tab bar so the bar itself can be RTL, calm and quiet:
  * no default blue, no badges, a single soft pill behind the active tab.
+ *
+ * The bar sits outside `Screen`, so it carries the RTL direction itself: on a
+ * first launch the native RTL flag has not reached the layout engine yet, and
+ * without this the tabs would run left-to-right while every screen above them
+ * is already mirrored.
  */
 export function AppTabBar({ state }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+    <View style={[styles.bar, rtl, { paddingBottom: Math.max(insets.bottom, 12) }]}>
       {state.routes.map((route, index) => {
         const tab = TABS[route.name];
         if (!tab) return null;
@@ -48,7 +54,9 @@ export function AppTabBar({ state }: BottomTabBarProps) {
                 strokeWidth={focused ? 2 : 1.8}
                 color={focused ? colors.primary : colors.textMuted}
               />
-              <Text style={[styles.label, focused && styles.labelActive]}>{tab.label}</Text>
+              <Text style={[styles.label, focused && styles.labelActive]} numberOfLines={1}>
+                {tab.label}
+              </Text>
             </View>
           </PressableScale>
         );
@@ -64,8 +72,8 @@ const styles = themedStyles((c) => ({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: c.divider,
     paddingTop: 10,
-    paddingHorizontal: 12,
-    gap: 4,
+    paddingHorizontal: 10,
+    gap: 2,
   },
   item: {
     flex: 1,
@@ -82,7 +90,7 @@ const styles = themedStyles((c) => ({
   },
   label: {
     fontFamily: fonts.medium,
-    fontSize: 10.5,
+    fontSize: 10,
     lineHeight: 16,
     color: c.textMuted,
     textAlign: 'center',

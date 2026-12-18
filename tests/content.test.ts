@@ -4,7 +4,7 @@
  */
 import { randomBytes } from 'node:crypto';
 
-import { DUAS, ROTATING_DUAS, duaReference, formatDua } from '../src/data/duas';
+import { CATEGORIES, DUAS, ROTATING_DUAS, SHARE_CARDS, duaReference, formatDua } from '../src/data/duas';
 import { REMINDER_COPIES, renderReminderCopy } from '../src/data/notificationCopy';
 import {
   BackupError,
@@ -19,6 +19,7 @@ import {
   hijriCalendar,
   toHijriParts,
 } from '../src/utils/hijri';
+import { composeShareText } from '../src/utils/shareText';
 import { genderize } from '../src/utils/text';
 
 let passed = 0;
@@ -123,9 +124,45 @@ const first = REMINDER_COPIES[0]!;
 for (const deceasedGender of genders) {
   const toMan = renderReminderCopy(first, { userName: 'أحمد', userGender: 'male', deceasedGender, days: 2 });
   const toWoman = renderReminderCopy(first, { userName: 'سارة', userGender: 'female', deceasedGender, days: 2 });
-  check(`man is addressed with «لا تنسني… ادعُ» (deceased ${deceasedGender})`, toMan.includes('لا تنسني') && toMan.includes('ادعُ لي'), toMan);
-  check(`woman is addressed with «لا تنسيني… ادعي» (deceased ${deceasedGender})`, toWoman.includes('لا تنسيني') && toWoman.includes('ادعي لي'), toWoman);
+  check(`first line is the Egyptian request, by name (male, deceased ${deceasedGender})`, toMan === 'يا أحمد، متنسانيش من دعوة.', toMan);
+  check(`first line carries the user's own name (female, deceased ${deceasedGender})`, toWoman === 'يا سارة، متنسانيش من دعوة.', toWoman);
 }
+
+// Egyptian register, not classical Arabic: the classical imperative «ادعُ لي»
+// and the formal «لم تستغفر لي» are exactly what he asked to drop.
+for (const copy of REMINDER_COPIES) {
+  for (const userGender of genders) {
+    for (const deceasedGender of genders) {
+      const rendered = renderReminderCopy(copy, { userName: 'أحمد', userGender, deceasedGender, days: 5 });
+      check(`${copy.id} is not classical (${userGender}/${deceasedGender})`, !/ادعُ|ادعُ لي|لم تستغفر|دعاؤك يصلني/.test(rendered), rendered);
+    }
+  }
+}
+
+// Speaker gender belongs to the person remembered, addressee gender to the user.
+const speakerLine = REMINDER_COPIES.find((copy) => copy.id === 'r11')!;
+check(
+  'male speaker stays masculine whatever the user is',
+  renderReminderCopy(speakerLine, { userName: 'سارة', userGender: 'female', deceasedGender: 'male', days: 4 }).includes('أنا عارف'),
+  renderReminderCopy(speakerLine, { userName: 'سارة', userGender: 'female', deceasedGender: 'male', days: 4 }),
+);
+check(
+  'female speaker turns feminine',
+  renderReminderCopy(speakerLine, { userName: 'أحمد', userGender: 'male', deceasedGender: 'female', days: 4 }).includes('أنا عارفة'),
+  renderReminderCopy(speakerLine, { userName: 'أحمد', userGender: 'male', deceasedGender: 'female', days: 4 }),
+);
+const addresseeLine = REMINDER_COPIES.find((copy) => copy.id === 'r09')!;
+check(
+  'male user is addressed with «فاكر»',
+  renderReminderCopy(addresseeLine, { userName: 'أحمد', userGender: 'male', deceasedGender: 'male', days: 4 }).includes('فاكر موقف'),
+);
+check(
+  'female user is addressed with «فاكرة»',
+  renderReminderCopy(addresseeLine, { userName: 'سارة', userGender: 'female', deceasedGender: 'male', days: 4 }).includes('فاكرة موقف'),
+);
+const bothLine = REMINDER_COPIES.find((copy) => copy.id === 'r29')!;
+const bothFemale = renderReminderCopy(bothLine, { userName: 'سارة', userGender: 'female', deceasedGender: 'female', days: 4 });
+check('both-female line is feminine on both sides', bothFemale.includes('ليكي') && bothFemale.includes('عايزة'), bothFemale);
 
 const referenceLine = REMINDER_COPIES.find((copy) => copy.id === 'r23')!;
 const referenceMale = renderReminderCopy(referenceLine, { userName: 'أحمد', userGender: 'male', deceasedGender: 'male', days: 2 });
@@ -169,8 +206,39 @@ check('token-free excerpt is not labelled as a pronoun change', duaReference(c2,
 const c4 = DUAS.find((dua) => dua.id === 'c4')!;
 check('gendered excerpt carries both labels', duaReference(c4, 'female').includes('مقتطف') && duaReference(c4, 'female').includes('بتعديل الضمائر'), duaReference(c4, 'female'));
 check('excerpt without gendered tokens stays plain (male)', duaReference(c2, 'male') === 'رواه الترمذي · مقتطف', duaReference(c2, 'male'));
-const charity = DUAS.find((dua) => dua.category === 'charity')!;
-check('unsourced prayer has no reference', duaReference(charity, 'female') === '', duaReference(charity, 'female'));
+const unsourced = DUAS.find((dua) => dua.id === 'c6')!;
+check('unsourced prayer has no reference', duaReference(unsourced, 'female') === '', duaReference(unsourced, 'female'));
+
+// ── Removed lists and share cards ───────────────────────────────────────────
+check('one dua category remains', CATEGORIES.length === 1 && CATEGORIES[0]?.key === 'comprehensive', JSON.stringify(CATEGORIES));
+check('no daily adhkar shipped', DUAS.every((dua) => dua.category === 'comprehensive'));
+check('no charity list shipped', !DUAS.some((dua) => dua.id.startsWith('s')), DUAS.map((dua) => dua.id).join(','));
+check('dua ids are unique', new Set(DUAS.map((dua) => dua.id)).size === DUAS.length);
+check('five share cards', SHARE_CARDS.length === 5, String(SHARE_CARDS.length));
+for (const card of SHARE_CARDS) {
+  check(`share card ${card.id} has no gender tokens`, !card.text.includes('{'), card.text.slice(0, 40));
+  check(`share card ${card.id} names the app's prayer`, card.text.startsWith('اللهم اغفر'), card.text.slice(0, 30));
+}
+check(
+  'mother card is feminine and father card masculine',
+  SHARE_CARDS.find((card) => card.id === 'mother')!.text.includes('وارحمها') &&
+    SHARE_CARDS.find((card) => card.id === 'father')!.text.includes('وارحمه'),
+);
+const sisterCard = SHARE_CARDS.find((card) => card.id === 'sister')!;
+const copied = composeShareText(sisterCard.text, 'دعاء عام');
+check('copied text keeps the dua', copied.startsWith(sisterCard.text), copied.slice(0, 40));
+check('copied text keeps the reference', copied.includes('دعاء عام'));
+check('copied text carries the app copyright', copied.includes('© وصال') && copied.includes('وصال'), copied);
+check(
+  'copied text without a reference still carries the copyright',
+  composeShareText(sisterCard.text).endsWith('وصال · © وصال'),
+  composeShareText(sisterCard.text),
+);
+check(
+  'sister card is feminine and brother card masculine',
+  SHARE_CARDS.find((card) => card.id === 'sister')!.text.includes('وارحمها') &&
+    SHARE_CARDS.find((card) => card.id === 'brother')!.text.includes('وارحمه'),
+);
 
 // the contract's named API: formatDua is the same render as genderize
 check('formatDua is exported and matches genderize', formatDua(c1.text, 'female', 'فاطمة') === genderize(c1.text, 'female', 'فاطمة'), formatDua(c1.text, 'female', 'فاطمة'));

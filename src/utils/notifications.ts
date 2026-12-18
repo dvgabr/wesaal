@@ -2,7 +2,7 @@ import { addDays, addMinutes, parseISO, setHours, setMinutes, setSeconds } from 
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { pickReminderCopy, renderReminderCopy } from '../data/notificationCopy';
+import { pickReminderCopy, reminderTitle, renderReminderCopy } from '../data/notificationCopy';
 import type { Memorial, NotificationSettings } from '../store/types';
 import { getNextHijriAnniversary } from './hijri';
 import type { Gender } from './text';
@@ -32,7 +32,7 @@ export function configureNotifications(): void {
 export async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
-    name: 'تذكيرات ذكرى',
+    name: 'تذكيرات وصال',
     importance: Notifications.AndroidImportance.DEFAULT,
     lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
     vibrationPattern: [0, 120],
@@ -179,7 +179,13 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
         days,
       });
       const fireAt = respectQuietHours(atHour(addDays(now, days), 10), settings.quietHours);
-      await queue(`في ذكرى ${memorial.name}`, body, fireAt, `${KIND_PREFIX}-inactivity`, { days });
+      await queue(
+        reminderTitle('inactivity', memorial.name, userName),
+        body,
+        fireAt,
+        `${KIND_PREFIX}-inactivity`,
+        { days },
+      );
     }
 
     // Hijri anniversary, once a year, on the converted date.
@@ -197,7 +203,7 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
           days: anniversary.daysAway,
         });
         const fireAt = respectQuietHours(atHour(anniversary.date, 10), settings.quietHours);
-        await queue(`ذكرى ${memorial.name}`, body, fireAt, `${KIND_PREFIX}-anniversary`, {
+        await queue(reminderTitle('anniversary', memorial.name, userName), body, fireAt, `${KIND_PREFIX}-anniversary`, {
           hijri: anniversary.hijri,
         });
       }
@@ -218,7 +224,7 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
         deceasedGender: memorial.gender,
         days: daysUntilFriday,
       });
-      await queue(`جمعة مباركة`, body, fireAt, `${KIND_PREFIX}-friday`, {});
+      await queue(reminderTitle('friday', memorial.name, userName), body, fireAt, `${KIND_PREFIX}-friday`, {});
     }
 
     return { scheduled, permission, usedIds };
@@ -247,7 +253,7 @@ export async function sendTestMemorialNotification(
     });
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: `في ذكرى ${context.memorial.name}`,
+        title: reminderTitle('test', context.memorial.name, context.userName),
         body,
         sound: false,
         data: { kind: `${KIND_PREFIX}-test` },

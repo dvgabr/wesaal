@@ -1,9 +1,10 @@
-# ذكرى — تطبيق تذكار هادئ
+# وصال — تطبيق تذكار هادئ
 
 A calm, Arabic-first (RTL) memorial app built with Expo + TypeScript + Expo Router.
-It counts the time since a passing, offers gender-aware supplications, keeps an
-istighfar tasbih, stores memories, and sends gentle local reminders when the app
-has not been opened for a while.
+It counts the time since a passing, offers gender-aware supplications, keeps a
+log of what was given in their name, keeps an istighfar tasbih, stores memories,
+and sends gentle local reminders in Egyptian Arabic when the app has not been
+opened for a while.
 
 ## Running it
 
@@ -85,14 +86,16 @@ app/
   (tabs)/
     _layout.tsx        tabs with a custom RTL tab bar
     index.tsx          home: elapsed grid, rotating dua, tasbih
-    duas.tsx           three categories, favourites, «قرأته» counter
+    duas.tsx           supplications, favourites, «قرأته» counter, share sheet
     memories.tsx       journal list + add/edit modal
+    sadaqah.tsx        the giving log, its own tab
 src/
   components/          ElapsedGrid, DuaCard, TasbihCard, MemoryCard, UnsentLetterCard,
                        SadaqahCard, LetterModal, MemoryModal, OnboardingSteps,
                        MemorialSwitcher, AddMemorialModal, Dropdown,
                        GentleStreakBanner, ShareableDuaCard, UI kit
-  data/                duas.ts (curated supplications), relationships.ts
+  data/                duas.ts (supplications + share cards), notificationCopy.ts
+                       (the Egyptian reminder pool), relationships.ts
   hooks/               useDuaRotation, useReminders
   store/               Zustand store persisted to AsyncStorage
   theme/               colours, typography, spacing, radii, elevation
@@ -114,12 +117,27 @@ src/
   under the grid.
 - **RTL.** `I18nManager.forceRTL` is set at startup, and every screen also
   declares `direction: 'rtl'`, so the first launch is mirrored before the
-  native flag takes effect on the next cold start.
-- **Reminders.** On launch and whenever the app goes to the background, pending
+  native flag takes effect on the next cold start. The tab bar and the sheets
+  sit outside `Screen`, so they carry the same `rtl` token themselves
+  (`src/theme/index.ts`); without it the navigation would run left-to-right on
+  a first launch while the screens above it are already mirrored.
+- **Reminders.** The lines speak in the first person of the person remembered,
+  in everyday Egyptian Arabic, and can address the user by name: «متنسانيش من
+  الدعاء يا أحمد، دعوتك بتوصلني». Speaker gender and addressee gender are
+  separate fields, so a woman remembering a man gets «عايز» from him and
+  «فاكرة» from her. On launch and whenever the app goes to the background, pending
   reminders are cancelled and six are queued (one per threshold interval, at
   10:00 local). This is a local-only stand-in for "has not opened the app for X
   days" — there is no server, so nothing can fire while the OS has suspended
   the app except the already-queued local notifications.
+- **Sharing.** The share sheet offers the text as a copy and as a picture. It
+  starts from the dua on screen and can switch to the general cards (لأمي،
+  لأبي، لأخي، لأختي، لمن أحب), which are fixed, already-gendered prayers for
+  anyone — not tied to the memorial stored on the device. Every card carries
+  «وصال» and «© وصال», and the copied text ends with the same line, so a
+  shared prayer keeps its source. The capture is `react-native-view-shot`, so
+  it is a device feature: on the web the sheet previews the card and shares
+  the text instead, and says so.
 
 ## Content sourcing
 
@@ -136,8 +154,8 @@ transmitted Arabic wording before it shipped:
 - Jami' at-Tirmidhi 1024 - «اللهم اغفر لحينا وميتنا…» (this ordering is
   Tirmidhi's, so the attribution is Tirmidhi alone).
 
-Everything else is a common supplication with no attribution, and the daily
-adhkar carry practice notes only where the note is itself established. No
+Everything else is a common supplication with no attribution. The daily adhkar
+list and the charity list are no longer shipped. No
 translation was presented as a quotation. A scholar's review is still worth
 having before release.
 
@@ -191,8 +209,8 @@ sets from their own mosque timetable.
   both values.
 - Gender, asserted both ways: with a male deceased the duas read «اغفر له
   وارحمه»; after switching the relationship to «أم» they read «اغفر لها
-  وارحمها», with the reminder preview switching to «لا تنسيني يا أحمد.. ادعي لي
-  اليوم» - a female speaker addressing the male user.
+  وارحمها», with the reminder preview switching to a feminine speaker
+  («أنا عايزة دعوة صغيرة من قلبك») addressing the male user.
 - No personal data ships prefilled: a cleared store opens on onboarding with
   user null, deceased null, no memories and a zero tasbih.
 - `npx expo install --check` reports dependencies up to date (react and
@@ -202,8 +220,8 @@ sets from their own mosque timetable.
 ## Still to build
 
 Soft Night palette applied to the screens (the toggle persists the choice
-today), the memorial switcher and add/edit memorial sheet, the shareable dua
-image card, the biometrics screen gate, and the backup/restore screens. The
+today), the memorial switcher and add/edit memorial sheet, the biometrics
+screen gate, and the backup/restore screens. The
 modules they depend on are already in place and tested: the store actions, the
 AES-GCM backup crypto, the import validator, the Hijri utilities and the
 reminder pool.

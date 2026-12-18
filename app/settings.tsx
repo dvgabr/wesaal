@@ -579,7 +579,7 @@ export default function SettingsScreen() {
         <Card style={styles.section}>
           <Text style={styles.sectionTitle}>عن التطبيق</Text>
           <Text style={styles.aboutLine}>
-            ذكرى · الإصدار {Constants.expoConfig?.version ?? '1.0.0'}
+            وصال · الإصدار {Constants.expoConfig?.version ?? '1.0.0'}
           </Text>
           <Text style={styles.sectionHint}>
             تطبيق هادئ للدعاء لمن رحل: وقتٌ يُحسب، ودعاءٌ يتجدّد، وذكرى تبقى.

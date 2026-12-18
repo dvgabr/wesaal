@@ -15,6 +15,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'الرئيسية' }} />
       <Tabs.Screen name="duas" options={{ title: 'الأدعية' }} />
       <Tabs.Screen name="memories" options={{ title: 'الذكريات' }} />
+      <Tabs.Screen name="sadaqah" options={{ title: 'سجل الصدقات' }} />
     </Tabs>
   );
 }

@@ -11,14 +11,16 @@ import { ShareableDuaCard } from '../../src/components/ShareableDuaCard';
 import { PressableScale } from '../../src/components/PressableScale';
 import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { SadaqahCard } from '../../src/components/SadaqahCard';
-import { SegmentedControl } from '../../src/components/SegmentedControl';
-import { CATEGORIES, DUAS, duaReference, type Dua, type DuaCategory, formatDua } from '../../src/data/duas';
+import { CATEGORIES, DUAS, duaReference, type Dua, formatDua } from '../../src/data/duas';
 import { useActiveMemorial, useMemorialStore } from '../../src/store/useMemorialStore';
-import type { SadaqahKind } from '../../src/store/types';
 import {themedStyles, colors, fonts, radii} from '../../src/theme';
 import { successFeedback } from '../../src/utils/haptics';
 
+/**
+ * Supplications only. The giving log lives on its own tab now, and the daily
+ * adhkar list was removed, so nothing here competes with the record of what
+ * was actually given.
+ */
 export default function DuasScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
@@ -28,34 +30,16 @@ export default function DuasScreen() {
   const markDuaRead = useMemorialStore((state) => state.markDuaRead);
   const memorial = useActiveMemorial();
 
-  const allSadaqah = useMemorialStore((state) => state.sadaqah);
-  const addSadaqah = useMemorialStore((state) => state.addSadaqah);
-  const deleteSadaqah = useMemorialStore((state) => state.deleteSadaqah);
-  const [category, setCategory] = useState<DuaCategory | 'sadaqah'>('comprehensive');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [cardDua, setCardDua] = useState<Dua | null>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const segments = [
-    ...CATEGORIES.map((item) => ({ key: item.key as DuaCategory | 'sadaqah', label: item.label })),
-    { key: 'sadaqah' as DuaCategory | 'sadaqah', label: 'سجل الصدقة' },
-  ];
-  const activeCategory = CATEGORIES.find((item) => item.key === category);
-  const sadaqahEntries = useMemo(
-    () => allSadaqah.filter((entry) => entry.memorialId === memorial?.id),
-    [allSadaqah, memorial?.id],
-  );
+  const activeCategory = CATEGORIES[0];
 
   const data = useMemo(
-    () =>
-      category === 'sadaqah'
-        ? []
-        : DUAS.filter(
-            (dua) =>
-              dua.category === category && (!onlyFavorites || favorites.includes(dua.id)),
-          ),
-    [category, onlyFavorites, favorites],
+    () => DUAS.filter((dua) => !onlyFavorites || favorites.includes(dua.id)),
+    [onlyFavorites, favorites],
   );
 
   const gender = memorial?.gender ?? 'male';
@@ -141,7 +125,7 @@ export default function DuasScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             <ScreenHeader
-              title="الأدعية والأذكار"
+              title="الأدعية"
               subtitle={activeCategory?.hint ?? 'دعوات تُهدى لمن تحب'}
               action={
                 <IconButton
@@ -160,27 +144,19 @@ export default function DuasScreen() {
                 />
               }
             />
-            <SegmentedControl segments={segments} value={category} onChange={setCategory} />
-            {category === 'sadaqah' ? (
-              <SadaqahCard
-                entries={sadaqahEntries}
-                onAdd={(kind: SadaqahKind) => addSadaqah({ kind })}
-                onDelete={deleteSadaqah}
-              />
-            ) : null}
           </View>
         }
         ListEmptyComponent={
-          category === 'sadaqah' ? undefined : (
           <Card style={styles.empty}>
-            <Text style={styles.emptyTitle}>لا توجد أدعية هنا بعد</Text>
+            <Text style={styles.emptyTitle}>
+              {onlyFavorites ? 'لا شيء في المفضلة بعد' : 'لا توجد أدعية هنا بعد'}
+            </Text>
             <Text style={styles.emptyHint}>
               {onlyFavorites
                 ? 'اضغط القلب بجانب أي دعاء ليظهر في المفضلة.'
-                : 'جرّب قسماً آخر من الأقسام أعلاه.'}
+                : 'جرّب إعادة فتح التطبيق.'}
             </Text>
           </Card>
-          )
         }
         ItemSeparatorComponent={() => <View style={styles.separator} />}
       />
