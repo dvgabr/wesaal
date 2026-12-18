@@ -15,7 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useReminders } from '../src/hooks/useReminders';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import { colors, setActiveTheme, themedStyles } from '../src/theme';
+import { colors, rtl, setActiveTheme, themedStyles } from '../src/theme';
 import { configureNotifications } from '../src/utils/notifications';
 import { applyRTL } from '../src/utils/rtl';
 
@@ -53,34 +53,40 @@ export default function RootLayout() {
   }, [ready]);
 
   if (!ready) {
-    return <View style={styles.boot} />;
+    return <View style={[styles.boot, rtl]} />;
   }
 
   return (
     <SafeAreaProvider>
-      <StatusBar style={theme === 'night' ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background, direction: 'rtl' },
-          animation: 'fade',
-        }}
-      >
-        <Stack.Protected guard={!onboardingCompleted}>
-          <Stack.Screen name="onboarding" />
-        </Stack.Protected>
-        <Stack.Protected guard={onboardingCompleted}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="settings" />
-          <Stack.Screen name="backup" />
-        </Stack.Protected>
-      </Stack>
+      <View style={[styles.root, rtl]}>
+        <StatusBar style={theme === 'night' ? 'light' : 'dark'} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+            animation: 'fade',
+          }}
+        >
+          <Stack.Protected guard={!onboardingCompleted}>
+            <Stack.Screen name="onboarding" />
+          </Stack.Protected>
+          <Stack.Protected guard={onboardingCompleted}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="settings" />
+            <Stack.Screen name="backup" />
+          </Stack.Protected>
+        </Stack>
+      </View>
     </SafeAreaProvider>
   );
 }
 
 const styles = themedStyles((c) => ({
   boot: {
+    flex: 1,
+    backgroundColor: c.background,
+  },
+  root: {
     flex: 1,
     backgroundColor: c.background,
   },

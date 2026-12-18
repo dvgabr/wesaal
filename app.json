@@ -32,6 +32,7 @@
     "web": {
       "bundler": "metro",
       "output": "single",
+      "lang": "ar",
       "favicon": "./assets/favicon.jpeg"
     },
     "plugins": [

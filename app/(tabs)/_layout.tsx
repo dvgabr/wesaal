@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 
 import { AppTabBar } from '../../src/components/AppTabBar';
-import { colors } from '../../src/theme';
+import { colors, rtl } from '../../src/theme';
 
 export default function TabsLayout() {
   return (
@@ -9,7 +9,7 @@ export default function TabsLayout() {
       tabBar={(props) => <AppTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: colors.background },
+        sceneStyle: { backgroundColor: colors.background, ...rtl },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'الرئيسية' }} />

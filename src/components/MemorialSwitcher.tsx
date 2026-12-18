@@ -80,7 +80,7 @@ export function MemorialSwitcher({
 
 const styles = themedStyles((c) => ({
   wrapper: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  row: { gap: 8, paddingEnd: 2 },
+  row: { gap: 8, paddingLeft: 2 },
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 7,

@@ -116,22 +116,24 @@ src/
   seconds are the elapsed time since local midnight, which is what makes the
   grid tick every second on a date-only input. The card says so in one line
   under the grid.
-- **RTL.** `I18nManager.forceRTL` is set at startup, and every screen also
-  declares `direction: 'rtl'`, so the first launch is mirrored before the
-  native flag takes effect on the next cold start. The tab bar and the sheets
-  sit outside `Screen`, so they carry the same `rtl` token themselves
-  (`src/theme/index.ts`); without it the navigation would run left-to-right on
-  a first launch while the screens above it are already mirrored.
+- **RTL.** Alignment is fixed to RTL from the app itself and ignores the
+  device or browser language: `I18nManager.forceRTL(true)` is set at startup
+  and every screen, tab bar, scene and sheet declares `direction: 'rtl'` (the
+  `rtl` token in `src/theme/index.ts`), so the very first frame is mirrored
+  before the native flag takes effect on the next cold start. The web shell in
+  `public/index.html` pins `<html lang="ar" dir="rtl">` with CSS
+  `direction: rtl` before any script runs, and `applyRTL()` keeps the
+  document pinned at runtime.
   Mirroring the layout is only half of it: text alignment follows the platform
   RTL flag, which is still false on that first launch, so every text style
   states its own `textAlign` (`'right'`, or `'center'` where the design centres
   it) next to `writingDirection: 'rtl'`. `writingDirection` alone is iOS-only,
-  which is what left the copy starting from the left on Android. The toggle is
-  positioned with `marginRight` rather than `marginStart` for the same reason:
-  `start`/`end` resolve against the platform flag, so the switch would travel
-  the wrong way until the app was restarted. Mixed Arabic-and-number lines are
-  written as one template string so the bidi order is decided once, by the
-  paragraph, and not by how JSX happened to split the runs.
+  which is what left the copy starting from the left on Android. Direction-
+  dependent shorthands are avoided too: the toggle is positioned with
+  `marginRight` rather than `marginStart`, because `start`/`end` resolve
+  against the platform flag. Mixed Arabic-and-number lines are written as one
+  template string so the bidi order is decided once, by the paragraph, and not
+  by how JSX happened to split the runs.
 - **Reminders.** The lines speak in the first person of the person remembered,
   in everyday Egyptian Arabic, and can address the user by name: «متنسانيش من
   الدعاء يا أحمد، دعوتك بتوصلني». Speaker gender and addressee gender are
@@ -154,8 +156,9 @@ src/
   than the calligraphic Amiri used for reading, which is what the approved
   reference uses. «© وصال» sits small under the slogan, and the copied text ends
   with the same line, so a shared prayer keeps its source. The card comes in a 9:16 status shape or a
-  1:1 square, with four fixed palettes (زمردي، ورقي، ليلي، ذهبي) so the exported
-  picture does not depend on the app's active theme. Every measurement is the
+  1:1 square, with four fixed palettes (زمردي، ورقي، ليلي، أزرق) and one solid
+  background colour per palette (no gradient) so the exported picture does not
+  depend on the app's active theme. Every measurement is the
   reference card's, taken at its own 764-pixel width and scaled to the width
   being drawn, and the prayer is fitted so the mark and its line always stay
   inside the picture. The capture is `react-native-view-shot`, so it is a

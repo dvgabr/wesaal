@@ -96,11 +96,10 @@ export function themedStyles<T extends Record<string, ViewStyle | TextStyle>>(
 /**
  * Right-to-left, said in the layout itself.
  *
- * `I18nManager.forceRTL` only reaches the native layer on the next cold start,
- * so a fresh install would draw the navigation bar and the sheets left-to-right
- * while the screens behind them are already mirrored. Applying this token to
- * every root that is not inside `Screen` makes the mirroring independent of
- * that flag: rows start at the right from the first frame.
+ * The app never lets the device language choose alignment. `I18nManager.forceRTL`
+ * only reaches the native layer on the next cold start, so applying
+ * `direction: 'rtl'` to every root outside `Screen` too keeps rows, `start`/`end`
+ * and text aligned from the right from the very first frame.
  */
 export const rtl: ViewStyle = { direction: 'rtl' };
 
@@ -199,6 +198,7 @@ function buildTypography(c: Palette): Record<string, TextStyle> {
     color: c.text,
     fontVariant: ['tabular-nums'] as TextStyle['fontVariant'],
     textAlign: 'center',
+    writingDirection: 'rtl',
   },
 };
 }

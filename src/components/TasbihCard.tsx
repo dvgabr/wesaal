@@ -122,6 +122,7 @@ const styles = themedStyles((c) => ({
     color: c.primary,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
+    writingDirection: 'rtl',
   },
   tapHint: {
     fontFamily: fonts.regular,

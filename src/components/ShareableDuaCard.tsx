@@ -11,7 +11,6 @@ import {
 } from 'lucide-react-native';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 
 import { SHARE_CARDS } from '../data/duas';
@@ -46,7 +45,7 @@ const SLOGAN = SHARE_SLOGAN;
 const COPYRIGHT = SHARE_COPYRIGHT;
 
 type RatioKey = 'story' | 'square';
-type CardThemeKey = 'emerald' | 'ivory' | 'night' | 'gold';
+type CardThemeKey = 'emerald' | 'ivory' | 'night' | 'blue';
 
 interface RatioOption {
   id: RatioKey;
@@ -84,9 +83,8 @@ const RATIOS: RatioOption[] = [
 
 export interface CardPalette {
   label: string;
-  /** Top and bottom of the card's own background, drawn as a gradient. */
+  /** One flat colour behind the whole card, with no gradient or second tone. */
   background: string;
-  backgroundDeep: string;
   border: string;
   text: string;
   accent: string;
@@ -99,13 +97,12 @@ export interface CardPalette {
  * capture instead of read from the active theme.
  *
  * The emerald palette is the one in Ahmed's reference: deep green ground, gold
- * rule and mark, white text.
+ * rule and mark, white text. Every palette uses a single solid background.
  */
 export const CARD_THEMES: Record<CardThemeKey, CardPalette> = {
   emerald: {
     label: 'زمردي',
     background: '#336655',
-    backgroundDeep: '#2B584B',
     border: '#DDC798',
     text: '#FFFFFF',
     accent: '#DDC798',
@@ -114,7 +111,6 @@ export const CARD_THEMES: Record<CardThemeKey, CardPalette> = {
   ivory: {
     label: 'ورقي',
     background: '#F7F0E2',
-    backgroundDeep: '#EFE4CF',
     border: '#C6A575',
     text: '#26302C',
     accent: '#A67B41',
@@ -123,20 +119,18 @@ export const CARD_THEMES: Record<CardThemeKey, CardPalette> = {
   night: {
     label: 'ليلي',
     background: '#131D26',
-    backgroundDeep: '#0C141B',
     border: '#2CC18F',
     text: '#F4F7F6',
     accent: '#2CC18F',
     muted: '#9FB1BE',
   },
-  gold: {
-    label: 'ذهبي',
-    background: '#CFB085',
-    backgroundDeep: '#C2A070',
-    border: '#5B4322',
-    text: '#2B2114',
-    accent: '#5B4322',
-    muted: '#5E4E36',
+  blue: {
+    label: 'أزرق',
+    background: '#2B5672',
+    border: '#C9DCE9',
+    text: '#FFFFFF',
+    accent: '#D8E6F0',
+    muted: '#D6E4EE',
   },
 };
 
@@ -284,13 +278,14 @@ export function DuaShareCard({
     <View
       style={[
         styles.captureCard,
-        { width, height, padding: metrics.outerPad, backgroundColor: palette.backgroundDeep },
+        { width, height, padding: metrics.outerPad, backgroundColor: palette.background },
       ]}
     >
       <View
         style={[
           styles.captureInner,
           {
+            backgroundColor: palette.background,
             borderColor: palette.border,
             paddingHorizontal: metrics.innerPadH,
             paddingTop: metrics.innerPadTop,
@@ -298,16 +293,6 @@ export function DuaShareCard({
           },
         ]}
       >
-        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <Defs>
-            <LinearGradient id="wesaalCardGround" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={palette.background} />
-              <Stop offset="1" stopColor={palette.backgroundDeep} />
-            </LinearGradient>
-          </Defs>
-          <Rect x="0" y="0" width="100" height="100" fill="url(#wesaalCardGround)" />
-        </Svg>
-
         <View style={styles.cardTop}>
           <Text
             numberOfLines={1}
@@ -715,10 +700,12 @@ export function ShareableDuaCard({
 const styles = themedStyles((c) => ({
   overlay: {
     flex: 1,
+    ...rtl,
     backgroundColor: 'rgba(17, 22, 20, 0.5)',
     justifyContent: 'flex-end',
   },
   sheet: {
+    ...rtl,
     backgroundColor: c.background,
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,
