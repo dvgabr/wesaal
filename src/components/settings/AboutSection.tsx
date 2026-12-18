@@ -1,0 +1,100 @@
+import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
+import { Info, Trash2 } from 'lucide-react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { useMemorialStore } from '../../store/useMemorialStore';
+import { colors, fonts, themedStyles } from '../../theme';
+import { SettingsNote, SettingsSection } from './SettingsUI';
+
+export function AboutSection() {
+  const router = useRouter();
+  const resetEverything = useMemorialStore((state) => state.resetEverything);
+
+  const confirmReset = () => {
+    const run = () => {
+      resetEverything();
+      router.replace('/onboarding');
+    };
+    if (Platform.OS === 'web') {
+      const confirmed =
+        typeof window === 'undefined'
+          ? false
+          : window.confirm('سيتم حذف كل البيانات من هذا الجهاز. متابعة؟');
+      if (confirmed) run();
+      return;
+    }
+    Alert.alert('بدء من جديد', 'سيتم حذف بياناتك وذكرياتك وأرقام التسبيح من هذا الجهاز.', [
+      { text: 'إلغاء', style: 'cancel' },
+      { text: 'حذف', style: 'destructive', onPress: run },
+    ]);
+  };
+
+  return (
+    <SettingsSection
+      icon={Info}
+      title="عن التطبيق"
+      hint="تطبيق هادئ للدعاء لمن رحل."
+      status={Constants.expoConfig?.version ?? '1.0.0'}
+      statusTone="muted"
+    >
+      <View style={styles.aboutRow}>
+        <Text style={styles.aboutLine}>وصال</Text>
+        <Text style={styles.aboutHint}>وقتٌ يُحسب، ودعاءٌ يتجدّد، وذكرى تبقى.</Text>
+      </View>
+
+      <SettingsNote
+        icon={Info}
+        text="بياناتك وذكرياتك محفوظة على جهازك فقط، ولا تُرسل إلى أي خادم."
+      />
+
+      <Pressable
+        onPress={confirmReset}
+        style={styles.resetRow}
+        accessibilityRole="button"
+        accessibilityLabel="بدء من جديد"
+      >
+        <Trash2 size={15} color={colors.danger} strokeWidth={1.9} />
+        <Text style={styles.resetLabel}>بدء من جديد</Text>
+      </Pressable>
+    </SettingsSection>
+  );
+}
+
+const styles = themedStyles((c) => ({
+  aboutRow: { gap: 2 },
+  aboutLine: {
+    textAlign: 'right',
+    fontFamily: fonts.bold,
+    fontSize: 15,
+    lineHeight: 24,
+    color: c.text,
+    writingDirection: 'rtl',
+  },
+  aboutHint: {
+    textAlign: 'right',
+    fontFamily: fonts.regular,
+    fontSize: 11.5,
+    lineHeight: 20,
+    color: c.textMuted,
+    writingDirection: 'rtl',
+  },
+  resetRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingTop: 12,
+    paddingBottom: 4,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: c.divider,
+  },
+  resetLabel: {
+    textAlign: 'right',
+    fontFamily: fonts.medium,
+    fontSize: 13,
+    lineHeight: 20,
+    color: c.danger,
+    writingDirection: 'rtl',
+  },
+}));

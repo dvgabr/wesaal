@@ -1,0 +1,332 @@
+import { Bell, BellRing, Info, Send } from 'lucide-react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Text, View } from 'react-native';
+
+import { colors, fonts, themedStyles } from '../../theme';
+import {
+  getPermissionState,
+  getScheduledReminderCount,
+  permissionLabels,
+  previewReminder,
+  requestPermission,
+  sendTestMemorialNotification,
+  syncMemorialNotifications,
+} from '../../utils/notifications';
+import { useActiveMemorial, useMemorialStore } from '../../store/useMemorialStore';
+import { Chip } from '../Chip';
+import { PrimaryButton } from '../PrimaryButton';
+import { SettingsNote, SettingsSection, SettingsSwitchRow } from './SettingsUI';
+
+const THRESHOLDS = [
+  { days: 1, label: 'يوم' },
+  { days: 2, label: 'يومان' },
+  { days: 3, label: '3 أيام' },
+  { days: 7, label: '7 أيام' },
+];
+
+/** Hours the user may pick for their own Friday reminder. */
+const FRIDAY_HOURS = [15, 16, 17, 18];
+
+type TestTone = 'ok' | 'warning' | 'muted';
+
+export function RemindersSection() {
+  const user = useMemorialStore((state) => state.user);
+  const notifications = useMemorialStore((state) => state.notifications);
+  const recentMessageIds = useMemorialStore((state) => state.recentMessageIds);
+  const setNotifications = useMemorialStore((state) => state.setNotifications);
+  const rememberMessage = useMemorialStore((state) => state.rememberMessage);
+  const memorial = useActiveMemorial();
+
+  const [testMessage, setTestMessage] = useState<{ text: string; tone: TestTone } | null>(null);
+  const [scheduledCount, setScheduledCount] = useState<number | null>(null);
+  const [testing, setTesting] = useState(false);
+
+  const syncContext = useMemo(() => {
+    if (!user || !memorial) return null;
+    return {
+      userName: user.name,
+      userGender: user.gender,
+      memorial,
+      settings: notifications,
+      history: recentMessageIds,
+    };
+  }, [user, memorial, notifications, recentMessageIds]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getScheduledReminderCount().then((count) => {
+      if (!cancelled) setScheduledCount(count);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const resync = async () => {
+    if (!syncContext) return;
+    const permission = await getPermissionState();
+    setNotifications({ permission });
+    if (permission !== 'granted') {
+      setScheduledCount(0);
+      return;
+    }
+    const result = await syncMemorialNotifications(syncContext);
+    result.usedIds.forEach((id) => rememberMessage(id));
+    setScheduledCount(result.scheduled);
+  };
+
+  const handleToggle = async (next: boolean) => {
+    setTestMessage(null);
+    if (!next) {
+      setNotifications({ enabled: false });
+      setScheduledCount(0);
+      return;
+    }
+    const permission = await requestPermission();
+    setNotifications({ enabled: true, permission });
+    if (permission === 'granted') await resync();
+  };
+
+  const handleTest = async () => {
+    if (!syncContext) {
+      setTestMessage({ text: 'أضف سجلاً أولاً لتجربة التذكير.', tone: 'muted' });
+      return;
+    }
+    setTesting(true);
+    try {
+      const result = await sendTestMemorialNotification(syncContext);
+      if (result === 'scheduled') {
+        setTestMessage({ text: 'سيصل الإشعار التجريبي بعد خمس ثوانٍ.', tone: 'ok' });
+      } else if (result === 'denied') {
+        setTestMessage({
+          text: 'الإشعارات غير مسموحة. اسمح بها من إعدادات الجهاز أولاً.',
+          tone: 'warning',
+        });
+      } else {
+        setTestMessage({ text: 'الإشعارات التجريبية تعمل على الموبايل فقط.', tone: 'muted' });
+      }
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  const permission = notifications.permission;
+  const permissionTone =
+    permission === 'granted'
+      ? colors.primary
+      : permission === 'denied'
+        ? colors.danger
+        : colors.textMuted;
+
+  return (
+    <SettingsSection
+      icon={BellRing}
+      title="تذكيرات لطيفة"
+      hint="نرسل تذكيراً هادئاً إذا مرّ وقت طويل دون أن تفتح التطبيق."
+      status={notifications.enabled ? 'مفعّلة' : 'متوقفة'}
+      statusTone={notifications.enabled ? 'primary' : 'muted'}
+    >
+      <SettingsSwitchRow
+        title="تفعيل التذكيرات"
+        hint="تبقى كلها محلية على جهازك، بلا حساب ولا خادم."
+        value={notifications.enabled}
+        onValueChange={(next) => void handleToggle(next)}
+        accessibilityLabel="تذكيرات لطيفة"
+      />
+
+      {notifications.enabled ? (
+        <>
+          <View style={styles.block}>
+            <Text style={styles.blockLabel}>ذكّرني إذا غبت</Text>
+            <View style={styles.chips}>
+              {THRESHOLDS.map((threshold) => (
+                <Chip
+                  key={threshold.days}
+                  label={threshold.label}
+                  compact
+                  selected={notifications.thresholdDays === threshold.days}
+                  onPress={() => setNotifications({ thresholdDays: threshold.days })}
+                />
+              ))}
+            </View>
+          </View>
+
+          <SettingsSwitchRow
+            title="ساعات هادئة"
+            hint={`لا شيء يصل بين الساعة ${notifications.quietHours.fromHour}:00 والساعة ${notifications.quietHours.toHour}:00؛ يُؤجَّل إلى الصباح.`}
+            value={notifications.quietHours.enabled}
+            onValueChange={(enabled) =>
+              setNotifications({ quietHours: { ...notifications.quietHours, enabled } })
+            }
+            accessibilityLabel="ساعات هادئة"
+          />
+
+          <SettingsSwitchRow
+            title="تذكير الجمعة"
+            hint="التطبيق لا يحسب مواقيت الصلاة. اختر الساعة من جدول مسجدك."
+            value={notifications.fridayReminder.enabled}
+            onValueChange={(enabled) =>
+              setNotifications({
+                fridayReminder: { ...notifications.fridayReminder, enabled },
+              })
+            }
+            accessibilityLabel="تذكير الجمعة"
+          />
+
+          {notifications.fridayReminder.enabled ? (
+            <View style={styles.chips}>
+              {FRIDAY_HOURS.map((hour) => (
+                <Chip
+                  key={hour}
+                  label={`${hour}:00`}
+                  compact
+                  selected={notifications.fridayReminder.hour === hour}
+                  onPress={() =>
+                    setNotifications({
+                      fridayReminder: { ...notifications.fridayReminder, hour, minute: 0 },
+                    })
+                  }
+                />
+              ))}
+            </View>
+          ) : null}
+
+          <SettingsSwitchRow
+            title="ذكرى الرحيل الهجرية"
+            hint="تذكير سنوي في نفس اليوم من الشهر الهجري."
+            value={notifications.anniversaryEnabled}
+            onValueChange={(anniversaryEnabled) => setNotifications({ anniversaryEnabled })}
+            accessibilityLabel="ذكرى الرحيل الهجرية"
+          />
+
+          {syncContext ? (
+            <View style={styles.previewBlock}>
+              <Text style={styles.previewLabel}>مثال على التذكير</Text>
+              <Text style={styles.previewText}>
+                {previewReminder(syncContext, notifications.thresholdDays)}
+              </Text>
+            </View>
+          ) : (
+            <SettingsNote icon={Info} text="أضف سجلاً أولاً لترى مثال التذكير." />
+          )}
+
+          <View style={styles.permissionRow}>
+            <View style={styles.permissionIcon}>
+              <Bell
+                size={14}
+                color={permission === 'granted' ? colors.primary : colors.textMuted}
+                strokeWidth={1.9}
+              />
+            </View>
+            <View style={styles.permissionTextBlock}>
+              <Text style={styles.permissionText}>{permissionLabels[permission]}</Text>
+              <Text style={styles.permissionHint}>
+                {scheduledCount ? `${scheduledCount} تذكير في الانتظار` : 'لا تذكيرات في الانتظار'}
+              </Text>
+            </View>
+            <View style={[styles.permissionDot, { backgroundColor: permissionTone }]} />
+          </View>
+
+          <PrimaryButton
+            label="إرسال إشعار تجريبي"
+            variant="quiet"
+            loading={testing}
+            onPress={() => void handleTest()}
+            icon={<Send size={16} color={colors.primary} strokeWidth={1.9} />}
+          />
+          {testMessage ? (
+            <Text
+              style={[
+                styles.testMessage,
+                testMessage.tone === 'warning' && styles.testMessageWarning,
+                testMessage.tone === 'muted' && styles.testMessageMuted,
+              ]}
+            >
+              {testMessage.text}
+            </Text>
+          ) : null}
+        </>
+      ) : (
+        <SettingsNote
+          icon={Info}
+          text="التذكيرات متوقفة. فعّلها لجدولة تنبيه هادئ عند الغياب."
+        />
+      )}
+    </SettingsSection>
+  );
+}
+
+const styles = themedStyles((c) => ({
+  block: { gap: 8 },
+  blockLabel: {
+    textAlign: 'right',
+    fontFamily: fonts.semibold,
+    fontSize: 13,
+    lineHeight: 20,
+    color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  previewBlock: { gap: 6, backgroundColor: c.tile, borderRadius: 14, padding: 12 },
+  previewLabel: {
+    textAlign: 'right',
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+    lineHeight: 18,
+    color: c.textMuted,
+    writingDirection: 'rtl',
+  },
+  previewText: {
+    textAlign: 'right',
+    fontFamily: fonts.dua,
+    fontSize: 15,
+    lineHeight: 28,
+    color: c.text,
+    writingDirection: 'rtl',
+  },
+  permissionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: c.tile,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  permissionIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: c.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  permissionTextBlock: { flex: 1, gap: 1 },
+  permissionText: {
+    textAlign: 'right',
+    fontFamily: fonts.medium,
+    fontSize: 11.5,
+    lineHeight: 18,
+    color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
+  permissionHint: {
+    textAlign: 'right',
+    fontFamily: fonts.regular,
+    fontSize: 10,
+    lineHeight: 16,
+    color: c.textMuted,
+    writingDirection: 'rtl',
+  },
+  permissionDot: { width: 8, height: 8, borderRadius: 4 },
+  testMessage: {
+    textAlign: 'right',
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    lineHeight: 20,
+    color: c.primary,
+    writingDirection: 'rtl',
+  },
+  testMessageWarning: { color: c.danger },
+  testMessageMuted: { color: c.textMuted },
+}));

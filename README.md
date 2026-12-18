@@ -82,7 +82,8 @@ refuses to turn on when the device cannot do it.
 app/
   _layout.tsx          fonts, RTL, splash, onboarding gate (Stack.Protected)
   onboarding.tsx       two-step first-launch flow
-  settings.tsx         profile, deceased details, reminders
+  settings.tsx         composes the settings sections (profile, records,
+                       screen lock, appearance, reminders, backup, about)
   (tabs)/
     _layout.tsx        tabs with a custom RTL tab bar
     index.tsx          home: elapsed grid, quick giving, rotating dua, tasbih
