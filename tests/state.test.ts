@@ -118,6 +118,7 @@ function state(overrides: Partial<PersistedAppState> = {}): PersistedAppState {
     lastBackupAt: '2026-12-18T08:00:00.000Z',
     arabicDigits: true,
     currency: 'EGP',
+    language: 'ar',
     khatmas: [],
     hajjRecords: [
       {

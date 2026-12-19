@@ -18,6 +18,7 @@
  * the saved state, and `tests/settingsFields.test.ts` fails when a settings
  * section reads something it does not cover.
  */
+import type { Language } from '../i18n/strings';
 import { DEFAULT_CURRENCY, readCurrency, type CurrencyCode } from '../utils/currency';
 import { clampDailyCount, MIN_DAILY_COUNT } from '../utils/reminderSchedule';
 import { DEFAULT_BACKUP_CADENCE, isBackupCadence } from '../utils/backupSchedule';
@@ -64,6 +65,8 @@ export interface PersistedScalars {
   dua: { index: number; rotatedAt: number };
   notifications: NotificationSettings;
   theme: ThemeName;
+  /** The language the app speaks; what the user wrote is never translated. */
+  language: Language;
   currency: CurrencyCode;
   biometrics: BiometricSettings;
   recentMessageIds: string[];
@@ -86,6 +89,7 @@ export const DEFAULT_SCALARS: PersistedScalars = {
   dua: { index: 0, rotatedAt: 0 },
   notifications: DEFAULT_NOTIFICATIONS,
   theme: 'light',
+  language: 'ar',
   currency: DEFAULT_CURRENCY,
   biometrics: DEFAULT_BIOMETRICS,
   recentMessageIds: [],
@@ -281,6 +285,7 @@ export function withScalarDefaults(saved: unknown): PersistedScalars {
     },
     notifications: withNotificationDefaults(value.notifications),
     theme: value.theme === 'night' ? 'night' : DEFAULT_SCALARS.theme,
+    language: value.language === 'en' ? 'en' : DEFAULT_SCALARS.language,
     currency: readCurrency(value.currency),
     biometrics: withBiometricDefaults(value.biometrics),
     recentMessageIds: Array.isArray(value.recentMessageIds)

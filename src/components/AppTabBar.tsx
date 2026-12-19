@@ -4,14 +4,16 @@ import { BookOpen, HandCoins, Home, NotebookPen, type LucideIcon } from 'lucide-
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { StringKey } from '../i18n/strings';
+import { useTranslation } from '../i18n/useTranslation';
 import {themedStyles, colors, fonts, rtl} from '../theme';
 import { PressableScale } from './PressableScale';
 
-const TABS: Record<string, { label: string; icon: LucideIcon; href: string }> = {
-  index: { label: 'الرئيسية', icon: Home, href: '/' },
-  duas: { label: 'الأدعية', icon: BookOpen, href: '/duas' },
-  memories: { label: 'الذكريات', icon: NotebookPen, href: '/memories' },
-  sadaqah: { label: 'سجل الصدقات', icon: HandCoins, href: '/sadaqah' },
+const TABS: Record<string, { key: StringKey; icon: LucideIcon; href: string }> = {
+  index: { key: 'tab.home', icon: Home, href: '/' },
+  duas: { key: 'tab.duas', icon: BookOpen, href: '/duas' },
+  memories: { key: 'tab.memories', icon: NotebookPen, href: '/memories' },
+  sadaqah: { key: 'tab.sadaqah', icon: HandCoins, href: '/sadaqah' },
 };
 
 /**
@@ -25,6 +27,7 @@ const TABS: Record<string, { label: string; icon: LucideIcon; href: string }> = 
  */
 export function AppTabBar({ state }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   return (
     <View style={[styles.bar, rtl, { paddingBottom: Math.max(insets.bottom, 12) }]}>
@@ -46,7 +49,7 @@ export function AppTabBar({ state }: BottomTabBarProps) {
             style={styles.item}
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
-            accessibilityLabel={tab.label}
+            accessibilityLabel={t(tab.key)}
           >
             <View style={[styles.pill, focused && styles.pillActive]}>
               <Icon
@@ -55,7 +58,7 @@ export function AppTabBar({ state }: BottomTabBarProps) {
                 color={focused ? colors.primary : colors.textMuted}
               />
               <Text style={[styles.label, focused && styles.labelActive]} numberOfLines={1}>
-                {tab.label}
+                {t(tab.key)}
               </Text>
             </View>
           </PressableScale>

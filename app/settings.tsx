@@ -4,6 +4,7 @@ import { Screen } from '../src/components/Screen';
 import { AboutSection } from '../src/components/settings/AboutSection';
 import { AppearanceSection } from '../src/components/settings/AppearanceSection';
 import { BackupSection } from '../src/components/settings/BackupSection';
+import { LanguageSection } from '../src/components/settings/LanguageSection';
 import { LockSection } from '../src/components/settings/LockSection';
 import { MemorialSections } from '../src/components/settings/MemorialSections';
 import { ProfileHero } from '../src/components/settings/ProfileHero';
@@ -32,6 +33,7 @@ export default function SettingsScreen() {
         <MemorialSections />
         <LockSection />
         <AppearanceSection />
+        <LanguageSection />
         <RemindersSection />
         <BackupSection />
         <AboutSection />

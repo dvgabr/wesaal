@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { Settings, Share2 } from 'lucide-react-native';
+import { Image as ImageIcon, Settings, Share2 } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {Alert, Platform, ScrollView, Text, View} from 'react-native';
 
@@ -15,6 +15,7 @@ import { GentleStreakBanner } from '../../src/components/GentleStreakBanner';
 import { ShareableDuaCard } from '../../src/components/ShareableDuaCard';
 import { IconButton } from '../../src/components/IconButton';
 import { MemorialShareSheet } from '../../src/components/MemorialShareSheet';
+import { ShareableMemorialCard } from '../../src/components/ShareableMemorialCard';
 import { MemorialSwitcher } from '../../src/components/MemorialSwitcher';
 import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
@@ -24,6 +25,7 @@ import { ROTATING_DUAS, formatDua } from '../../src/data/duas';
 import { useDuaRotation } from '../../src/hooks/useDuaRotation';
 import { useActiveMemorial, useActiveTasbih, useMemorialStore } from '../../src/store/useMemorialStore';
 import {themedStyles, colors, fonts} from '../../src/theme';
+import { useTranslation } from '../../src/i18n/useTranslation';
 import { successFeedback } from '../../src/utils/haptics';
 import { hajjDayLabel, hajjKindLabel, hajjSummary, sortHajjRecords } from '../../src/utils/hajj';
 import { formatHijri, getNextHijriAnniversary, toHijriParts } from '../../src/utils/hijri';
@@ -38,6 +40,7 @@ export default function HomeScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
   const router = useRouter();
+  const { t } = useTranslation();
   const user = useMemorialStore((state) => state.user);
   const duaState = useMemorialStore((state) => state.dua);
   const rotateDua = useMemorialStore((state) => state.rotateDua);
@@ -59,6 +62,7 @@ export default function HomeScreen() {
   const [copied, setCopied] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
   const [memorialShareOpen, setMemorialShareOpen] = useState(false);
+  const [memorialCardOpen, setMemorialCardOpen] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useDuaRotation();
@@ -199,7 +203,10 @@ export default function HomeScreen() {
     return (
       <Screen>
         <View style={styles.emptyScreen}>
-          <ScreenHeader title={`أهلاً، ${user?.name ?? ''}`} subtitle="لم يبدأ شيء بعد" />
+          <ScreenHeader
+            title={t('home.greeting', { name: user?.name ?? '' })}
+            subtitle="لم يبدأ شيء بعد"
+          />
           <Card style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>من تحب أن تتذكّره؟</Text>
             <Text style={styles.emptyBody}>
@@ -225,8 +232,8 @@ export default function HomeScreen() {
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <ScreenHeader
-          title={`أهلاً، ${user?.name ?? ''}`}
-          subtitle={`في ذكرى: ${memorial?.name ?? ''}`}
+          title={t('home.greeting', { name: user?.name ?? '' })}
+          subtitle={t('home.inMemory', { name: memorial?.name ?? '' })}
           action={
             <IconButton
               accessibilityLabel="الإعدادات"
@@ -254,6 +261,13 @@ export default function HomeScreen() {
             <Text style={styles.cardLabel}>الوقت منذ الرحيل</Text>
             <View style={styles.cardHeaderEnd}>
               <Text style={styles.cardHint}>{passingLabel}</Text>
+              <IconButton
+                accessibilityLabel="كارت الذكرى"
+                tone="tile"
+                size={32}
+                onPress={() => setMemorialCardOpen(true)}
+                icon={<ImageIcon size={15} color={colors.primary} strokeWidth={1.8} />}
+              />
               <IconButton
                 accessibilityLabel="مشاركة الذكرى"
                 tone="tile"
@@ -330,6 +344,18 @@ export default function HomeScreen() {
         text={memorialShareText}
         name={memorial?.name ?? ''}
         onClose={() => setMemorialShareOpen(false)}
+      />
+
+      <ShareableMemorialCard
+        visible={memorialCardOpen}
+        name={memorial?.name ?? ''}
+        relationship={memorial?.relationship}
+        passingLabel={passingLabel}
+        hijriLabel={hijriLabel}
+        daysSince={passingDate ? calendarDaysBetween(passingDate, new Date()) : 0}
+        duaText={duaText}
+        gender={memorial?.gender ?? 'male'}
+        onClose={() => setMemorialCardOpen(false)}
       />
 
       <ShareableDuaCard

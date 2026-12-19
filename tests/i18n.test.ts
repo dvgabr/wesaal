@@ -1,0 +1,88 @@
+/**
+ * The two language tables, and the switch that picks one.
+ *
+ * The point of the checks is that a missing translation cannot ship: both
+ * tables carry the same keys, no value is empty, the English carries no Arabic
+ * letters by accident, and a placeholder is filled or left visible — never
+ * silently dropped.
+ *
+ * Run with: npx tsx tests/i18n.test.ts
+ */
+import { DEFAULT_SCALARS, withScalarDefaults } from '../src/store/defaults';
+import {
+  LANGUAGES,
+  STRINGS,
+  STRING_KEYS,
+  direction,
+  translate,
+  type Language,
+} from '../src/i18n/strings';
+
+let passed = 0;
+const failures: string[] = [];
+const check = (name: string, condition: boolean, detail = '') => {
+  if (condition) passed += 1;
+  else failures.push(`${name}${detail ? ` — ${detail}` : ''}`);
+};
+
+const arabicLetters = /[\u0600-\u06FF]/;
+const languages: Language[] = ['ar', 'en'];
+
+// ── the tables ───────────────────────────────────────────────────────────
+check('there are two languages', LANGUAGES.length === 2);
+for (const language of languages) {
+  const table = STRINGS[language];
+  check(`${language}: every key is present`, STRING_KEYS.every((key) => typeof table[key] === 'string'));
+  check(
+    `${language}: no value is empty`,
+    STRING_KEYS.every((key) => table[key].trim().length > 0),
+    STRING_KEYS.filter((key) => table[key].trim().length === 0).join(', '),
+  );
+}
+// The two language names are shown in their own script in both tables — a
+// reader looking for Arabic should find «العربية» whatever the app speaks.
+const NAMES_IN_OWN_SCRIPT: string[] = ['settings.language.arabic', 'settings.language.english'];
+check(
+  'the English table carries no Arabic letters',
+  STRING_KEYS.filter((key) => !NAMES_IN_OWN_SCRIPT.includes(key)).filter((key) =>
+    arabicLetters.test(STRINGS.en[key]),
+  ).length === 0,
+  STRING_KEYS.filter((key) => arabicLetters.test(STRINGS.en[key])).join(', '),
+);
+check(
+  'both tables agree on their placeholders',
+  STRING_KEYS.every(
+    (key) =>
+      (STRINGS.ar[key].match(/\{\w+\}/g) ?? []).join(',') ===
+      (STRINGS.en[key].match(/\{\w+\}/g) ?? []).join(','),
+  ),
+);
+
+// ── the sentence ─────────────────────────────────────────────────────────
+check('a placeholder is filled', translate('ar', 'home.greeting', { name: 'أحمد' }) === 'أهلاً، أحمد');
+check('and in English too', translate('en', 'home.greeting', { name: 'Ahmed' }) === 'Welcome, Ahmed');
+check('a placeholder with nothing to fill stays visible', translate('en', 'home.greeting').includes('{name}'));
+check('a number can be a placeholder value', translate('en', 'home.inMemory', { name: 3 }).includes('3'));
+check('a plain sentence is returned as it is', translate('ar', 'tab.home') === 'الرئيسية');
+check(
+  'every key resolves in both languages',
+  languages.every((language) => STRING_KEYS.every((key) => translate(language, key).length > 0)),
+);
+
+// ── the direction ────────────────────────────────────────────────────────
+check('Arabic reads right to left', direction('ar') === 'rtl');
+check('English reads left to right', direction('en') === 'ltr');
+
+// ── the saved choice ─────────────────────────────────────────────────────
+check('the app starts in Arabic', DEFAULT_SCALARS.language === 'ar');
+check('a saved English comes back', withScalarDefaults({ language: 'en' }).language === 'en');
+check('a saved Arabic comes back', withScalarDefaults({ language: 'ar' }).language === 'ar');
+check('anything else falls back to Arabic', withScalarDefaults({ language: 'fr' }).language === 'ar');
+check('a state from before the switch comes back in Arabic', withScalarDefaults({}).language === 'ar');
+
+if (failures.length > 0) {
+  console.log(`\n${failures.length} failed:`);
+  for (const failure of failures) console.log(`  ✗ ${failure}`);
+}
+console.log(`${passed} passed, ${failures.length} failed`);
+process.exit(failures.length > 0 ? 1 : 0);

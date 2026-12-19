@@ -10,6 +10,7 @@ import { MAX_CUSTOM_LINE } from '../data/notificationCopy';
 import { readCurrency } from './currency';
 import { normalizeTags } from './memoryTags';
 import { withNotificationDefaults } from '../store/defaults';
+import type { Language } from '../i18n/strings';
 import type {
   Gender,
   HajjRecord,
@@ -64,6 +65,7 @@ export interface BackupState {
     hijriOffsetDays?: -1 | 0 | 1;
   };
   theme: ThemeName;
+  language: Language;
   lastOpenedAt: string | null;
   /** Photos embedded with their memory; absent from files written before them. */
   photos?: BackupPhoto[];
@@ -468,6 +470,7 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
           customLine: notifications.customLine.slice(0, MAX_CUSTOM_LINE),
         },
         theme,
+        language: state.language === 'en' ? 'en' : 'ar',
         lastOpenedAt: isString(state.lastOpenedAt) ? state.lastOpenedAt : null,
         remembranceDays,
         photos: readPhotos(state.photos),

@@ -211,6 +211,7 @@ export async function saveAppState(
     dua: state.dua,
     notifications: state.notifications,
     theme: state.theme,
+    language: state.language,
     currency: state.currency,
     biometrics: state.biometrics,
     recentMessageIds: state.recentMessageIds,

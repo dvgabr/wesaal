@@ -18,6 +18,7 @@ import {
 import { importLegacyMemories } from '../db/legacy-import';
 import { ROTATING_DUAS } from '../data/duas';
 import { genderForRelationship } from '../data/relationships';
+import type { Language } from '../i18n/strings';
 import { DEFAULT_CURRENCY, isCurrencyCode, type CurrencyCode } from '../utils/currency';
 import { validateBackupPayload, type BackupPayload } from '../utils/backupSchema';
 import { withToday } from '../utils/remembrance';
@@ -82,6 +83,8 @@ export interface MemorialState {
   dua: { index: number; rotatedAt: number };
   notifications: NotificationSettings;
   theme: ThemeName;
+  /** The language the app speaks; what the user wrote is never translated. */
+  language: Language;
   /** The money amounts are printed in; the amounts themselves stay plain numbers. */
   currency: CurrencyCode;
   biometrics: BiometricSettings;
@@ -118,6 +121,7 @@ export interface MemorialState {
   markDuaRead: (duaId: string) => void;
   rotateDua: (force?: boolean) => void;
   setTheme: (theme: ThemeName) => void;
+  setLanguage: (language: Language) => void;
   setCurrency: (currency: CurrencyCode) => void;
   setNotifications: (patch: Partial<NotificationSettings>) => void;
   setBiometrics: (patch: Partial<BiometricSettings>) => void;
@@ -452,6 +456,8 @@ export const useMemorialStore = create<MemorialState>()(
 
       setTheme: (theme) => set({ theme }),
 
+      setLanguage: (language) => set({ language }),
+
       setNotifications: (patch) =>
         set((state) => ({
           notifications: withNotificationDefaults({ ...state.notifications, ...patch }),
@@ -515,6 +521,7 @@ export const useMemorialStore = create<MemorialState>()(
               customLine: state.notifications.customLine,
             },
             theme: state.theme,
+            language: state.language,
             lastOpenedAt: state.lastOpenedAt,
             remembranceDays: state.remembranceDays,
             photos,
@@ -565,6 +572,7 @@ export const useMemorialStore = create<MemorialState>()(
             ...result.value.state.notifications,
           }),
           theme: restored.theme,
+          language: restored.language,
           lastOpenedAt: restored.lastOpenedAt,
           lastBackupAt: restored.lastBackupAt,
           arabicDigits: restored.arabicDigits,
@@ -686,6 +694,7 @@ function snapshotOf(state: MemorialState): PersistedAppState {
     dua: state.dua,
     notifications: state.notifications,
     theme: state.theme,
+    language: state.language,
     currency: state.currency,
     biometrics: state.biometrics,
     recentMessageIds: state.recentMessageIds,
