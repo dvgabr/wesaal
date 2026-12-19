@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
-import { createJSONStorage, persist } from 'zustand/middleware';
 
 import {
   readMemoriesForBackup,
@@ -10,6 +9,13 @@ import {
   writePhotosFromBackup,
 } from '../db/backup';
 import { getDb } from '../db/index';
+import {
+  importLegacyAppState,
+  loadAppState,
+  saveAppState,
+  type PersistedAppState,
+} from '../db/state';
+import { importLegacyMemories } from '../db/legacy-import';
 import { ROTATING_DUAS } from '../data/duas';
 import { genderForRelationship } from '../data/relationships';
 import { validateBackupPayload, type BackupPayload } from '../utils/backupSchema';
@@ -144,8 +150,7 @@ function rememberedToday(
 }
 
 export const useMemorialStore = create<MemorialState>()(
-  persist(
-    (set, get) => ({
+  (set, get) => ({
       ...emptyState,
 
       completeOnboarding: ({ user, memorial }) => {
@@ -426,47 +431,14 @@ export const useMemorialStore = create<MemorialState>()(
           arabicDigits: result.value.state.arabicDigits ?? false,
           remembranceDays: result.value.state.remembranceDays,
         });
+        // A restore is the one write that must not wait for the debounce: the
+        // file it came from is about to stop being the copy that matters.
+        await flushAppState().catch(() => undefined);
         return { ok: true, errors: [] };
       },
 
       resetEverything: () => set({ ...emptyState, hasHydrated: true }),
-    }),
-    {
-      name: STORAGE_KEY,
-      version: 2,
-      storage: createJSONStorage(() => AsyncStorage),
-      /**
-       * Zustand's default merge is one shallow spread: a saved `notifications`
-       * object replaces the default one whole. A store written before the daily
-       * reminder existed therefore rehydrated with no `dailyReminder` at all,
-       * and the settings screen threw on `notifications.dailyReminder.count`.
-       * Merging group by group keeps a setting the user never touched at its
-       * default instead of deleting it.
-       */
-      merge: (persisted, current) => {
-        const saved = (persisted ?? {}) as Partial<MemorialState>;
-        return {
-          ...current,
-          ...saved,
-          notifications: withNotificationDefaults(saved.notifications),
-          biometrics: withBiometricDefaults(saved.biometrics),
-          dua: { ...current.dua, ...(saved.dua ?? {}) },
-          // Hydration finishes after the merge, and only then does the app draw.
-          hasHydrated: current.hasHydrated,
-        };
-      },
-      partialize: (state) => {
-        const { hasHydrated, ...rest } = state;
-        void hasHydrated;
-        return rest;
-      },
-      onRehydrateStorage: () => (state) => {
-        state?.markOpened();
-        useMemorialStore.setState({ hasHydrated: true });
-        void importLegacyState();
-      },
-    },
-  ),
+  }),
 );
 
 export function useActiveMemorial(): Memorial | null {
@@ -524,4 +496,206 @@ export async function importLegacyState(): Promise<boolean> {
 /** The relationship chips still decide the pronoun, with a manual override. */
 export function genderFromRelationship(relationship: string, fallback: 'male' | 'female') {
   return genderForRelationship(relationship) ?? fallback;
+}
+
+/* ── Persistence: the database is the source of truth ──────────────────────
+ *
+ * The store used to persist itself to AsyncStorage as one blob. It now keeps
+ * nothing on disk: `hydrateStore` loads the rows once at launch, and every
+ * change is written back to the same SQLite tables the memories already use.
+ * The state in memory is a copy that screens read, never a second source.
+ */
+
+const EMPTY_PERSISTED: PersistedAppState = {
+  onboardingCompleted: false,
+  user: null,
+  memorials: [],
+  activeMemorialId: null,
+  tasbihByMemorial: {},
+  letters: [],
+  sadaqah: [],
+  favorites: [],
+  readTotal: 0,
+  readById: {},
+  dua: { index: 0, rotatedAt: 0 },
+  notifications: initialNotifications,
+  theme: 'light',
+  biometrics: initialBiometrics,
+  recentMessageIds: [],
+  lastOpenedAt: null,
+  lastBackupAt: null,
+  arabicDigits: false,
+  remembranceDays: {},
+};
+
+/** The part of the store the database holds, and nothing else. */
+function snapshotOf(state: MemorialState): PersistedAppState {
+  return {
+    onboardingCompleted: state.onboardingCompleted,
+    user: state.user,
+    memorials: state.memorials,
+    activeMemorialId: state.activeMemorialId,
+    tasbihByMemorial: state.tasbihByMemorial,
+    letters: state.letters,
+    sadaqah: state.sadaqah,
+    favorites: state.favorites,
+    readTotal: state.readTotal,
+    readById: state.readById,
+    dua: state.dua,
+    notifications: state.notifications,
+    theme: state.theme,
+    biometrics: state.biometrics,
+    recentMessageIds: state.recentMessageIds,
+    lastOpenedAt: state.lastOpenedAt,
+    lastBackupAt: state.lastBackupAt,
+    arabicDigits: state.arabicDigits,
+    remembranceDays: state.remembranceDays,
+  };
+}
+
+/**
+ * Reads what an older install left in AsyncStorage, for the one-time import.
+ *
+ * The v2 blob is read as it was written; a v1 blob is converted by
+ * `migrateLegacyState` first. Both are only ever read, never deleted: if the
+ * import goes wrong the original is still there.
+ */
+async function readLegacySnapshot(): Promise<{
+  state: PersistedAppState;
+  memories: Memory[];
+} | null> {
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { state?: Partial<PersistedAppState> & { memories?: Memory[] } };
+      const saved = parsed?.state;
+      if (!saved) return null;
+      const { memories, ...rest } = saved;
+      return {
+        // A saved blob can predate a setting; the same repair the persist
+        // merge used to do is applied here, where the blob is now read.
+        state: {
+          ...EMPTY_PERSISTED,
+          ...rest,
+          notifications: withNotificationDefaults(rest.notifications),
+          biometrics: withBiometricDefaults(rest.biometrics),
+        },
+        memories: memories ?? [],
+      };
+    }
+
+    const legacyRaw = await AsyncStorage.getItem(LEGACY_STORAGE_KEY);
+    if (!legacyRaw) return null;
+    const migrated = migrateLegacyState(JSON.parse(legacyRaw));
+    if (!migrated) return null;
+    return {
+      state: {
+        ...EMPTY_PERSISTED,
+        onboardingCompleted: migrated.onboardingCompleted,
+        user: migrated.user,
+        memorials: migrated.memorials,
+        activeMemorialId: migrated.activeMemorialId,
+        tasbihByMemorial: migrated.tasbihByMemorial,
+        favorites: migrated.favorites,
+        readTotal: migrated.readTotal,
+        readById: migrated.readById,
+        dua: migrated.dua,
+        notifications: withNotificationDefaults(migrated.notifications),
+        lastOpenedAt: migrated.lastOpenedAt,
+      },
+      memories: migrated.memories,
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Nothing is written until a load has succeeded, so a database that cannot be
+// read is never replaced by an empty one.
+let persistenceEnabled = false;
+let hydrating: Promise<void> | null = null;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let saving: Promise<void> | null = null;
+let saveAgain = false;
+
+/**
+ * Writes the current state now. Calls that arrive while a write is in flight
+ * are coalesced into one more write rather than queued one by one.
+ */
+export async function flushAppState(): Promise<void> {
+  if (!persistenceEnabled) return;
+  if (saving) {
+    saveAgain = true;
+    return saving;
+  }
+  const snapshot = snapshotOf(useMemorialStore.getState());
+  saving = (async () => {
+    const db = await getDb();
+    await saveAppState(db, snapshot);
+  })();
+  try {
+    await saving;
+  } finally {
+    saving = null;
+    if (saveAgain) {
+      saveAgain = false;
+      await flushAppState();
+    }
+  }
+}
+
+function scheduleSave(): void {
+  if (!persistenceEnabled) return;
+  if (saveTimer) clearTimeout(saveTimer);
+  // A tap that changes nothing but the session counter should not be a write
+  // per tap; a short delay turns a burst into one.
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    void flushAppState().catch(() => undefined);
+  }, 400);
+}
+
+/**
+ * Loads the database into the store, once.
+ *
+ * Order matters: the legacy copy is imported first, then the rows are read
+ * back, so the first screen already shows what the user had. Every caller gets
+ * the same promise, and a failure clears it so the next call retries.
+ */
+export function hydrateStore(): Promise<void> {
+  if (hydrating) return hydrating;
+  hydrating = (async () => {
+    const legacy = await readLegacySnapshot();
+    const db = await getDb();
+    await importLegacyAppState(db, legacy?.state ?? null);
+    // The words themselves are imported here too, in the same pass, so the
+    // memories tab and the rest of the state arrive together.
+    await importLegacyMemories(db, legacy?.memories ?? []);
+
+    const loaded = await loadAppState(db);
+    if (loaded) {
+      useMemorialStore.setState({ ...loaded, memories: [], hasHydrated: true });
+    } else {
+      useMemorialStore.setState({ memories: [], hasHydrated: true });
+    }
+    useMemorialStore.getState().markOpened();
+    persistenceEnabled = true;
+    useMemorialStore.subscribe((state, previous) => {
+      if (state === previous) return;
+      scheduleSave();
+    });
+  })().catch((error: unknown) => {
+    hydrating = null;
+    // Boot rather than sit on the splash screen, but write nothing: a failed
+    // read must not become a failed write over the user's data.
+    useMemorialStore.setState({ hasHydrated: true });
+    throw error;
+  });
+  return hydrating;
+}
+
+/** For tests: forget the cached hydration so the next call reloads. */
+export function resetStoreHydration(): void {
+  hydrating = null;
+  persistenceEnabled = false;
 }

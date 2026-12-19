@@ -13,10 +13,12 @@ import { useEffect } from 'react';
 import {View} from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { LockCover } from '../src/components/LockCover';
 import { ensureMemoriesReady } from '../src/db/bootstrap';
+import { useAppLock } from '../src/hooks/useAppLock';
 import { useReminders } from '../src/hooks/useReminders';
 import { useWidgetSync } from '../src/hooks/useWidgetSync';
-import { useMemorialStore } from '../src/store/useMemorialStore';
+import { hydrateStore, useMemorialStore } from '../src/store/useMemorialStore';
 import { colors, rtl, setActiveTheme, themedStyles } from '../src/theme';
 import { configureNotifications } from '../src/utils/notifications';
 import { applyRTL } from '../src/utils/rtl';
@@ -49,6 +51,11 @@ export default function RootLayout() {
 
   useReminders();
 
+  // One lock over every screen: it covers the app when it starts, when it
+  // leaves the foreground, and while the system is taking its app-switcher
+  // picture. `LockCover` carries none of the user's data.
+  const lock = useAppLock();
+
   const ready = (fontsLoaded || Boolean(fontError)) && hasHydrated;
 
   useEffect(() => {
@@ -60,6 +67,15 @@ export default function RootLayout() {
   // Open the memories database and carry over anything an older install still
   // keeps in AsyncStorage. It runs once, after hydration, and never blocks the
   // first screen: the memories tab waits for the same promise before it reads.
+  // Load the user's state from the database, importing anything an older
+  // install still keeps in AsyncStorage on the way. Until this resolves the
+  // splash screen stays up, so no screen ever draws an empty app over real
+  // data; a failure still boots, read-only, rather than hanging here.
+  useEffect(() => {
+    void hydrateStore().catch(() => undefined);
+  }, []);
+
+  // The memories tab waits on the same promise before it reads.
   useEffect(() => {
     if (!hasHydrated) return;
     void ensureMemoriesReady().catch(() => undefined);
@@ -98,6 +114,7 @@ export default function RootLayout() {
             <Stack.Screen name="privacy" />
           </Stack.Protected>
         </Stack>
+        {lock.locked ? <LockCover onUnlock={() => void lock.unlock()} /> : null}
       </View>
     </SafeAreaProvider>
   );

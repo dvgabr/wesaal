@@ -4,6 +4,15 @@
  * Backup, restore and "start over" all read this one list, so a new table can
  * never be forgotten by one of them: if it is missing here, a test fails.
  */
-export const USER_TABLES = ['memories', 'settings'] as const;
+export const USER_TABLES = [
+  'memories',
+  'letters',
+  'sadaqah',
+  'tasbih',
+  'remembrance_days',
+  'memorials',
+  'app_state',
+  'settings',
+] as const;
 
 export type UserTable = (typeof USER_TABLES)[number];

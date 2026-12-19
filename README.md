@@ -37,11 +37,12 @@ AsyncStorage under `memorial-app-storage-v2`:
 
 A giving entry carries the detail that belongs to its kind: `juz` on a Qur'an
 entry (always at least one, so «أجزاء مقروءة» can count), `amount` on a money
-entry (a plain number; the app stores no currency, so it never prints a symbol
-it cannot know), and `note` on any of them. `addSadaqah` drops a juz from a
+entry (a plain number, printed with «ج.م» after it by `formatAmount`, so the
+figure stays arithmetic and only the display carries a currency), and `note` on
+any of them. `addSadaqah` drops a juz from a
 water entry and an amount from a Qur'an entry rather than storing a number
 nothing asked for. The log also puts the current month next to the whole record
-(«هذا الشهر: 3 صدقات · جزآن · 150»), counted with `sadaqahTotalsForMonth`, which
+(«هذا الشهر: 3 صدقات · جزآن · 150 ج.م»), counted with `sadaqahTotalsForMonth`, which
 filters on the local calendar month the entry was written in.
 
 Two identifiers keep the old name on purpose, so nothing breaks: the AsyncStorage
@@ -171,6 +172,10 @@ app/
   onboarding.tsx       two-step first-launch flow
   settings.tsx         composes the settings sections (profile, records,
                        screen lock, appearance, reminders, backup, about)
+  backup.tsx           export, restore, and the last-backup line
+  about.tsx            من نحن: the dedication, and what the app does
+  privacy.tsx          الخصوصية, written from what the code does
+  help.tsx             المساعدة والدعم: the questions, and how to reach him
   (tabs)/
     _layout.tsx        tabs with a custom RTL tab bar
     index.tsx          home: elapsed grid, quick giving, rotating dua, tasbih
@@ -180,19 +185,24 @@ app/
 src/
   components/          ElapsedGrid, DuaCard, TasbihCard, MemoryCard, UnsentLetterCard,
                        SadaqahCard, SadaqahQuickCard, LetterModal, MemoryModal, OnboardingSteps,
-                       MemorialSwitcher, AddMemorialModal, Dropdown,
-                       GentleStreakBanner, ShareableDuaCard, WesaalLogo, UI kit
+                       MemorialSwitcher, AddMemorialModal, Dropdown, MemorialShareSheet,
+                       SettingsPage, GentleStreakBanner, ShareableDuaCard, WesaalLogo, UI kit
   data/                duas.ts (supplications + share cards), notificationCopy.ts
                        (the Egyptian reminder pool), relationships.ts
-  db/                  the memories database (schema, migrations, repositories,
-                       queries, backup, the one-time import)
-  hooks/               useDuaRotation, useReminders, useMemories
-  store/               Zustand store persisted to AsyncStorage
+  db/                  the database: schema, migrations, repositories, queries,
+                       backup, the user's own state (state.ts), the one-time
+                       import
+  hooks/               useDuaRotation, useReminders, useMemories, useDigits, useWidgetSync
+  store/               Zustand store, hydrated from the database and written
+                       back to it; nothing of the user's lives in AsyncStorage
   theme/               colours, typography, spacing, radii, elevation
   utils/               time.ts, text.ts (gender tokens), hijri.ts, remembrance.ts,
                        biometrics.ts, backupCrypto.ts, backupSchema.ts,
-                       memorialCopy.ts, notifications.ts, share.ts, sadaqah.ts,
-                       haptics.ts, rtl.ts
+                       memorialCopy.ts, notifications.ts, reminderSchedule.ts,
+                       share.ts, memorialShare.ts, memorySearch.ts, sadaqah.ts,
+                       photoBackup.ts, photoFiles.ts, digits.ts, clock.ts,
+                       widgetSnapshot.ts, widgetBridge.ts, haptics.ts, rtl.ts
+  data/                also contacts.ts: the support links, in one place
 ```
 
 ## Design decisions worth knowing
@@ -450,13 +460,22 @@ npm test            # content + crypto + migration + import validation
 npm run typecheck   # app types and test types
 ```
 
+Eight suites, run in this order: `content` (607), `store` (93), `defaults`
+(22), `rtl` (7), `routes` (15), `time` (71), `state` (43) and `db` (46) — 904
+checks, none of them needing a device.
+
 Covers: backup encryption (round trip, wrong password, tampered payload,
 swapped nonce, unknown version, foreign file, short password, fresh salt and
-nonce per export), Hijri conversion and anniversary search, every reminder line
-in all four gender combinations, every dua in both genders, the provenance
-labels, and the giving totals the home screen and the giving log both read
-(per-kind counts, a kind nobody used, one count per entry, juz summed, and
-another person's entries staying out of the total).
+nonce per export) and the file's validation, including the photos and the
+digits choice; Hijri conversion and anniversary search; every reminder line in
+all four gender combinations and the daily reminder's spread across the waking
+hours; every dua in both genders; the provenance labels; the giving totals the
+home screen and the giving log both read, with the pound after every amount; the
+memorial share text; the search folding («فاطمه» finds «فاطمة») and the month
+grouping; the Arabic-Indic digits and their round trip; the widget snapshot and
+the key list both native sides decode; the support links and the dedication;
+and the memories database against real SQLite, including the one-time import
+and the photo plan.
 
 ## Backup: what it does and does not contain
 
@@ -469,11 +488,21 @@ loudly. Nothing leaves the device.
 The memories in the file come from the database now (`src/db/backup.ts`), and a
 restore replaces the table with the file's list in one transaction before the
 store is touched — a file the database refuses leaves the device exactly as it
-was. Photos attached to memories are **not** in the backup: a memory stores a
-local file URI, and the image bytes are not serialised. Restoring on another device
-brings back every text field, memorial, tasbih count, sadaqah entry and letter,
-and leaves those memories without their image. The app must say so at export
-time rather than implying a complete backup.
+was.
+
+Photos attached to memories travel inside the same encrypted file, base64 next
+to the memory they belong to, and a restore writes the bytes into the app's own
+folder and points the memory at the new path (`src/db/backup.ts`,
+`src/utils/photoFiles.ts`). Two ceilings keep the file shareable: a photo over
+2 MB is left out, and the whole set stops at 20 MB, taking as many as fit. The
+export screen says how many went in and how many were too large, so it never
+implies a complete file when it is not. On the web there is no app folder to
+read and a picked picture is a blob URL, so photos are left out there and the
+screen says so.
+
+`lastBackupAt` is recorded only after the file has actually been produced, and
+both the backup screen and the settings section show «آخر نسخة احتياطية: قبل 12
+يوم», with a plain nudge once it is a month old or has never happened.
 
 ## Hijri dates
 
@@ -509,11 +538,12 @@ sets from their own mosque timetable.
 
 ## Still to build
 
-- Memory photos are not in the backup file (the backup screen says so), and
-  nothing nudges the user to take a backup at all.
-- Memories are a flat list: no search, no grouping by month.
-- Memorials, letters, sadaqah and tasbih are still in the Zustand store; only
-  the memories journal has moved to SQLite so far.
+- The currency is fixed to «ج.م»; it is printed, not chosen.
+- Type follows the system font size only where React Native does it by
+  default; nothing here has been reviewed against a large-text setting or a
+  screen reader yet.
+- The home-screen widget is scaffolding: it needs `expo prebuild` and a dev
+  build, and nothing in it has been compiled or run (see its own section).
 - Everything in the "Not verified" list below, which only a real device can
   settle.
 

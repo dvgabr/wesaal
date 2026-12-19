@@ -1,0 +1,278 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import type {
+  BiometricSettings,
+  Letter,
+  Memorial,
+  NotificationSettings,
+  SadaqahEntry,
+  SadaqahKind,
+  TasbihCount,
+  ThemeName,
+  UserProfile,
+} from '../store/types';
+import { readSetting, writeSetting } from './settings';
+
+/**
+ * The user's own state, stored in the database.
+ *
+ * Everything that used to be a blob in AsyncStorage lives here now: memorials,
+ * letters, giving entries, the tasbih counters, the remembered days, and one
+ * small JSON row for the rest (profile, theme, notification settings, digits,
+ * backup date). The store in memory is a hydrated copy of these rows, not a
+ * second source of truth.
+ *
+ * The two shapes are kept close to the store's so a save is a straight write
+ * and a load is a straight read, with no mapping layer to drift.
+ */
+
+export const LEGACY_STATE_MARKER = 'legacy_state_imported';
+
+export interface PersistedAppState {
+  onboardingCompleted: boolean;
+  user: UserProfile | null;
+  memorials: Memorial[];
+  activeMemorialId: string | null;
+  tasbihByMemorial: Record<string, TasbihCount>;
+  letters: Letter[];
+  sadaqah: SadaqahEntry[];
+  favorites: string[];
+  readTotal: number;
+  readById: Record<string, number>;
+  dua: { index: number; rotatedAt: number };
+  notifications: NotificationSettings;
+  theme: ThemeName;
+  biometrics: BiometricSettings;
+  recentMessageIds: string[];
+  lastOpenedAt: string | null;
+  lastBackupAt: string | null;
+  arabicDigits: boolean;
+  remembranceDays: Record<string, string[]>;
+}
+
+/** The half of the state that lives in the JSON row rather than a table. */
+type ScalarState = Omit<
+  PersistedAppState,
+  'memorials' | 'letters' | 'sadaqah' | 'tasbihByMemorial' | 'remembranceDays'
+>;
+
+const SELECT_MEMORIALS = `SELECT id, name, relationship, gender, date_of_death, created_at
+  FROM memorials ORDER BY position ASC, created_at ASC`;
+const INSERT_MEMORIAL = `INSERT OR REPLACE INTO memorials
+  (id, name, relationship, gender, date_of_death, created_at, position)
+  VALUES (?, ?, ?, ?, ?, ?, ?)`;
+const SELECT_LETTERS = `SELECT id, memorial_id, title, body, created_at FROM letters
+  ORDER BY created_at DESC`;
+const INSERT_LETTER = `INSERT OR REPLACE INTO letters (id, memorial_id, title, body, created_at)
+  VALUES (?, ?, ?, ?, ?)`;
+const SELECT_SADAQAH = `SELECT id, memorial_id, kind, note, juz, amount, created_at FROM sadaqah
+  ORDER BY created_at DESC`;
+const INSERT_SADAQAH = `INSERT OR REPLACE INTO sadaqah
+  (id, memorial_id, kind, note, juz, amount, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`;
+const SELECT_TASBIH = `SELECT memorial_id, session, overall FROM tasbih`;
+const INSERT_TASBIH = `INSERT OR REPLACE INTO tasbih (memorial_id, session, overall)
+  VALUES (?, ?, ?)`;
+const SELECT_DAYS = `SELECT memorial_id, day FROM remembrance_days`;
+const INSERT_DAY = `INSERT OR REPLACE INTO remembrance_days (memorial_id, day) VALUES (?, ?)`;
+const SELECT_APP_STATE = `SELECT json FROM app_state WHERE id = 1`;
+const UPSERT_APP_STATE = `INSERT OR REPLACE INTO app_state (id, json) VALUES (1, ?)`;
+
+/**
+ * Everything the database holds, as one object, or null when nothing has been
+ * written yet (a first launch).
+ */
+export async function loadAppState(db: SQLiteDatabase): Promise<PersistedAppState | null> {
+  const json = await db.getFirstAsync<{ json: string }>(SELECT_APP_STATE);
+  if (!json) return null;
+
+  const scalars = JSON.parse(json.json) as ScalarState;
+  const memorialRows = await db.getAllAsync<{
+    id: string;
+    name: string;
+    relationship: string | null;
+    gender: string;
+    date_of_death: string | null;
+    created_at: string;
+  }>(SELECT_MEMORIALS);
+  const letterRows = await db.getAllAsync<{
+    id: string;
+    memorial_id: string;
+    title: string;
+    body: string;
+    created_at: string;
+  }>(SELECT_LETTERS);
+  const sadaqahRows = await db.getAllAsync<{
+    id: string;
+    memorial_id: string;
+    kind: string;
+    note: string;
+    juz: number | null;
+    amount: number | null;
+    created_at: string;
+  }>(SELECT_SADAQAH);
+  const tasbihRows = await db.getAllAsync<{
+    memorial_id: string;
+    session: number;
+    overall: number;
+  }>(SELECT_TASBIH);
+  const dayRows = await db.getAllAsync<{ memorial_id: string; day: string }>(SELECT_DAYS);
+
+  const tasbihByMemorial: Record<string, TasbihCount> = {};
+  for (const row of tasbihRows) {
+    tasbihByMemorial[row.memorial_id] = { session: row.session, overall: row.overall };
+  }
+  const remembranceDays: Record<string, string[]> = {};
+  for (const row of dayRows) {
+    remembranceDays[row.memorial_id] = [...(remembranceDays[row.memorial_id] ?? []), row.day];
+  }
+
+  return {
+    ...scalars,
+    memorials: memorialRows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      relationship: row.relationship ?? '',
+      gender: row.gender === 'female' ? 'female' : 'male',
+      dateOfDeath: row.date_of_death ?? '',
+      createdAt: row.created_at,
+    })),
+    letters: letterRows.map((row) => ({
+      id: row.id,
+      memorialId: row.memorial_id,
+      title: row.title,
+      body: row.body,
+      createdAt: row.created_at,
+    })),
+    sadaqah: sadaqahRows.map((row) => ({
+      id: row.id,
+      memorialId: row.memorial_id,
+      kind: row.kind as SadaqahKind,
+      note: row.note,
+      juz: row.juz ?? undefined,
+      amount: row.amount ?? undefined,
+      createdAt: row.created_at,
+    })),
+    tasbihByMemorial,
+    remembranceDays,
+  };
+}
+
+/**
+ * Writes the whole state in one transaction.
+ *
+ * The rows are few (memorials, letters, givings, days) and the file is local,
+ * so replacing them wholesale is both simpler and safer than diffing: there is
+ * no window in which half an edit is on disk, and no bookkeeping that can drift
+ * from the store.
+ */
+export async function saveAppState(
+  db: SQLiteDatabase,
+  state: PersistedAppState,
+): Promise<void> {
+  const scalars: ScalarState = {
+    onboardingCompleted: state.onboardingCompleted,
+    user: state.user,
+    activeMemorialId: state.activeMemorialId,
+    favorites: state.favorites,
+    readTotal: state.readTotal,
+    readById: state.readById,
+    dua: state.dua,
+    notifications: state.notifications,
+    theme: state.theme,
+    biometrics: state.biometrics,
+    recentMessageIds: state.recentMessageIds,
+    lastOpenedAt: state.lastOpenedAt,
+    lastBackupAt: state.lastBackupAt,
+    arabicDigits: state.arabicDigits,
+  };
+
+  await db.withTransactionAsync(async () => {
+    // Children first, then parents, so a foreign key never points at a row
+    // that has already gone.
+    await db.execAsync('DELETE FROM letters');
+    await db.execAsync('DELETE FROM sadaqah');
+    await db.execAsync('DELETE FROM tasbih');
+    await db.execAsync('DELETE FROM remembrance_days');
+    await db.execAsync('DELETE FROM memorials');
+
+    for (const [index, memorial] of state.memorials.entries()) {
+      await db.runAsync(
+        INSERT_MEMORIAL,
+        memorial.id,
+        memorial.name,
+        memorial.relationship ?? '',
+        memorial.gender ?? 'male',
+        memorial.dateOfDeath ?? '',
+        memorial.createdAt,
+        index,
+      );
+    }
+    for (const letter of state.letters) {
+      await db.runAsync(
+        INSERT_LETTER,
+        letter.id,
+        letter.memorialId,
+        letter.title,
+        letter.body,
+        letter.createdAt,
+      );
+    }
+    for (const entry of state.sadaqah) {
+      await db.runAsync(
+        INSERT_SADAQAH,
+        entry.id,
+        entry.memorialId,
+        entry.kind,
+        entry.note,
+        entry.juz ?? null,
+        entry.amount ?? null,
+        entry.createdAt,
+      );
+    }
+    for (const [memorialId, count] of Object.entries(state.tasbihByMemorial)) {
+      await db.runAsync(INSERT_TASBIH, memorialId, count.session, count.overall);
+    }
+    for (const [memorialId, days] of Object.entries(state.remembranceDays)) {
+      for (const day of days) {
+        await db.runAsync(INSERT_DAY, memorialId, day);
+      }
+    }
+
+    await db.runAsync(UPSERT_APP_STATE, JSON.stringify(scalars));
+  });
+}
+
+/**
+ * The one-time import of a state that used to live in AsyncStorage.
+ *
+ * Runs once: the marker row short-circuits every later launch. A database that
+ * already holds memorials is left alone even without the marker, so a restore
+ * or a reinstall can never be overwritten by a stale copy in AsyncStorage.
+ */
+export async function importLegacyAppState(
+  db: SQLiteDatabase,
+  legacy: PersistedAppState | null,
+): Promise<{ imported: boolean }> {
+  const marker = await readSetting(db, LEGACY_STATE_MARKER);
+  if (marker) return { imported: false };
+  if (legacy) {
+    const existing = await db.getFirstAsync<{ count: number }>(
+      'SELECT COUNT(*) AS count FROM memorials',
+    );
+    if ((existing?.count ?? 0) === 0) {
+      await saveAppState(db, legacy);
+      await writeSetting(
+        db,
+        LEGACY_STATE_MARKER,
+        JSON.stringify({ at: new Date().toISOString(), imported: true }),
+      );
+      return { imported: true };
+    }
+  }
+  await writeSetting(
+    db,
+    LEGACY_STATE_MARKER,
+    JSON.stringify({ at: new Date().toISOString(), imported: false }),
+  );
+  return { imported: false };
+}
