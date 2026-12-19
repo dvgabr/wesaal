@@ -356,7 +356,7 @@ export function DuaShareCard({
                 {
                   color: palette.text,
                   fontSize: type.fontSize,
-                  lineHeight: Math.round(type.fontSize * 1.28),
+                  lineHeight: Math.round(type.fontSize * 1.5),
                 },
               ]}
             >
