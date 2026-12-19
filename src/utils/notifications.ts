@@ -10,6 +10,7 @@ import {
 } from '../data/notificationCopy';
 import type { Memorial, NotificationSettings } from '../store/types';
 import { anniversaryLabel, nextAnniversaries } from './anniversary';
+import { backupReminderLine, daysSinceBackup } from './backupSchedule';
 import { dailyReminderTimes } from './reminderSchedule';
 import type { Gender } from './text';
 
@@ -126,6 +127,8 @@ export interface SyncContext {
   memorial: Memorial;
   settings: NotificationSettings;
   history: string[];
+  /** When the user last took a backup; absent or null when they never have. */
+  lastBackupAt?: string | null;
 }
 
 export interface SyncResult {
@@ -284,6 +287,24 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
         days: daysUntilFriday,
       });
       await queue(reminderTitle('friday', memorial.name, userName), body, fireAt, `${KIND_PREFIX}-friday`, {});
+    }
+
+    // The backup nudge, on the cadence the user chose. It is queued like the
+    // rest: a date, not a repeating trigger, because the due date moves every
+    // time a backup is actually taken.
+    if (settings.backupReminder.enabled) {
+      const days = daysSinceBackup(now, context.lastBackupAt ?? null);
+      const due =
+        days === null
+          ? atHour(addDays(now, 1), 10)
+          : atHour(addDays(now, Math.max(0, settings.backupReminder.everyDays - days)), 10);
+      await queue(
+        'وصال · نسخة احتياطية',
+        backupReminderLine(days, settings.backupReminder.everyDays),
+        due,
+        `${KIND_PREFIX}-backup`,
+        { days },
+      );
     }
 
     return { scheduled, permission, usedIds };

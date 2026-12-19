@@ -13,6 +13,7 @@ import { Screen } from '../src/components/Screen';
 import { useMemorialStore } from '../src/store/useMemorialStore';
 import {themedStyles, colors, fonts, radii} from '../src/theme';
 import { BackupError, decryptBackup, encryptBackup } from '../src/utils/backupCrypto';
+import { partialFileName } from '../src/utils/backupName';
 import { validateBackupPayload } from '../src/utils/backupSchema';
 import { backupAgeLabel, backupNudgeLine, needsBackupNudge } from '../src/utils/photoBackup';
 
@@ -101,8 +102,21 @@ export default function BackupScreen() {
               : 'تم تنزيل النسخة المشفّرة.',
         });
       } else {
-        const uri = `${FileSystem.cacheDirectory ?? ''}${filename}`;
-        await FileSystem.writeAsStringAsync(uri, sealed);
+        // Written to a `.part` name and only renamed once the whole file is on
+        // disk, so an interrupted export can never leave a truncated backup
+        // that looks like a complete one. The partial file is removed on any
+        // failure, including the one that stopped the write.
+        const directory = FileSystem.cacheDirectory ?? '';
+        const partialUri = `${directory}${partialFileName(filename)}`;
+        const uri = `${directory}${filename}`;
+        try {
+          await FileSystem.writeAsStringAsync(partialUri, sealed);
+          await FileSystem.deleteAsync(uri, { idempotent: true });
+          await FileSystem.moveAsync({ from: partialUri, to: uri });
+        } catch (error) {
+          await FileSystem.deleteAsync(partialUri, { idempotent: true }).catch(() => undefined);
+          throw error;
+        }
         if (await Sharing.isAvailableAsync()) {
           await Sharing.shareAsync(uri, {
             mimeType: 'application/json',

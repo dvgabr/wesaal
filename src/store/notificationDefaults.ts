@@ -12,6 +12,7 @@
  * boundary instead of being guarded for at each screen.
  */
 import { clampDailyCount, MIN_DAILY_COUNT } from '../utils/reminderSchedule';
+import { DEFAULT_BACKUP_CADENCE, isBackupCadence } from '../utils/backupSchedule';
 import type { BiometricSettings, NotificationSettings } from './types';
 
 export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
@@ -23,6 +24,9 @@ export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
   anniversaryEnabled: true,
   anniversaryCalendar: 'hijri',
   hijriOffsetDays: 0,
+  // On by default: a backup the user never takes is the one thing this app
+  // cannot recover from.
+  backupReminder: { enabled: true, everyDays: DEFAULT_BACKUP_CADENCE },
   // Off by default: a daily reminder is a promise the app keeps every day, and
   // the user turns it on deliberately.
   dailyReminder: { enabled: false, count: MIN_DAILY_COUNT },
@@ -88,6 +92,12 @@ export function withNotificationDefaults(
         : DEFAULT_NOTIFICATIONS.anniversaryCalendar,
     hijriOffsetDays:
       value.hijriOffsetDays === 1 || value.hijriOffsetDays === -1 ? value.hijriOffsetDays : 0,
+    backupReminder: {
+      enabled: isObject(value.backupReminder) ? value.backupReminder.enabled !== false : true,
+      everyDays: isObject(value.backupReminder) && isBackupCadence(value.backupReminder.everyDays)
+        ? value.backupReminder.everyDays
+        : DEFAULT_BACKUP_CADENCE,
+    },
     dailyReminder: {
       enabled: flag(dailyReminder.enabled, DEFAULT_NOTIFICATIONS.dailyReminder.enabled),
       count: clampDailyCount(number(dailyReminder.count, DEFAULT_NOTIFICATIONS.dailyReminder.count)),

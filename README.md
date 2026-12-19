@@ -309,6 +309,14 @@ src/
   be a day either side of the computed one (Umm al-Qura against a local
   sighting), so «فرق اليوم في الهجري» moves it a day either way. The arithmetic
   lives in `src/utils/anniversary.ts`, away from React Native, and is tested.
+- **Backup reminders and the file itself.** «فكّرني كل قد إيه؟» in the backup
+  section sets the cadence — a week, a fortnight, a month, three months, or no
+  reminder — and the nudge, the notification and the "last backup" line all read
+  the same number (`src/utils/backupSchedule.ts`). A user who has never backed
+  up is due now, not in a month. The file is written to a `.part` name and only
+  renamed once it is whole, so an interrupted export leaves nothing that looks
+  like a backup, and `prunePlan` keeps the newest three while deleting any
+  partial file it finds.
 - **The currency and the clock.** An amount is stored as a plain number and
   printed with the Egyptian pound after it: «150 ج.م», never «ج.م 150». The one
   function that prints it (`formatAmount` in `src/utils/sadaqah.ts`) is used by
@@ -468,10 +476,10 @@ npm test            # content + crypto + migration + import validation
 npm run typecheck   # app types and test types
 ```
 
-Eleven suites, run in this order: `content` (607), `store` (93), `defaults`
+Twelve suites, run in this order: `content` (607), `store` (93), `defaults`
 (22), `rtl` (7), `routes` (15), `time` (71), `currency` (17), `anniversary` (19),
-`a11y` (7), `state` (43) and `db` (46) — 947 checks, none of them needing a
-device.
+`backupSchedule` (30), `a11y` (7), `state` (43) and `db` (46) — 977 checks, none
+of them needing a device.
 
 Covers: backup encryption (round trip, wrong password, tampered payload,
 swapped nonce, unknown version, foreign file, short password, fresh salt and

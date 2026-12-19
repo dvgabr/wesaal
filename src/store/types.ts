@@ -65,6 +65,7 @@ export interface QuietHours {
 }
 
 import type { AnniversaryCalendar, HijriOffset } from '../utils/anniversary';
+import type { BackupCadence } from '../utils/backupSchedule';
 
 export interface NotificationSettings {
   enabled: boolean;
@@ -78,6 +79,8 @@ export interface NotificationSettings {
   anniversaryCalendar: AnniversaryCalendar;
   /** A day either way, for a Hijri date that was seen a day earlier or later. */
   hijriOffsetDays: HijriOffset;
+  /** A nudge when the last backup is older than the user's own cadence. */
+  backupReminder: { enabled: boolean; everyDays: BackupCadence };
   /** One reminder every day at an hour the user picks. */
   /**
    * The daily reminder: how many times a day, never fewer than five. The times
