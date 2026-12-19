@@ -27,6 +27,9 @@ const {
 const WIDGET_NAME = 'WesaalWidget';
 const APP_GROUP = 'group.com.gabrwesaal.memorial';
 const IOS_SOURCES = 'targets/widget';
+const FONTS = 'plugins/widget/fonts';
+/** The Cairo cuts the card actually uses, by weight. */
+const FONT_FILES = ['cairo_400.ttf', 'cairo_500.ttf', 'cairo_600.ttf', 'cairo_700.ttf'];
 const ANDROID_SOURCES = 'plugins/widget/android';
 
 function withIosWidget(config) {
@@ -60,6 +63,12 @@ function withIosWidget(config) {
     const group = project.addPbxGroup([], WIDGET_NAME, WIDGET_NAME);
     for (const file of ['WesaalWidget.swift', 'WidgetSnapshot.swift']) {
       project.addSourceFile(`${WIDGET_NAME}/${file}`, { target: target.uuid }, group.uuid);
+    }
+    // Cairo, so the card is the app's typography and not the system's. The
+    // files are copied beside the sources below and registered here, and the
+    // extension's Info.plist lists them under UIAppFonts.
+    for (const font of FONT_FILES) {
+      project.addResourceFile(`${WIDGET_NAME}/${font}`, { target: target.uuid }, group.uuid);
     }
 
     const settings = {
@@ -99,6 +108,14 @@ function withIosSources(config) {
       const to = path.join(cfg.modRequest.platformProjectRoot, WIDGET_NAME);
       await fs.promises.rm(to, { recursive: true, force: true });
       await fs.promises.cp(from, to, { recursive: true });
+      // The same Cairo cuts the app loads, beside the widget's own sources.
+      for (const font of FONT_FILES) {
+        await fs.promises.cp(
+          path.join(cfg.modRequest.projectRoot, FONTS, font),
+          path.join(to, font),
+          { force: true },
+        );
+      }
       // The entitlements file names the same App Group the app declares.
       const entitlements = path.join(to, `${WIDGET_NAME}.entitlements`);
       const body = `<?xml version="1.0" encoding="UTF-8"?>
@@ -180,6 +197,17 @@ function withAndroidWidget(config) {
           recursive: true,
           force: true,
         });
+      }
+
+      // Cairo, in the app's font resources; the layout names each weight.
+      const fontDir = path.join(to, 'res', 'font');
+      await fs.promises.mkdir(fontDir, { recursive: true });
+      for (const font of FONT_FILES) {
+        await fs.promises.cp(
+          path.join(cfg.modRequest.projectRoot, FONTS, font),
+          path.join(fontDir, font),
+          { force: true },
+        );
       }
 
       // The Kotlin sits in `<package>.widget`, but `R` is generated in the app's

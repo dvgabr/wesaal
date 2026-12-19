@@ -61,6 +61,10 @@ class WesaalWidgetProvider : AppWidgetProvider() {
     val text = Color.parseColor(if (night) "#F2EFE7" else "#14251E")
     val secondary = Color.parseColor(if (night) "#B9C4BD" else "#4E5F57")
     val primary = Color.parseColor(if (night) "#8FBFA6" else "#2D5A4C")
+    // The gold the app uses: a decorative hairline, and the wordmark's own
+    // readable gold, exactly as the mockup and the iOS widget use them.
+    val gold = Color.parseColor(if (night) "#0feca2" else "#C8A97E")
+    val goldText = Color.parseColor(if (night) "#2cc18f" else "#866227")
 
     views.setInt(R.id.wesaal_widget_card, "setBackgroundColor", surface)
     views.setTextColor(R.id.wesaal_widget_name, text)
@@ -68,6 +72,9 @@ class WesaalWidgetProvider : AppWidgetProvider() {
     views.setTextColor(R.id.wesaal_widget_days_label, secondary)
     views.setTextColor(R.id.wesaal_widget_remembered, secondary)
     views.setTextColor(R.id.wesaal_widget_dates, secondary)
+    views.setTextColor(R.id.wesaal_widget_wordmark, goldText)
+    // 45% of the gold, the same opacity the iOS rule is drawn with.
+    views.setInt(R.id.wesaal_widget_rule, "setBackgroundColor", withAlpha(gold, 0.45f))
     // RemoteViews cannot draw a rounded border in every launcher, so the card
     // carries its own inset and the border colour is applied where supported.
     views.setInt(R.id.wesaal_widget_root, "setBackgroundColor", border)
@@ -92,6 +99,15 @@ class WesaalWidgetProvider : AppWidgetProvider() {
     views.setOnClickPendingIntent(R.id.wesaal_widget_root, openApp(context))
     return views
   }
+
+  /** A colour at the given opacity, which RemoteViews needs as an ARGB int. */
+  private fun withAlpha(color: Int, alpha: Float): Int =
+    Color.argb(
+      (alpha * 255).toInt().coerceIn(0, 255),
+      Color.red(color),
+      Color.green(color),
+      Color.blue(color),
+    )
 
   /**
    * The snapshot the app last wrote.

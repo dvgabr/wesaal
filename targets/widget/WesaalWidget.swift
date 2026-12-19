@@ -34,6 +34,8 @@ struct WesaalProvider: TimelineProvider {
   }
 }
 
+/// The card uses the app's own font, Cairo, bundled with the extension and
+/// named per weight — the same four cuts the app itself loads.
 struct WesaalWidgetView: View {
   @Environment(\.widgetFamily) private var family
   let snapshot: WidgetSnapshot
@@ -45,24 +47,24 @@ struct WesaalWidgetView: View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(alignment: .firstTextBaseline) {
         Text(snapshot.name)
-          .font(.system(size: isMedium ? 17 : 15, weight: .semibold))
+          .font(.custom("Cairo-SemiBold", size: isMedium ? 17 : 15))
           .foregroundColor(palette.text.asColor)
         Spacer(minLength: 6)
         Text("وصال")
-          .font(.system(size: 9.5, weight: .semibold))
+          .font(.custom("Cairo-SemiBold", size: 9.5))
           .foregroundColor(palette.goldText.asColor)
       }
 
       Spacer(minLength: 2)
 
       Text(snapshot.daysSinceText)
-        .font(.system(size: isMedium ? 46 : 40, weight: .bold))
+        .font(.custom("Cairo-Bold", size: isMedium ? 46 : 40))
         .foregroundColor(palette.primary.asColor)
         .minimumScaleFactor(0.7)
         .lineLimit(1)
 
       Text(snapshot.daysSinceLabel)
-        .font(.system(size: isMedium ? 12 : 11.5, weight: .medium))
+        .font(.custom("Cairo-Medium", size: isMedium ? 12 : 11.5))
         .foregroundColor(palette.secondary.asColor)
         .padding(.top, 2)
 
@@ -73,7 +75,7 @@ struct WesaalWidgetView: View {
         .frame(height: 1)
 
       Text(snapshot.rememberedText)
-        .font(.system(size: isMedium ? 12 : 10, weight: .medium))
+        .font(.custom("Cairo-Medium", size: isMedium ? 12 : 10))
         .foregroundColor(palette.secondary.asColor)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
@@ -81,7 +83,7 @@ struct WesaalWidgetView: View {
 
       if isMedium {
         Text("\(snapshot.hijriText) · \(snapshot.gregorianText)")
-          .font(.system(size: 11, weight: .regular))
+          .font(.custom("Cairo-Regular", size: 11))
           .foregroundColor(palette.secondary.asColor)
           .lineLimit(1)
           .minimumScaleFactor(0.8)

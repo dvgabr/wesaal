@@ -6,6 +6,13 @@
   <string>وصال</string>
   <key>CFBundleDevelopmentRegion</key>
   <string>ar</string>
+  <key>UIAppFonts</key>
+  <array>
+    <string>cairo_400.ttf</string>
+    <string>cairo_500.ttf</string>
+    <string>cairo_600.ttf</string>
+    <string>cairo_700.ttf</string>
+  </array>
   <key>NSExtension</key>
   <dict>
     <key>NSExtensionPointIdentifier</key>

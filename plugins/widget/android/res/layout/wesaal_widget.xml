@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The widget card. Every string is set from the snapshot, never from here. -->
+<!--
+  The widget card, laid out like the approved mockup: the name and the small
+  «وصال» wordmark on one line, the figure, its label, a gold hairline, then the
+  footer lines. Every string is set from the snapshot, never from here.
+  Cairo is the app's own font, bundled with the app and named per weight.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
   android:id="@+id/wesaal_widget_root"
   android:layout_width="match_parent"
@@ -14,16 +19,36 @@
     android:orientation="vertical"
     android:padding="16dp">
 
-    <TextView
-      android:id="@+id/wesaal_widget_name"
+    <LinearLayout
+      android:id="@+id/wesaal_widget_header"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:gravity="right"
-      android:maxLines="1"
-      android:ellipsize="end"
-      android:textSize="16sp"
-      android:textStyle="bold"
-      android:text="" />
+      android:orientation="horizontal"
+      android:gravity="center_vertical">
+
+      <TextView
+        android:id="@+id/wesaal_widget_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="right"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:fontFamily="@font/cairo_600"
+        android:textSize="16sp"
+        android:text="" />
+
+      <TextView
+        android:id="@+id/wesaal_widget_wordmark"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:gravity="left"
+        android:maxLines="1"
+        android:fontFamily="@font/cairo_600"
+        android:textSize="10sp"
+        android:text="@string/wesaal_widget_wordmark" />
+    </LinearLayout>
 
     <TextView
       android:id="@+id/wesaal_widget_days"
@@ -31,8 +56,8 @@
       android:layout_height="wrap_content"
       android:gravity="right"
       android:maxLines="1"
+      android:fontFamily="@font/cairo_700"
       android:textSize="34sp"
-      android:textStyle="bold"
       android:layout_marginTop="6dp"
       android:text="" />
 
@@ -42,8 +67,17 @@
       android:layout_height="wrap_content"
       android:gravity="right"
       android:maxLines="1"
+      android:fontFamily="@font/cairo_500"
       android:textSize="13sp"
       android:text="" />
+
+    <!-- The gold hairline between the figure and the footer. -->
+    <View
+      android:id="@+id/wesaal_widget_rule"
+      android:layout_width="match_parent"
+      android:layout_height="1dp"
+      android:layout_marginTop="8dp"
+      android:background="#73C8A97E" />
 
     <TextView
       android:id="@+id/wesaal_widget_remembered"
@@ -52,8 +86,9 @@
       android:gravity="right"
       android:maxLines="1"
       android:ellipsize="end"
+      android:fontFamily="@font/cairo_500"
       android:textSize="13sp"
-      android:layout_marginTop="8dp"
+      android:layout_marginTop="6dp"
       android:text="" />
 
     <TextView
@@ -63,6 +98,7 @@
       android:gravity="right"
       android:maxLines="1"
       android:ellipsize="end"
+      android:fontFamily="@font/cairo_400"
       android:textSize="11sp"
       android:layout_marginTop="4dp"
       android:text="" />
