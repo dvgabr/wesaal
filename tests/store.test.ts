@@ -178,8 +178,11 @@ check('another person\u2019s amount stays out of this total', amountTotals.amoun
 check('juz and amount live side by side', amountTotals.juz === 3 && amountTotals.amount === 150.5);
 check('an empty log has no amount', sadaqahTotals([]).amount === 0);
 
-check('a plain number is printed as it is', formatAmount(150) === '150');
-check('a fractional amount keeps two places', formatAmount(150.5) === '150.50');
+check('a plain number keeps the pound after it', formatAmount(150) === '150 ج.م', formatAmount(150));
+check('a fractional amount keeps two places', formatAmount(150.5) === '150.50 ج.م', formatAmount(150.5));
+check('the currency is written after the number, never before', !formatAmount(150).startsWith('ج.م'));
+check('a large amount is not dressed up or rounded', formatAmount(1_000_000) === '1000000 ج.م', formatAmount(1_000_000));
+check('the stored value stays a number', typeof sadaqahTotals([{ id: 'a', memorialId: 'm', kind: 'money', note: '', amount: 150, createdAt: '2026-12-01T10:00:00.000Z' }]).amount === 'number');
 
 // The amount box takes what an Egyptian keyboard gives: ٥٠ is fifty.
 check('Arabic-Indic digits are read as numbers', parseAmount('٥٠') === 50, String(parseAmount('٥٠')));
@@ -246,7 +249,7 @@ check('a mistyped amount is capped', parseAmount('99999999') === 1_000_000, Stri
   check('an empty set says nothing', givingSummary(empty) === '', givingSummary(empty));
   check(
     'the line carries the parts that exist',
-    givingSummary({ ...three, juz: 2, amount: 150 }) === '3 صدقات · جزآن · 150',
+    givingSummary({ ...three, juz: 2, amount: 150 }) === '3 صدقات · جزآن · 150 ج.م',
     givingSummary({ ...three, juz: 2, amount: 150 }),
   );
   check('a single juz is «جزء واحد»', juzPhrase(1) === 'جزء واحد' && juzPhrase(3) === '3 أجزاء' && juzPhrase(12) === '12 جزءًا');

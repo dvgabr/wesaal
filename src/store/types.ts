@@ -45,8 +45,9 @@ export interface SadaqahEntry {
   /** Qur'an only: how many juz were completed. */
   juz?: number;
   /**
-   * Money only: how much was given, as a plain number. The app stores no
-   * currency, so the amount is never dressed up with a symbol it cannot know.
+   * Money only: how much was given, as a plain number. The number is stored
+   * without a currency; the Egyptian pound («ج.م») is added when it is printed,
+   * in `formatAmount`, so a total stays arithmetic instead of a string.
    */
   amount?: number;
   createdAt: string;

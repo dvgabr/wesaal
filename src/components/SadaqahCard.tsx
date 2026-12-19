@@ -211,7 +211,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
 
         {kind === 'money' ? (
           <Field
-            label="المبلغ (اختياري)"
+            label="المبلغ بالجنيه (اختياري)"
             value={amountText}
             onChangeText={setAmountText}
             placeholder="مثال: 100"

@@ -37,10 +37,18 @@ export function sadaqahTotals(entries: SadaqahEntry[]): SadaqahTotals {
   return { counts, total, juz, amount: Math.round(amount * 100) / 100 };
 }
 
-/** A recorded amount, printed as a plain number with no currency assumed. */
+/**
+ * The currency printed after an amount. Ahmed asked for the Egyptian pound,
+ * written the way Egyptians write it: «ج.م» after the number, never before it.
+ * The number itself is still stored plain, so a total stays a number.
+ */
+export const CURRENCY_LABEL = 'ج.م';
+
+/** A recorded amount, printed as a number with the currency after it: «150 ج.م». */
 export function formatAmount(amount: number): string {
   const rounded = Math.round(amount * 100) / 100;
-  return Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(2);
+  const number = Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(2);
+  return `${number} ${CURRENCY_LABEL}`;
 }
 
 /** A guard against a mistyped amount, not a limit on generosity. */

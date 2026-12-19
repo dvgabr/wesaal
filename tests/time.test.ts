@@ -3,6 +3,7 @@
  * points: the hour/minute/second handover, the day and month carries,
  * month-end clamping, both daylight-saving days, and the future guard.
  */
+import { hourLabel } from '../src/utils/clock';
 import { calendarDaysBetween, getElapsedBreakdown, startOfLocalDay } from '../src/utils/time';
 
 let passed = 0;
@@ -127,6 +128,18 @@ check('minutes never reach an hour', e.minutes < 60, true);
 check('hours never pass the day', e.hours <= 24, true);
 check('days never reach a month', e.days <= 30, true);
 check('months never reach a year', e.months < 12, true);
+
+// ── The hour as it is said, while the store keeps 24-hour ─────────────────
+check('midnight is twelve in the morning', hourLabel(0), '12 ص');
+check('a morning hour says ص', hourLabel(7), '7 ص');
+check('eleven in the morning is still ص', hourLabel(11), '11 ص');
+check('noon is twelve in the afternoon', hourLabel(12), '12 م');
+check('one in the afternoon drops the 13', hourLabel(13), '1 م');
+check('eight in the evening is the daily reminder default', hourLabel(20), '8 م');
+check('ten at night', hourLabel(22), '10 م');
+check('the last hour of the day', hourLabel(23), '11 م');
+check('an hour past midnight still reads as a clock', hourLabel(24), '12 ص');
+check('no hour ever reads zero', [0, 1, 2, 12, 13, 23].map(hourLabel), ['12 ص', '1 ص', '2 ص', '12 م', '1 م', '11 م']);
 
 console.log(`${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

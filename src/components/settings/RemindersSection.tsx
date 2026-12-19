@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { MAX_CUSTOM_LINE } from '../../data/notificationCopy';
+import { hourLabel } from '../../utils/clock';
 import { colors, fonts, themedStyles } from '../../theme';
 import {
   getPermissionState,
@@ -159,7 +160,7 @@ export function RemindersSection() {
 
           <SettingsSwitchRow
             title="ساعات هادئة"
-            hint={`لا شيء يصل بين الساعة ${notifications.quietHours.fromHour}:00 والساعة ${notifications.quietHours.toHour}:00؛ يُؤجَّل إلى الصباح.`}
+            hint={`لا شيء يصل بين الساعة ${hourLabel(notifications.quietHours.fromHour)} والساعة ${hourLabel(notifications.quietHours.toHour)}؛ يُؤجَّل إلى الصباح.`}
             value={notifications.quietHours.enabled}
             onValueChange={(enabled) =>
               setNotifications({ quietHours: { ...notifications.quietHours, enabled } })
@@ -195,7 +196,7 @@ export function RemindersSection() {
                 {DAILY_HOURS.map((hour) => (
                   <Chip
                     key={hour}
-                    label={`${hour}:00`}
+                    label={hourLabel(hour)}
                     compact
                     selected={notifications.dailyReminder.hour === hour}
                     onPress={() =>
@@ -228,7 +229,7 @@ export function RemindersSection() {
               {FRIDAY_HOURS.map((hour) => (
                 <Chip
                   key={hour}
-                  label={`${hour}:00`}
+                  label={hourLabel(hour)}
                   compact
                   selected={notifications.fridayReminder.hour === hour}
                   onPress={() =>

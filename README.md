@@ -245,6 +245,17 @@ src/
   fields (`dailyReminder`, `customLine`) travel in the backup; a file from
   before they existed restores with the reminder off and no line, which is what
   that install was doing.
+- **The currency and the clock.** An amount is stored as a plain number and
+  printed with the Egyptian pound after it: «150 ج.م», never «ج.م 150». The one
+  function that prints it (`formatAmount` in `src/utils/sadaqah.ts`) is used by
+  the entry rows, the totals line, the month line and the home card, so a symbol
+  cannot appear in one place and be missing in another. The amount box says
+  «المبلغ بالجنيه» so the unit is known before it is typed. Hours are the other
+  way round: the store keeps 24-hour (`hour: 20`), which is what the
+  notification trigger takes, and only the label is 12-hour — «8 م», «12 م» at
+  noon, «12 ص» at midnight (`hourLabel` in `src/utils/clock.ts`). The daily and
+  Friday chips and the quiet-hours line all read from it, so no hour is ever
+  shown as «20:00» or «0».
 - **Sharing.** The share sheet offers the text as a copy and as a picture. It
   starts from the dua on screen and can switch to the general cards (لأمي،
   لأبي، لأخي، لأختي، لمن أحب). The four relationship cards are fixed and
