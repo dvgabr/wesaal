@@ -166,6 +166,12 @@ export interface BiometricSettings {
   unavailable: boolean;
 }
 
+export interface SettingsScrollState {
+  showSadaqahGoals: boolean;
+  showKhatmaCard: boolean;
+  showHajjCard: boolean;
+}
+
 export const MEMORY_TAGS: { key: MemoryTag; label: string }[] = [
   { key: 'moment', label: 'موقف مضحك' },
   { key: 'advice', label: 'نصيحة منه' },

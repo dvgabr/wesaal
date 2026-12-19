@@ -77,6 +77,8 @@ export interface PersistedScalars {
   khatmas: Khatma[];
   /** Hajj and Umrah performed for a memorial; a short list, like the khatmas. */
   hajjRecords: HajjRecord[];
+  /** UI display preferences */
+  settings: SettingsScrollState;
 }
 
 /** What a first launch has before anything is saved. */
@@ -98,6 +100,11 @@ export const DEFAULT_SCALARS: PersistedScalars = {
   arabicDigits: false,
   khatmas: [],
   hajjRecords: [],
+  settings: {
+    showSadaqahGoals: true,
+    showKhatmaCard: true,
+    showHajjCard: true,
+  },
 };
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -259,6 +266,19 @@ export function withBiometricDefaults(saved: unknown): BiometricSettings {
     enabled: typeof value.enabled === 'boolean' ? value.enabled : DEFAULT_BIOMETRICS.enabled,
     unavailable:
       typeof value.unavailable === 'boolean' ? value.unavailable : DEFAULT_BIOMETRICS.unavailable,
+  };
+}
+
+/** The repair for the UI display preferences. */
+export function withSettingsDefaults(saved: unknown): SettingsScrollState {
+  const value: Record<string, unknown> = isObject(saved) ? saved : {};
+  return {
+    showSadaqahGoals:
+      typeof value.showSadaqahGoals === 'boolean' ? value.showSadaqahGoals : DEFAULT_SCALARS.settings.showSadaqahGoals,
+    showKhatmaCard:
+      typeof value.showKhatmaCard === 'boolean' ? value.showKhatmaCard : DEFAULT_SCALARS.settings.showKhatmaCard,
+    showHajjCard:
+      typeof value.showHajjCard === 'boolean' ? value.showHajjCard : DEFAULT_SCALARS.settings.showHajjCard,
   };
 }
 

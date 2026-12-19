@@ -463,6 +463,11 @@ export const useMemorialStore = create<MemorialState>()(
           notifications: withNotificationDefaults({ ...state.notifications, ...patch }),
         })),
 
+      setSettings: (patch) =>
+        set((state) => ({
+          settings: withSettingsDefaults({ ...state.settings, ...patch }),
+        })),
+
       setCurrency: (currency) => set({ currency: isCurrencyCode(currency) ? currency : DEFAULT_CURRENCY }),
 
       setBiometrics: (patch) =>

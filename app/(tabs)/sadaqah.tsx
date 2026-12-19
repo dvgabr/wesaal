@@ -25,6 +25,9 @@ export default function SadaqahScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
   const memorial = useActiveMemorial();
+  const { showSadaqahGoals, showKhatmaCard, showHajjCard } = useMemorialStore(
+    (state) => state.settings,
+  );
   const format = useDigits();
   const allSadaqah = useMemorialStore((state) => state.sadaqah);
   const addSadaqah = useMemorialStore((state) => state.addSadaqah);
@@ -73,16 +76,16 @@ export default function SadaqahScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <ScreenHeader title="سجل الصدقات" subtitle={subtitle} />
 
-        {memorial ? (
+        {memorial && showSadaqahGoals && (
           <SadaqahGoals
             goals={goals}
             entries={entries}
             onAdd={addSadaqahGoal}
             onDelete={deleteSadaqahGoal}
           />
-        ) : null}
+        )}
 
-        {memorial ? (
+        {memorial && showKhatmaCard && (
           <KhatmaCard
             khatmas={khatmas}
             today={today}
@@ -90,11 +93,11 @@ export default function SadaqahScreen() {
             onDelete={deleteKhatma}
             onToggleJuz={toggleKhatmaJuz}
           />
-        ) : null}
+        )}
 
-        {memorial ? (
+        {memorial && showHajjCard && (
           <HajjCard records={hajj} onAdd={addHajjRecord} onDelete={deleteHajjRecord} />
-        ) : null}
+        )}
 
         {memorial ? (
           <SadaqahCard
@@ -106,7 +109,7 @@ export default function SadaqahScreen() {
           <Card style={styles.empty}>
             <Text style={styles.emptyTitle}>لا يوجد سجل بعد</Text>
             <Text style={styles.emptyHint}>
-              من الشاشة الرئيسية أضف من تحب أن تتذكّره، وبعدها يمكنك تسجيل ما أهديته من صدقة أو
+              من الشاشة الرئيسية أضف من تحب أن تتذكّره،وبعدها يمكنك تسجيل ما أهديته من صدقة أو
               سقيا أو قرآن باسمه.
             </Text>
           </Card>
