@@ -9,7 +9,7 @@ import {
   renderReminderCopy,
 } from '../data/notificationCopy';
 import type { Memorial, NotificationSettings } from '../store/types';
-import { getNextHijriAnniversary } from './hijri';
+import { anniversaryLabel, nextAnniversaries } from './anniversary';
 import { dailyReminderTimes } from './reminderSchedule';
 import type { Gender } from './text';
 
@@ -194,11 +194,19 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
       );
     }
 
-    // Hijri anniversary, once a year, on the converted date.
+    // The yearly anniversary, in whichever calendar the user thinks in. With
+    // both chosen, two reminders are queued and each says which one it is; when
+    // the two dates land on the same day, `nextAnniversaries` returns one.
     if (settings.anniversaryEnabled) {
       const passing = parseISO(memorial.dateOfDeath);
-      const anniversary = getNextHijriAnniversary(passing, now);
-      if (anniversary && anniversary.daysAway > 0) {
+      const anniversaries = nextAnniversaries(
+        settings.anniversaryCalendar,
+        passing,
+        now,
+        settings.hijriOffsetDays,
+      );
+      for (const anniversary of anniversaries) {
+        if (anniversary.daysAway <= 0) continue;
         const copy = pickReminderCopy(history, 'anniversary');
         history.unshift(copy.id);
         usedIds.push(copy.id);
@@ -209,9 +217,13 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
           days: anniversary.daysAway,
         });
         const fireAt = respectQuietHours(atHour(anniversary.date, 10), settings.quietHours);
-        await queue(reminderTitle('anniversary', memorial.name, userName), body, fireAt, `${KIND_PREFIX}-anniversary`, {
-          hijri: anniversary.hijri,
-        });
+        await queue(
+          `${reminderTitle('anniversary', memorial.name, userName)} · ${anniversaryLabel(anniversary.kind)}`,
+          body,
+          fireAt,
+          `${KIND_PREFIX}-anniversary-${anniversary.kind}`,
+          { hijri: anniversary.hijri },
+        );
       }
     }
 

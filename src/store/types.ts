@@ -64,6 +64,8 @@ export interface QuietHours {
   toHour: number;
 }
 
+import type { AnniversaryCalendar, HijriOffset } from '../utils/anniversary';
+
 export interface NotificationSettings {
   enabled: boolean;
   thresholdDays: number;
@@ -72,6 +74,10 @@ export interface NotificationSettings {
   /** A time the user sets themselves; the app never computes prayer times. */
   fridayReminder: { enabled: boolean; hour: number; minute: number };
   anniversaryEnabled: boolean;
+  /** Which calendar the yearly reminder follows: Hijri, Gregorian, or both. */
+  anniversaryCalendar: AnniversaryCalendar;
+  /** A day either way, for a Hijri date that was seen a day earlier or later. */
+  hijriOffsetDays: HijriOffset;
   /** One reminder every day at an hour the user picks. */
   /**
    * The daily reminder: how many times a day, never fewer than five. The times

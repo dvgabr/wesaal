@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { MAX_CUSTOM_LINE } from '../../data/notificationCopy';
+import { ANNIVERSARY_CALENDARS, type HijriOffset } from '../../utils/anniversary';
 import { hourLabel } from '../../utils/clock';
 import {
   MAX_DAILY_COUNT,
@@ -45,6 +46,12 @@ const DAILY_COUNTS = Array.from(
 );
 
 type TestTone = 'ok' | 'warning' | 'muted';
+
+const HijriOffsetChips: { offset: HijriOffset; label: string }[] = [
+  { offset: -1, label: 'قبل بيوم' },
+  { offset: 0, label: 'زي الحساب' },
+  { offset: 1, label: 'بعد بيوم' },
+];
 
 export function RemindersSection() {
   const user = useMemorialStore((state) => state.user);
@@ -261,12 +268,48 @@ export function RemindersSection() {
           ) : null}
 
           <SettingsSwitchRow
-            title="ذكرى الرحيل الهجرية"
-            hint="تذكير سنوي في نفس اليوم من الشهر الهجري."
+            title="ذكرى الرحيل"
+            hint="تذكير سنوي في نفس اليوم من السنة: بالتاريخ الهجري أو الميلادي أو الاتنين."
             value={notifications.anniversaryEnabled}
             onValueChange={(anniversaryEnabled) => setNotifications({ anniversaryEnabled })}
-            accessibilityLabel="ذكرى الرحيل الهجرية"
+            accessibilityLabel="ذكرى الرحيل"
           />
+
+          {notifications.anniversaryEnabled ? (
+            <View style={styles.block}>
+              <Text style={styles.blockLabel}>بأي تاريخ؟</Text>
+              <View style={styles.chips}>
+                {ANNIVERSARY_CALENDARS.map((option) => (
+                  <Chip
+                    key={option.key}
+                    label={option.label}
+                    compact
+                    selected={notifications.anniversaryCalendar === option.key}
+                    onPress={() => setNotifications({ anniversaryCalendar: option.key })}
+                  />
+                ))}
+              </View>
+              {notifications.anniversaryCalendar === 'gregorian' ? null : (
+                <>
+                  <Text style={styles.blockLabel}>فرق اليوم في الهجري</Text>
+                  <Text style={styles.blockHint}>
+                    لو تاريخ الرحلة عندك بيختلف يوم عن حساب التقويم، حرّكه من هنا.
+                  </Text>
+                  <View style={styles.chips}>
+                    {HijriOffsetChips.map((option) => (
+                      <Chip
+                        key={option.offset}
+                        label={option.label}
+                        compact
+                        selected={notifications.hijriOffsetDays === option.offset}
+                        onPress={() => setNotifications({ hijriOffsetDays: option.offset })}
+                      />
+                    ))}
+                  </View>
+                </>
+              )}
+            </View>
+          ) : null}
 
           {syncContext ? (
             <View style={styles.previewBlock}>
@@ -333,6 +376,14 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
+  blockHint: {
+    textAlign: 'right',
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    lineHeight: 20,
+    color: c.textMuted,
     writingDirection: 'rtl',
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

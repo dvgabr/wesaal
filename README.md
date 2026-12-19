@@ -301,6 +301,14 @@ src/
   user's hands, and both the backup screen and the settings section say «آخر
   نسخة احتياطية: قبل 12 يوم» — with a plain nudge once it is a month old or
   has never happened.
+- **The yearly anniversary.** A death date is stored once, as a Gregorian day,
+  and the app reminds on the day it comes back around — in the calendar the user
+  thinks in. «بأي تاريخ؟» in the reminders section chooses Hijri, Gregorian or
+  both; with both, two reminders are queued and each says which one it is, and
+  when the two dates land on the same day only one is queued. The Hijri day can
+  be a day either side of the computed one (Umm al-Qura against a local
+  sighting), so «فرق اليوم في الهجري» moves it a day either way. The arithmetic
+  lives in `src/utils/anniversary.ts`, away from React Native, and is tested.
 - **The currency and the clock.** An amount is stored as a plain number and
   printed with the Egyptian pound after it: «150 ج.م», never «ج.م 150». The one
   function that prints it (`formatAmount` in `src/utils/sadaqah.ts`) is used by
@@ -460,9 +468,10 @@ npm test            # content + crypto + migration + import validation
 npm run typecheck   # app types and test types
 ```
 
-Ten suites, run in this order: `content` (607), `store` (93), `defaults` (22),
-`rtl` (7), `routes` (15), `time` (71), `currency` (17), `a11y` (7), `state` (43)
-and `db` (46) — 928 checks, none of them needing a device.
+Eleven suites, run in this order: `content` (607), `store` (93), `defaults`
+(22), `rtl` (7), `routes` (15), `time` (71), `currency` (17), `anniversary` (19),
+`a11y` (7), `state` (43) and `db` (46) — 947 checks, none of them needing a
+device.
 
 Covers: backup encryption (round trip, wrong password, tampered payload,
 swapped nonce, unknown version, foreign file, short password, fresh salt and

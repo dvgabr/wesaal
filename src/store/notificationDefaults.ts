@@ -21,6 +21,8 @@ export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
   quietHours: { enabled: true, fromHour: 22, toHour: 8 },
   fridayReminder: { enabled: false, hour: 16, minute: 30 },
   anniversaryEnabled: true,
+  anniversaryCalendar: 'hijri',
+  hijriOffsetDays: 0,
   // Off by default: a daily reminder is a promise the app keeps every day, and
   // the user turns it on deliberately.
   dailyReminder: { enabled: false, count: MIN_DAILY_COUNT },
@@ -78,6 +80,14 @@ export function withNotificationDefaults(
       minute: number(fridayReminder.minute, DEFAULT_NOTIFICATIONS.fridayReminder.minute),
     },
     anniversaryEnabled: flag(value.anniversaryEnabled, DEFAULT_NOTIFICATIONS.anniversaryEnabled),
+    anniversaryCalendar:
+      value.anniversaryCalendar === 'gregorian' ||
+      value.anniversaryCalendar === 'both' ||
+      value.anniversaryCalendar === 'hijri'
+        ? value.anniversaryCalendar
+        : DEFAULT_NOTIFICATIONS.anniversaryCalendar,
+    hijriOffsetDays:
+      value.hijriOffsetDays === 1 || value.hijriOffsetDays === -1 ? value.hijriOffsetDays : 0,
     dailyReminder: {
       enabled: flag(dailyReminder.enabled, DEFAULT_NOTIFICATIONS.dailyReminder.enabled),
       count: clampDailyCount(number(dailyReminder.count, DEFAULT_NOTIFICATIONS.dailyReminder.count)),

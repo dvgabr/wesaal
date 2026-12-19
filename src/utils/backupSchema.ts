@@ -9,6 +9,7 @@
 import { MAX_CUSTOM_LINE } from '../data/notificationCopy';
 import { MIN_DAILY_COUNT, clampDailyCount } from './reminderSchedule';
 import { readCurrency } from './currency';
+import { DEFAULT_NOTIFICATIONS } from '../store/notificationDefaults';
 import type {
   Gender,
   Letter,
@@ -44,6 +45,12 @@ export interface BackupState {
     dailyReminder: { enabled: boolean; count: number };
     /** The user's own reminder line; empty means the app's pool. */
     customLine: string;
+    /** Absent from files written before the yearly reminder's calendar choice. */
+    quietHours?: { enabled: boolean; fromHour: number; toHour: number };
+    fridayReminder?: { enabled: boolean; hour: number; minute: number };
+    anniversaryEnabled?: boolean;
+    anniversaryCalendar?: 'hijri' | 'gregorian' | 'both';
+    hijriOffsetDays?: -1 | 0 | 1;
   };
   theme: ThemeName;
   lastOpenedAt: string | null;
@@ -71,6 +78,44 @@ export interface BackupPayload {
   schemaVersion: number;
   exportedAt: string;
   state: BackupState;
+}
+
+/** The quiet hours, from a file that may not have them. */
+function readQuietHours(raw: unknown): { enabled: boolean; fromHour: number; toHour: number } {
+  const value = isObject(raw) ? raw : {};
+  const hour = (input: unknown, fallback: number): number =>
+    isFiniteNumber(input) && input >= 0 && input <= 23 ? Math.round(input) : fallback;
+  return {
+    enabled: value.enabled !== false,
+    fromHour: hour(value.fromHour, DEFAULT_NOTIFICATIONS.quietHours.fromHour),
+    toHour: hour(value.toHour, DEFAULT_NOTIFICATIONS.quietHours.toHour),
+  };
+}
+
+/** The Friday reminder, from a file that may not have it. */
+function readFridayReminder(raw: unknown): { enabled: boolean; hour: number; minute: number } {
+  const value = isObject(raw) ? raw : {};
+  const hour = (input: unknown, fallback: number): number =>
+    isFiniteNumber(input) && input >= 0 && input <= 23 ? Math.round(input) : fallback;
+  const minute = (input: unknown, fallback: number): number =>
+    isFiniteNumber(input) && input >= 0 && input <= 59 ? Math.round(input) : fallback;
+  return {
+    enabled: value.enabled === true,
+    hour: hour(value.hour, DEFAULT_NOTIFICATIONS.fridayReminder.hour),
+    minute: minute(value.minute, DEFAULT_NOTIFICATIONS.fridayReminder.minute),
+  };
+}
+
+/** Which calendar the yearly reminder follows; an unknown value is the default. */
+function readAnniversaryCalendar(raw: unknown): 'hijri' | 'gregorian' | 'both' {
+  return raw === 'gregorian' || raw === 'both' || raw === 'hijri'
+    ? raw
+    : DEFAULT_NOTIFICATIONS.anniversaryCalendar;
+}
+
+/** The Hijri day shift; anything but a real day either way is the computed day. */
+function readHijriOffset(raw: unknown): -1 | 0 | 1 {
+  return raw === 1 || raw === -1 ? raw : 0;
 }
 
 /** A stored or restored daily reminder, clamped to a real clock time. */
@@ -335,6 +380,15 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
           customLine: isString(notifications.customLine)
             ? notifications.customLine.slice(0, MAX_CUSTOM_LINE)
             : '',
+          // The rest of the settings travel too, so a restore brings back the
+          // quiet hours, the Friday time and the anniversary's calendar rather
+          // than silently resetting them. A file from before them keeps the
+          // defaults, which is what that install was doing anyway.
+          quietHours: readQuietHours(notifications.quietHours),
+          fridayReminder: readFridayReminder(notifications.fridayReminder),
+          anniversaryEnabled: notifications.anniversaryEnabled !== false,
+          anniversaryCalendar: readAnniversaryCalendar(notifications.anniversaryCalendar),
+          hijriOffsetDays: readHijriOffset(notifications.hijriOffsetDays),
         },
         theme,
         lastOpenedAt: isString(state.lastOpenedAt) ? state.lastOpenedAt : null,
