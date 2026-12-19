@@ -71,6 +71,13 @@ export interface NotificationSettings {
   /** A time the user sets themselves; the app never computes prayer times. */
   fridayReminder: { enabled: boolean; hour: number; minute: number };
   anniversaryEnabled: boolean;
+  /** One reminder every day at an hour the user picks. */
+  dailyReminder: { enabled: boolean; hour: number; minute: number };
+  /**
+   * The user's own reminder line. Empty means the app's own pool is used; when
+   * it has something, it replaces the pool for the daily reminder only.
+   */
+  customLine: string;
 }
 
 export type ThemeName = 'light' | 'night';

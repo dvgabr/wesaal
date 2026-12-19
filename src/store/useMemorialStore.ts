@@ -87,6 +87,10 @@ const initialNotifications: NotificationSettings = {
   quietHours: { enabled: true, fromHour: 22, toHour: 8 },
   fridayReminder: { enabled: false, hour: 16, minute: 30 },
   anniversaryEnabled: true,
+  // Off by default: a daily reminder is a promise the app keeps every day, and
+  // the user turns it on deliberately.
+  dailyReminder: { enabled: false, hour: 20, minute: 0 },
+  customLine: '',
 };
 
 const initialBiometrics: BiometricSettings = { enabled: false, unavailable: false };
@@ -352,6 +356,8 @@ export const useMemorialStore = create<MemorialState>()(
               enabled: state.notifications.enabled,
               thresholdDays: state.notifications.thresholdDays,
               permission: state.notifications.permission,
+              dailyReminder: state.notifications.dailyReminder,
+              customLine: state.notifications.customLine,
             },
             theme: state.theme,
             lastOpenedAt: state.lastOpenedAt,

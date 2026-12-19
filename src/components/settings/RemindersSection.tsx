@@ -2,11 +2,13 @@ import { Bell, BellRing, Info, Send } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { MAX_CUSTOM_LINE } from '../../data/notificationCopy';
 import { colors, fonts, themedStyles } from '../../theme';
 import {
   getPermissionState,
   getScheduledReminderCount,
   permissionLabels,
+  previewDailyReminder,
   previewReminder,
   requestPermission,
   sendTestMemorialNotification,
@@ -14,6 +16,7 @@ import {
 } from '../../utils/notifications';
 import { useActiveMemorial, useMemorialStore } from '../../store/useMemorialStore';
 import { Chip } from '../Chip';
+import { Field } from '../Field';
 import { PrimaryButton } from '../PrimaryButton';
 import { SettingsNote, SettingsSection, SettingsSwitchRow } from './SettingsUI';
 
@@ -26,6 +29,9 @@ const THRESHOLDS = [
 
 /** Hours the user may pick for their own Friday reminder. */
 const FRIDAY_HOURS = [15, 16, 17, 18];
+
+/** Hours a daily reminder can be set to: morning, midday, evening, night. */
+const DAILY_HOURS = [7, 9, 12, 15, 18, 20, 21, 22];
 
 type TestTone = 'ok' | 'warning' | 'muted';
 
@@ -172,6 +178,50 @@ export function RemindersSection() {
             }
             accessibilityLabel="تذكير الجمعة"
           />
+
+          <SettingsSwitchRow
+            title="تذكير كل يوم"
+            hint="إشعار واحد في اليوم، في الساعة التي تختارها. يصل حتى لو لم تفتح التطبيق."
+            value={notifications.dailyReminder.enabled}
+            onValueChange={(enabled) =>
+              setNotifications({ dailyReminder: { ...notifications.dailyReminder, enabled } })
+            }
+            accessibilityLabel="تذكير كل يوم"
+          />
+
+          {notifications.dailyReminder.enabled ? (
+            <>
+              <View style={styles.chips}>
+                {DAILY_HOURS.map((hour) => (
+                  <Chip
+                    key={hour}
+                    label={`${hour}:00`}
+                    compact
+                    selected={notifications.dailyReminder.hour === hour}
+                    onPress={() =>
+                      setNotifications({
+                        dailyReminder: { ...notifications.dailyReminder, hour, minute: 0 },
+                      })
+                    }
+                  />
+                ))}
+              </View>
+              <Field
+                label="تذكيرك بكلماتك (اختياري)"
+                value={notifications.customLine}
+                onChangeText={(customLine) => setNotifications({ customLine })}
+                placeholder="مثال: متنسانيش من دعوة يا {userName}"
+                maxLength={MAX_CUSTOM_LINE}
+                helper="لو كتبت سطرًا هنا، هيُستخدم في تذكير اليوم بدل كلام التطبيق. {userName} بيتحوّل لاسمك، و{name} لاسم من تتذكّره."
+              />
+              {syncContext ? (
+                <View style={styles.previewBlock}>
+                  <Text style={styles.previewLabel}>هيظهر كده</Text>
+                  <Text style={styles.previewText}>{previewDailyReminder(syncContext)}</Text>
+                </View>
+              ) : null}
+            </>
+          ) : null}
 
           {notifications.fridayReminder.enabled ? (
             <View style={styles.chips}>

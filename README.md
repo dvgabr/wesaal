@@ -236,6 +236,15 @@ src/
   10:00 local). This is a local-only stand-in for "has not opened the app for X
   days" — there is no server, so nothing can fire while the OS has suspended
   the app except the already-queued local notifications.
+- **The daily reminder.** Six queued reminders run out after a few days and a
+  user who opens the app every day never sees one, so there is also a daily
+  reminder: one OS-held daily trigger at an hour the user picks, titled
+  «وصال · تذكير اليوم». It carries the app's own pool by default, and if the user
+  writes a line of their own that line is used instead — exactly as written, with
+  only `{userName}` and `{name}` filled in, and never gender-rewritten. Both
+  fields (`dailyReminder`, `customLine`) travel in the backup; a file from
+  before they existed restores with the reminder off and no line, which is what
+  that install was doing.
 - **Sharing.** The share sheet offers the text as a copy and as a picture. It
   starts from the dua on screen and can switch to the general cards (لأمي،
   لأبي، لأخي، لأختي، لمن أحب). The four relationship cards are fixed and

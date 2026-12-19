@@ -203,6 +203,9 @@ export const REMINDER_COPIES: ReminderCopy[] = [
   },
 ];
 
+/** The longest custom reminder line the app accepts, in characters. */
+export const MAX_CUSTOM_LINE = 120;
+
 export interface ReminderRenderContext {
   userName: string;
   userGender: 'male' | 'female';
@@ -263,12 +266,32 @@ export function pickReminderCopy(
  * message they actually sent.
  */
 export function reminderTitle(
-  kind: 'inactivity' | 'anniversary' | 'friday' | 'test',
+  kind: 'inactivity' | 'anniversary' | 'friday' | 'daily' | 'test',
   name: string,
   userName: string,
 ): string {
   if (kind === 'friday') return `وصال · جمعة مباركة يا ${userName}`;
+  if (kind === 'daily') return `وصال · تذكير اليوم`;
   return `وصال · في ذكرى ${name}`;
+}
+
+/**
+ * The user's own reminder line, with the two names it may carry filled in.
+ *
+ * A line they wrote is used exactly as they wrote it: no gender tokens, no
+ * rewriting. `{userName}` and `{name}` are the only substitutions, so
+ * «متنسانيش يا {userName}» becomes a reminder addressed to them.
+ */
+export function renderCustomLine(
+  line: string,
+  context: { userName: string; name: string },
+): string {
+  return line
+    .split('{userName}')
+    .join(context.userName)
+    .split('{name}')
+    .join(context.name)
+    .trim();
 }
 
 /** Egyptian counts: «يوم واحد»، «يومين»، «5 أيام». */

@@ -6,6 +6,7 @@
  * halfway, and a file that merely looks like a backup cannot overwrite a
  * working install.
  */
+import { MAX_CUSTOM_LINE } from '../data/notificationCopy';
 import type {
   Gender,
   Letter,
@@ -37,6 +38,10 @@ export interface BackupState {
     enabled: boolean;
     thresholdDays: number;
     permission: 'unknown' | 'granted' | 'denied' | 'unavailable';
+    /** Absent from files written before the daily reminder existed. */
+    dailyReminder: { enabled: boolean; hour: number; minute: number };
+    /** The user's own reminder line; empty means the app's pool. */
+    customLine: string;
   };
   theme: ThemeName;
   lastOpenedAt: string | null;
@@ -49,6 +54,14 @@ export interface BackupPayload {
   schemaVersion: number;
   exportedAt: string;
   state: BackupState;
+}
+
+/** A stored or restored daily reminder, clamped to a real clock time. */
+export function readDailyReminder(raw: unknown): { enabled: boolean; hour: number; minute: number } {
+  const value = isObject(raw) ? raw : {};
+  const hour = isFiniteNumber(value.hour) ? Math.min(23, Math.max(0, Math.round(value.hour))) : 20;
+  const minute = isFiniteNumber(value.minute) ? Math.min(59, Math.max(0, Math.round(value.minute))) : 0;
+  return { enabled: value.enabled === true, hour, minute };
 }
 
 export type ValidationResult =
@@ -272,6 +285,13 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
             permission === 'granted' || permission === 'denied' || permission === 'unavailable'
               ? permission
               : 'unknown',
+          // A file from before the daily reminder has neither field: it restores
+          // with the reminder off and no custom line, which is what that install
+          // was actually doing.
+          dailyReminder: readDailyReminder(notifications.dailyReminder),
+          customLine: isString(notifications.customLine)
+            ? notifications.customLine.slice(0, MAX_CUSTOM_LINE)
+            : '',
         },
         theme,
         lastOpenedAt: isString(state.lastOpenedAt) ? state.lastOpenedAt : null,

@@ -253,6 +253,53 @@ check('a mistyped amount is capped', parseAmount('99999999') === 1_000_000, Stri
   check('a single giving is «صدقة واحدة»', countPhrase(1) === 'صدقة واحدة' && countPhrase(12) === '12 صدقة');
 }
 
+// ── The daily reminder survives a backup, and an old file still restores ────
+{
+  const withDaily = JSON.parse(JSON.stringify(validPayload));
+  withDaily.state.notifications = {
+    ...withDaily.state.notifications,
+    dailyReminder: { enabled: true, hour: 21, minute: 0 },
+    customLine: 'متنسانيش من دعوة يا {userName}',
+  };
+  const kept = validateBackupPayload(withDaily);
+  check(
+    'the daily reminder survives a restore',
+    kept.ok && kept.value.state.notifications.dailyReminder.enabled === true &&
+      kept.value.state.notifications.dailyReminder.hour === 21,
+  );
+  check(
+    'his own line survives a restore',
+    kept.ok && kept.value.state.notifications.customLine === 'متنسانيش من دعوة يا {userName}',
+  );
+
+  // A file written before the feature existed has neither field.
+  const older = JSON.parse(JSON.stringify(validPayload));
+  delete older.state.notifications.dailyReminder;
+  delete older.state.notifications.customLine;
+  const restored = validateBackupPayload(older);
+  check(
+    'an older file restores with the daily reminder off',
+    restored.ok && restored.value.state.notifications.dailyReminder.enabled === false,
+  );
+  check('and with no custom line', restored.ok && restored.value.state.notifications.customLine === '');
+
+  const odd = JSON.parse(JSON.stringify(validPayload));
+  odd.state.notifications.dailyReminder = { enabled: true, hour: 99, minute: -5 };
+  odd.state.notifications.customLine = 'x'.repeat(400);
+  const clamped = validateBackupPayload(odd);
+  check(
+    'a nonsense hour is clamped to a real clock time',
+    clamped.ok && clamped.value.state.notifications.dailyReminder.hour === 23 &&
+      clamped.value.state.notifications.dailyReminder.minute === 0,
+    clamped.ok ? JSON.stringify(clamped.value.state.notifications.dailyReminder) : '',
+  );
+  check(
+    'an over-long line is cut to the ceiling',
+    clamped.ok && clamped.value.state.notifications.customLine.length === 120,
+    clamped.ok ? String(clamped.value.state.notifications.customLine.length) : '',
+  );
+}
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log('FAIL:', failure);
 if (failures.length > 0) process.exit(1);

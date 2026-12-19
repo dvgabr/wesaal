@@ -2,7 +2,12 @@ import { addDays, addMinutes, parseISO, setHours, setMinutes, setSeconds } from 
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { pickReminderCopy, reminderTitle, renderReminderCopy } from '../data/notificationCopy';
+import {
+  pickReminderCopy,
+  reminderTitle,
+  renderCustomLine,
+  renderReminderCopy,
+} from '../data/notificationCopy';
 import type { Memorial, NotificationSettings } from '../store/types';
 import { getNextHijriAnniversary } from './hijri';
 import type { Gender } from './text';
@@ -209,6 +214,42 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
       }
     }
 
+    // Every day, at an hour the user picked. A daily trigger is held by the OS,
+    // so it keeps arriving without the app being opened — which the six queued
+    // inactivity reminders cannot do once they run out.
+    if (settings.dailyReminder.enabled) {
+      const custom = settings.customLine.trim();
+      let body: string;
+      if (custom) {
+        body = renderCustomLine(custom, { userName, name: memorial.name });
+      } else {
+        const copy = pickReminderCopy(history, 'any');
+        history.unshift(copy.id);
+        usedIds.push(copy.id);
+        body = renderReminderCopy(copy, {
+          userName,
+          userGender,
+          deceasedGender: memorial.gender,
+          days: 0,
+        });
+      }
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: reminderTitle('daily', memorial.name, userName),
+          body,
+          sound: false,
+          data: { kind: `${KIND_PREFIX}-daily` },
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DAILY,
+          hour: settings.dailyReminder.hour,
+          minute: settings.dailyReminder.minute,
+          channelId: REMINDER_CHANNEL_ID,
+        },
+      });
+      scheduled += 1;
+    }
+
     // Friday: a time the user sets themselves; the app never computes prayer times.
     if (settings.fridayReminder.enabled) {
       const nextFriday = new Date(now);
@@ -277,6 +318,18 @@ export const permissionLabels: Record<NotificationPermission, string> = {
   unknown: 'لم يُطلب الإذن بعد',
   unavailable: 'الإشعارات تعمل على الموبايل فقط',
 };
+
+/** What the daily reminder would say right now, for the settings preview. */
+export function previewDailyReminder(context: SyncContext): string {
+  const custom = context.settings.customLine.trim();
+  if (custom) return renderCustomLine(custom, { userName: context.userName, name: context.memorial.name });
+  return renderReminderCopy(pickReminderCopy(context.history, 'any'), {
+    userName: context.userName,
+    userGender: context.userGender,
+    deceasedGender: context.memorial.gender,
+    days: 0,
+  });
+}
 
 /** Kept for callers that only need a preview line. */
 export function previewReminder(context: SyncContext, days: number): string {

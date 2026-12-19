@@ -5,7 +5,14 @@
 import { randomBytes } from 'node:crypto';
 
 import { CATEGORIES, DUAS, ROTATING_DUAS, SHARE_CARDS, duaReference, formatDua } from '../src/data/duas';
-import { REMINDER_COPIES, pickReminderCopy, reminderTitle, renderReminderCopy } from '../src/data/notificationCopy';
+import {
+  MAX_CUSTOM_LINE,
+  REMINDER_COPIES,
+  pickReminderCopy,
+  reminderTitle,
+  renderCustomLine,
+  renderReminderCopy,
+} from '../src/data/notificationCopy';
 import {
   BackupError,
   base64ToBytes,
@@ -397,6 +404,28 @@ check(
   dayCountPhrase(1) === 'في يوم واحد' && dayCountPhrase(2) === 'في يومين',
   `${dayCountPhrase(1)} | ${dayCountPhrase(2)}`,
 );
+
+// ── His own reminder line ──────────────────────────────────────────────────
+check(
+  'a custom line fills the user name',
+  renderCustomLine('متنسانيش من دعوة يا {userName}', { userName: 'أحمد', name: 'فاطمة' }) ===
+    'متنسانيش من دعوة يا أحمد',
+);
+check(
+  'a custom line fills the memorial name',
+  renderCustomLine('اذكر {name} بدعوة', { userName: 'أحمد', name: 'فاطمة' }) === 'اذكر فاطمة بدعوة',
+);
+check(
+  'a custom line without tokens is used exactly as written',
+  renderCustomLine('  افتح وصال واقرأ دعوة.  ', { userName: 'أحمد', name: 'فاطمة' }) ===
+    'افتح وصال واقرأ دعوة.',
+);
+check(
+  'a custom line is not gender-rewritten',
+  renderCustomLine('أنا عايز دعوة منك', { userName: 'أحمد', name: 'فاطمة' }) === 'أنا عايز دعوة منك',
+);
+check('the daily reminder has a title of its own', reminderTitle('daily', 'فاطمة', 'أحمد') === 'وصال · تذكير اليوم', reminderTitle('daily', 'فاطمة', 'أحمد'));
+check('the custom line has a ceiling', MAX_CUSTOM_LINE > 0 && MAX_CUSTOM_LINE <= 200, String(MAX_CUSTOM_LINE));
 
 // ── A reminder for an occasion is never used on another day ────────────────
 const occasionOf = (id: string) =>
