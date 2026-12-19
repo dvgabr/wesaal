@@ -106,6 +106,18 @@ const validPayload = {
   },
 };
 
+// Favourites are per memorial now; a file from before that carries one list.
+const withFavorites = JSON.parse(JSON.stringify(validPayload));
+withFavorites.state.duaFavorites = { mem_1: ['c1', 'c1', 's2'] };
+const perMemorial = validateBackupPayload(withFavorites);
+check('per-memorial favourites validate', perMemorial.ok);
+if (perMemorial.ok) {
+  check('and are kept per memorial, without repeats', perMemorial.value.state.duaFavorites.mem_1?.join() === 'c1,s2');
+}
+const badFavorites = JSON.parse(JSON.stringify(validPayload));
+badFavorites.state.duaFavorites = { mem_1: 'c1' };
+check('a favourites list that is not a list is refused', validateBackupPayload(badFavorites).ok === false);
+
 const good = validateBackupPayload(validPayload);
 check('a complete payload validates', good.ok);
 if (good.ok) {
@@ -113,6 +125,7 @@ if (good.ok) {
   check('letters and sadaqah survive', good.value.state.letters.length === 1 && good.value.state.sadaqah.length === 1);
   check('theme survives', good.value.state.theme === 'night');
   check('tasbih survives', good.value.state.tasbihByMemorial.mem_1?.overall === 9);
+  check('an old flat favourites list goes to the memorial in the file', good.value.state.duaFavorites.mem_1?.join() === 'c1');
 }
 
 const reject = (name: string, mutate: (payload: any) => void) => {

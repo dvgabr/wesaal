@@ -10,6 +10,7 @@ export const USER_TABLES = [
   'sadaqah',
   'tasbih',
   'remembrance_days',
+  'dua_favorites',
   'memorials',
   'app_state',
   'settings',

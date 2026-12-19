@@ -37,7 +37,8 @@ export interface PersistedAppState {
   tasbihByMemorial: Record<string, TasbihCount>;
   letters: Letter[];
   sadaqah: SadaqahEntry[];
-  favorites: string[];
+  /** Memorial id -> the duas kept on that memorial's page. */
+  duaFavorites: Record<string, string[]>;
   readTotal: number;
   readById: Record<string, number>;
   dua: { index: number; rotatedAt: number };
@@ -55,8 +56,14 @@ export interface PersistedAppState {
 /** The half of the state that lives in the JSON row rather than a table. */
 type ScalarState = Omit<
   PersistedAppState,
-  'memorials' | 'letters' | 'sadaqah' | 'tasbihByMemorial' | 'remembranceDays'
+  'memorials' | 'letters' | 'sadaqah' | 'tasbihByMemorial' | 'remembranceDays' | 'duaFavorites'
 >;
+
+/**
+ * What a row written before v3 still holds: one global list of favourite duas,
+ * because a dua used to be kept for the app rather than for a person.
+ */
+type LegacyScalars = ScalarState & { favorites?: unknown };
 
 const SELECT_MEMORIALS = `SELECT id, name, relationship, gender, date_of_death, created_at
   FROM memorials ORDER BY position ASC, created_at ASC`;
@@ -74,6 +81,10 @@ const INSERT_SADAQAH = `INSERT OR REPLACE INTO sadaqah
 const SELECT_TASBIH = `SELECT memorial_id, session, overall FROM tasbih`;
 const INSERT_TASBIH = `INSERT OR REPLACE INTO tasbih (memorial_id, session, overall)
   VALUES (?, ?, ?)`;
+const SELECT_FAVORITES = `SELECT memorial_id, dua_id FROM dua_favorites
+  ORDER BY memorial_id ASC, dua_id ASC`;
+const INSERT_FAVORITE = `INSERT OR REPLACE INTO dua_favorites (memorial_id, dua_id)
+  VALUES (?, ?)`;
 const SELECT_DAYS = `SELECT memorial_id, day FROM remembrance_days`;
 const INSERT_DAY = `INSERT OR REPLACE INTO remembrance_days (memorial_id, day) VALUES (?, ?)`;
 const SELECT_APP_STATE = `SELECT json FROM app_state WHERE id = 1`;
@@ -87,7 +98,9 @@ export async function loadAppState(db: SQLiteDatabase): Promise<PersistedAppStat
   const json = await db.getFirstAsync<{ json: string }>(SELECT_APP_STATE);
   if (!json) return null;
 
-  const scalars = JSON.parse(json.json) as ScalarState;
+  const stored = JSON.parse(json.json) as LegacyScalars;
+  // The old key is read once and dropped, so it never travels on into a save.
+  const { favorites: legacyFavorites, ...scalars } = stored;
   const memorialRows = await db.getAllAsync<{
     id: string;
     name: string;
@@ -118,6 +131,9 @@ export async function loadAppState(db: SQLiteDatabase): Promise<PersistedAppStat
     overall: number;
   }>(SELECT_TASBIH);
   const dayRows = await db.getAllAsync<{ memorial_id: string; day: string }>(SELECT_DAYS);
+  const favoriteRows = await db.getAllAsync<{ memorial_id: string; dua_id: string }>(
+    SELECT_FAVORITES,
+  );
 
   const tasbihByMemorial: Record<string, TasbihCount> = {};
   for (const row of tasbihRows) {
@@ -127,18 +143,36 @@ export async function loadAppState(db: SQLiteDatabase): Promise<PersistedAppStat
   for (const row of dayRows) {
     remembranceDays[row.memorial_id] = [...(remembranceDays[row.memorial_id] ?? []), row.day];
   }
+  const duaFavorites: Record<string, string[]> = {};
+  for (const row of favoriteRows) {
+    duaFavorites[row.memorial_id] = [...(duaFavorites[row.memorial_id] ?? []), row.dua_id];
+  }
+
+  const memorials: Memorial[] = memorialRows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    relationship: row.relationship ?? '',
+    gender: row.gender === 'female' ? 'female' : 'male',
+    dateOfDeath: row.date_of_death ?? '',
+    createdAt: row.created_at,
+  }));
+
+  // A row written before favourites were per memorial still carries one list
+  // inside the JSON. It goes to every memorial once, which is exactly what the
+  // app was showing then; the next save writes the rows and stops reading it.
+  if (favoriteRows.length === 0 && Array.isArray(legacyFavorites)) {
+    // One id per dua, whatever the old list held: the table's key would refuse
+    // a repeat anyway.
+    const carried = [...new Set(legacyFavorites.filter((id): id is string => typeof id === 'string'))];
+    for (const memorial of memorials) {
+      if (carried.length > 0) duaFavorites[memorial.id] = [...carried];
+    }
+  }
 
   return {
     ...scalars,
     currency: scalars.currency ?? 'EGP',
-    memorials: memorialRows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      relationship: row.relationship ?? '',
-      gender: row.gender === 'female' ? 'female' : 'male',
-      dateOfDeath: row.date_of_death ?? '',
-      createdAt: row.created_at,
-    })),
+    memorials,
     letters: letterRows.map((row) => ({
       id: row.id,
       memorialId: row.memorial_id,
@@ -157,6 +191,7 @@ export async function loadAppState(db: SQLiteDatabase): Promise<PersistedAppStat
     })),
     tasbihByMemorial,
     remembranceDays,
+    duaFavorites,
   };
 }
 
@@ -176,7 +211,6 @@ export async function saveAppState(
     onboardingCompleted: state.onboardingCompleted,
     user: state.user,
     activeMemorialId: state.activeMemorialId,
-    favorites: state.favorites,
     readTotal: state.readTotal,
     readById: state.readById,
     dua: state.dua,
@@ -197,6 +231,7 @@ export async function saveAppState(
     await db.execAsync('DELETE FROM sadaqah');
     await db.execAsync('DELETE FROM tasbih');
     await db.execAsync('DELETE FROM remembrance_days');
+    await db.execAsync('DELETE FROM dua_favorites');
     await db.execAsync('DELETE FROM memorials');
 
     for (const [index, memorial] of state.memorials.entries()) {
@@ -239,6 +274,11 @@ export async function saveAppState(
     for (const [memorialId, days] of Object.entries(state.remembranceDays)) {
       for (const day of days) {
         await db.runAsync(INSERT_DAY, memorialId, day);
+      }
+    }
+    for (const [memorialId, duas] of Object.entries(state.duaFavorites)) {
+      for (const duaId of duas) {
+        await db.runAsync(INSERT_FAVORITE, memorialId, duaId);
       }
     }
 

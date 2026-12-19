@@ -11,7 +11,11 @@ import { PressableScale } from '../../src/components/PressableScale';
 import { Screen } from '../../src/components/Screen';
 import { ShareableDuaCard } from '../../src/components/ShareableDuaCard';
 import { DUAS, formatDua, type Dua } from '../../src/data/duas';
-import { useActiveMemorial, useMemorialStore } from '../../src/store/useMemorialStore';
+import {
+  useActiveMemorial,
+  useDuaFavorites,
+  useMemorialStore,
+} from '../../src/store/useMemorialStore';
 import { themedStyles, colors, fonts, radii } from '../../src/theme';
 import { successFeedback } from '../../src/utils/haptics';
 
@@ -28,7 +32,8 @@ import { successFeedback } from '../../src/utils/haptics';
 export default function DuasScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
-  const favorites = useMemorialStore((state) => state.favorites);
+  // Kept per memorial: what is a favourite for one person is not for another.
+  const favorites = useDuaFavorites();
   const readById = useMemorialStore((state) => state.readById);
   const readTotal = useMemorialStore((state) => state.readTotal);
   const toggleFavorite = useMemorialStore((state) => state.toggleFavorite);
@@ -188,7 +193,9 @@ export default function DuasScreen() {
             </Text>
             <Text style={styles.emptyHint}>
               {onlyFavorites
-                ? 'اضغط القلب بجانب أي دعاء ليظهر في المفضلة.'
+                ? `اضغط القلب بجانب أي دعاء ليظهر في ${
+                    memorial ? `مفضلة ${memorial.name}` : 'المفضلة'
+                  }.`
                 : 'جرّب إعادة فتح التطبيق.'}
             </Text>
           </Card>

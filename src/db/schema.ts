@@ -99,6 +99,19 @@ export const MIGRATIONS: Migration[] = [
       )`,
     ],
   },
+  {
+    version: 3,
+    statements: [
+      // Which supplications a memorial's page has marked. The dua text is
+      // shared, but a favourite belongs to the person the user is reading for,
+      // not to the dua itself: the same dua can be kept for one and not another.
+      `CREATE TABLE IF NOT EXISTS dua_favorites (
+        memorial_id TEXT NOT NULL REFERENCES memorials (id) ON DELETE CASCADE,
+        dua_id TEXT NOT NULL,
+        PRIMARY KEY (memorial_id, dua_id)
+      )`,
+    ],
+  },
 ];
 
 /** The version the app expects after `migrate()` has run. */

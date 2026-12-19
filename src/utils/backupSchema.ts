@@ -34,7 +34,8 @@ export interface BackupState {
   memories: Memory[];
   letters: Letter[];
   sadaqah: SadaqahEntry[];
-  favorites: string[];
+  /** Memorial id -> the duas kept on that memorial's page. */
+  duaFavorites: Record<string, string[]>;
   readTotal: number;
   readById: Record<string, number>;
   notifications: {
@@ -334,6 +335,27 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
     }
   }
 
+  // Favourites are per memorial. A file written before that carries one flat
+  // list instead; it goes to every memorial in the file, which is what the app
+  // was showing when it was written.
+  const duaFavorites: Record<string, string[]> = {};
+  if (isObject(state.duaFavorites)) {
+    for (const [memorialId, value] of Object.entries(state.duaFavorites)) {
+      if (!Array.isArray(value) || value.some((id) => !isString(id))) {
+        errors.push('قائمة المفضلة غير صالحة.');
+        continue;
+      }
+      // A favourite belongs to a memorial in this file. One that names a
+      // memorial the file does not have is dropped, not kept as a row that
+      // nothing could ever show.
+      if (!ids.has(memorialId)) continue;
+      duaFavorites[memorialId] = [...new Set(value as string[])];
+    }
+  } else if (Array.isArray(state.favorites)) {
+    const carried = [...new Set(state.favorites.filter((id): id is string => isString(id)))];
+    for (const memorial of memorials) duaFavorites[memorial.id] = [...carried];
+  }
+
   const notifications = isObject(state.notifications) ? state.notifications : {};
   const permission = notifications.permission;
   const theme: ThemeName = state.theme === 'night' ? 'night' : 'light';
@@ -355,9 +377,7 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
         memories,
         letters,
         sadaqah,
-        favorites: Array.isArray(state.favorites)
-          ? state.favorites.filter((id): id is string => isString(id))
-          : [],
+        duaFavorites,
         readTotal: isFiniteNumber(state.readTotal) ? state.readTotal : 0,
         readById: isObject(state.readById)
           ? Object.fromEntries(

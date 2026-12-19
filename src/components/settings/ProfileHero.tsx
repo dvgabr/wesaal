@@ -1,7 +1,11 @@
 import { BellRing, Moon, Sparkles, Sun } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useActiveMemorial, useMemorialStore } from '../../store/useMemorialStore';
+import {
+  useActiveMemorial,
+  useMemorialStore,
+  useTotalFavorites,
+} from '../../store/useMemorialStore';
 import { colors, fonts, themedStyles } from '../../theme';
 import { Card } from '../Card';
 import { Ornament } from '../Ornament';
@@ -16,7 +20,9 @@ export function ProfileHero() {
   const theme = useMemorialStore((state) => state.theme);
   const notifications = useMemorialStore((state) => state.notifications);
   const memorials = useMemorialStore((state) => state.memorials);
-  const favorites = useMemorialStore((state) => state.favorites);
+  // Across every memorial: this row is a summary of the whole app, next to the
+  // record count and the total readings.
+  const favorites = useTotalFavorites();
   const readTotal = useMemorialStore((state) => state.readTotal);
   const memorial = useActiveMemorial();
 
@@ -51,7 +57,7 @@ export function ProfileHero() {
         </View>
         <View style={styles.statDivider} />
         <View style={styles.stat}>
-          <Text style={styles.statValue}>{favorites.length}</Text>
+          <Text style={styles.statValue}>{favorites}</Text>
           <Text style={styles.statLabel}>مفضلة</Text>
         </View>
         <View style={styles.statDivider} />

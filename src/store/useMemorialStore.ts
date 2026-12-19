@@ -58,7 +58,13 @@ export interface MemorialState {
   memories: Memory[];
   letters: Letter[];
   sadaqah: SadaqahEntry[];
-  favorites: string[];
+  /**
+   * Memorial id -> the duas kept on that memorial's page. A favourite belongs
+   * to the person being remembered, not to the dua: the same text can be kept
+   * for one and left alone for another.
+   */
+  duaFavorites: Record<string, string[]>;
+  /** Device-level reading history, not a property of a memorial: kept whole. */
   readTotal: number;
   readById: Record<string, number>;
   dua: { index: number; rotatedAt: number };
@@ -108,6 +114,26 @@ export interface MemorialState {
 const createId = (prefix: string) =>
   `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
+/** The ids in a favourites list of unknown shape, and nothing else. */
+function favoriteIds(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+}
+
+/**
+ * The old global favourites list, given to every memorial once.
+ *
+ * Before v3 a dua was kept for the app rather than for a person, so there is no
+ * record of which memorial each one belonged to. Copying the list to every
+ * memorial keeps every favourite the user had; from then on each memorial
+ * changes its own list, and the old one is never read again.
+ */
+function favoritesFor(memorials: Memorial[], legacy: string[]): Record<string, string[]> {
+  if (legacy.length === 0) return {};
+  const map: Record<string, string[]> = {};
+  for (const memorial of memorials) map[memorial.id] = [...legacy];
+  return map;
+}
+
 // One copy of the defaults, in `notificationDefaults`, because the same values
 // are what repairs a saved object that predates a setting.
 const initialNotifications = DEFAULT_NOTIFICATIONS;
@@ -123,7 +149,7 @@ const emptyState = {
   memories: [] as Memory[],
   letters: [] as Letter[],
   sadaqah: [] as SadaqahEntry[],
-  favorites: [] as string[],
+  duaFavorites: {} as Record<string, string[]>,
   readTotal: 0,
   readById: {} as Record<string, number>,
   dua: { index: 0, rotatedAt: 0 },
@@ -198,10 +224,13 @@ export const useMemorialStore = create<MemorialState>()(
           delete tasbihByMemorial[id];
           const remembranceDays = { ...state.remembranceDays };
           delete remembranceDays[id];
+          const duaFavorites = { ...state.duaFavorites };
+          delete duaFavorites[id];
           return {
             memorials,
             tasbihByMemorial,
             remembranceDays,
+            duaFavorites,
             memories: state.memories.filter((memory) => memory.memorialId !== id),
             letters: state.letters.filter((letter) => letter.memorialId !== id),
             sadaqah: state.sadaqah.filter((entry) => entry.memorialId !== id),
@@ -300,11 +329,15 @@ export const useMemorialStore = create<MemorialState>()(
         set((state) => ({ sadaqah: state.sadaqah.filter((entry) => entry.id !== id) })),
 
       toggleFavorite: (duaId) =>
-        set((state) => ({
-          favorites: state.favorites.includes(duaId)
-            ? state.favorites.filter((id) => id !== duaId)
-            : [...state.favorites, duaId],
-        })),
+        set((state) => {
+          const memorial = activeMemorialOf(state);
+          if (!memorial) return state;
+          const current = state.duaFavorites[memorial.id] ?? [];
+          const next = current.includes(duaId)
+            ? current.filter((id) => id !== duaId)
+            : [...current, duaId];
+          return { duaFavorites: { ...state.duaFavorites, [memorial.id]: next } };
+        }),
 
       markDuaRead: (duaId) =>
         set((state) => {
@@ -380,7 +413,7 @@ export const useMemorialStore = create<MemorialState>()(
             memories,
             letters: state.letters,
             sadaqah: state.sadaqah,
-            favorites: state.favorites,
+            duaFavorites: state.duaFavorites,
             readTotal: state.readTotal,
             readById: state.readById,
             notifications: {
@@ -426,7 +459,7 @@ export const useMemorialStore = create<MemorialState>()(
           memories: [],
           letters: result.value.state.letters,
           sadaqah: result.value.state.sadaqah,
-          favorites: result.value.state.favorites,
+          duaFavorites: result.value.state.duaFavorites,
           readTotal: result.value.state.readTotal,
           readById: result.value.state.readById,
           notifications: withNotificationDefaults({
@@ -463,6 +496,27 @@ export function useActiveTasbih(): TasbihCount {
   });
 }
 
+const NO_FAVORITES: string[] = [];
+
+/** The duas kept on the open memorial's page. */
+export function useDuaFavorites(): string[] {
+  return useMemorialStore((state) => {
+    const memorial = activeMemorialOf(state);
+    return (memorial && state.duaFavorites[memorial.id]) || NO_FAVORITES;
+  });
+}
+
+/** How many duas are kept across every memorial, for the settings summary. */
+export function useTotalFavorites(): number {
+  return useMemorialStore((state) => {
+    let total = 0;
+    for (const memorial of state.memorials) {
+      total += state.duaFavorites[memorial.id]?.length ?? 0;
+    }
+    return total;
+  });
+}
+
 /**
  * If this is the first launch on v2 and a v1 store exists, carry it over once
  * and leave the old key in place rather than deleting someone's history.
@@ -484,7 +538,7 @@ export async function importLegacyState(): Promise<boolean> {
       activeMemorialId: migrated.activeMemorialId,
       tasbihByMemorial: migrated.tasbihByMemorial,
       memories: migrated.memories,
-      favorites: migrated.favorites,
+      duaFavorites: favoritesFor(migrated.memorials, migrated.favorites),
       readTotal: migrated.readTotal,
       readById: migrated.readById,
       dua: migrated.dua,
@@ -523,7 +577,7 @@ const EMPTY_PERSISTED: PersistedAppState = {
   tasbihByMemorial: {},
   letters: [],
   sadaqah: [],
-  favorites: [],
+  duaFavorites: {},
   readTotal: 0,
   readById: {},
   dua: { index: 0, rotatedAt: 0 },
@@ -548,7 +602,7 @@ function snapshotOf(state: MemorialState): PersistedAppState {
     tasbihByMemorial: state.tasbihByMemorial,
     letters: state.letters,
     sadaqah: state.sadaqah,
-    favorites: state.favorites,
+    duaFavorites: state.duaFavorites,
     readTotal: state.readTotal,
     readById: state.readById,
     dua: state.dua,
@@ -578,16 +632,21 @@ async function readLegacySnapshot(): Promise<{
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as { state?: Partial<PersistedAppState> & { memories?: Memory[] } };
+      const parsed = JSON.parse(raw) as {
+        state?: Partial<PersistedAppState> & { memories?: Memory[]; favorites?: unknown };
+      };
       const saved = parsed?.state;
       if (!saved) return null;
-      const { memories, ...rest } = saved;
+      // `favorites` is what the blob held before favourites were per memorial.
+      const { memories, favorites, ...rest } = saved;
       return {
         // A saved blob can predate a setting; the same repair the persist
         // merge used to do is applied here, where the blob is now read.
         state: {
           ...EMPTY_PERSISTED,
           ...rest,
+          duaFavorites:
+            rest.duaFavorites ?? favoritesFor(rest.memorials ?? [], favoriteIds(favorites)),
           notifications: withNotificationDefaults(rest.notifications),
           biometrics: withBiometricDefaults(rest.biometrics),
         },
@@ -607,7 +666,7 @@ async function readLegacySnapshot(): Promise<{
         memorials: migrated.memorials,
         activeMemorialId: migrated.activeMemorialId,
         tasbihByMemorial: migrated.tasbihByMemorial,
-        favorites: migrated.favorites,
+        duaFavorites: favoritesFor(migrated.memorials, migrated.favorites),
         readTotal: migrated.readTotal,
         readById: migrated.readById,
         dua: migrated.dua,
