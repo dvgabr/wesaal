@@ -59,7 +59,8 @@
         }
       ],
       "expo-sharing",
-      "expo-sqlite"
+      "expo-sqlite",
+      "./plugins/withWesaalWidget"
     ],
     "experiments": {
       "typedRoutes": false

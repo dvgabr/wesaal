@@ -1,0 +1,5 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": { "modules": ["WesaalWidgetModule"] },
+  "android": { "modules": ["com.gabrwesaal.memorial.widget.WesaalWidgetModule"] }
+}

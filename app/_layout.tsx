@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ensureMemoriesReady } from '../src/db/bootstrap';
 import { useReminders } from '../src/hooks/useReminders';
+import { useWidgetSync } from '../src/hooks/useWidgetSync';
 import { useMemorialStore } from '../src/store/useMemorialStore';
 import { colors, rtl, setActiveTheme, themedStyles } from '../src/theme';
 import { configureNotifications } from '../src/utils/notifications';
@@ -26,6 +27,9 @@ configureNotifications();
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
+  // Keeps the home-screen widget's snapshot current; a no-op without it.
+  useWidgetSync();
+
   const [fontsLoaded, fontError] = useFonts({
     Cairo_400Regular,
     Cairo_500Medium,

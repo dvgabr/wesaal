@@ -52,6 +52,7 @@ import {
   normalizeArabic,
   searchMemories,
 } from '../src/utils/memorySearch';
+import { buildWidgetSnapshot, widgetDatesLine, WIDGET_SNAPSHOT_VERSION } from '../src/utils/widgetSnapshot';
 import { formatAmount } from '../src/utils/sadaqah';
 import { formatDigits, toArabicDigits, toWesternDigits } from '../src/utils/digits';
 import { dayCountLabel, dayCountPhrase } from '../src/utils/remembrance';
@@ -664,6 +665,49 @@ check('an amount keeps its currency', formatDigits(formatAmount(150), true) === 
 check('letters and punctuation are untouched', toArabicDigits('150 ج.م') === '١٥٠ ج.م');
 check('a date goes there and back unchanged', toWesternDigits(toArabicDigits('2026-12-19')) === '2026-12-19');
 check('the app never shows a Western digit when the setting is on', !/[0-9]/.test(formatDigits('2026-12-19', true)));
+
+// ── The widget snapshot the app hands to the native side ──────────────────
+const widgetNow = new Date('2026-12-19T10:00:00');
+const widgetBase = {
+  name: 'فاطمة',
+  daysSince: 354,
+  rememberedThisMonth: 4,
+  passingDate: new Date(2025, 11, 30),
+  theme: 'light' as const,
+  arabicDigits: true,
+  now: widgetNow,
+};
+
+const widgetArabic = buildWidgetSnapshot(widgetBase);
+check('the snapshot declares its version', widgetArabic.version === WIDGET_SNAPSHOT_VERSION);
+check('the big figure follows the digits setting', widgetArabic.daysSinceText === '٣٥٤', widgetArabic.daysSinceText);
+check('the label is the same in every variant', widgetArabic.daysSinceLabel === 'يوم من الرحيل');
+check('the month line reads in Arabic digits', widgetArabic.rememberedText === '٤ أيام تذكّر في ديسمبر', widgetArabic.rememberedText);
+check('the Hijri date is finished here, not in native', widgetArabic.hijriText === '٩ رجب ١٤٤٧ هـ', widgetArabic.hijriText);
+check('the Gregorian date is finished here too', widgetArabic.gregorianText === '٣٠ ديسمبر ٢٠٢٥', widgetArabic.gregorianText);
+check('the theme travels with the snapshot', widgetArabic.theme === 'light');
+
+const widgetWestern = buildWidgetSnapshot({ ...widgetBase, arabicDigits: false, theme: 'night' });
+check('western digits stay western', widgetWestern.daysSinceText === '354' && widgetWestern.rememberedText === '4 أيام تذكّر في ديسمبر', widgetWestern.rememberedText);
+check('the dates follow the same choice', widgetWestern.hijriText === '9 رجب 1447 هـ' && widgetWestern.gregorianText === '30 ديسمبر 2025');
+check('the night theme travels too', widgetWestern.theme === 'night');
+
+const widgetQuiet = buildWidgetSnapshot({ ...widgetBase, rememberedThisMonth: 0 });
+check('an empty month says so gently', widgetQuiet.rememberedText === 'لسه ما تذكّرتش في ديسمبر', widgetQuiet.rememberedText);
+check('one remembered day is singular', buildWidgetSnapshot({ ...widgetBase, rememberedThisMonth: 1 }).rememberedText === 'يوم واحد تذكّر في ديسمبر');
+check('two remembered days take the dual', buildWidgetSnapshot({ ...widgetBase, rememberedThisMonth: 2 }).rememberedText === 'يومين تذكّر في ديسمبر');
+
+const widgetUndated = buildWidgetSnapshot({ ...widgetBase, passingDate: null });
+check('a memorial without a date carries no dates', widgetUndated.hijriText === '' && widgetUndated.gregorianText === '');
+check('and the medium line is empty rather than a stray separator', widgetDatesLine(widgetUndated) === '');
+check('the medium line joins both dates', widgetDatesLine(widgetArabic) === '٩ رجب ١٤٤٧ هـ · ٣٠ ديسمبر ٢٠٢٥', widgetDatesLine(widgetArabic));
+
+check(
+  'the snapshot carries exactly the keys the native side decodes',
+  Object.keys(JSON.parse(JSON.stringify(widgetArabic))).sort().join(',') ===
+    ['version', 'name', 'daysSinceText', 'daysSinceLabel', 'rememberedText', 'hijriText', 'gregorianText', 'theme', 'updatedAt'].sort().join(','),
+  Object.keys(widgetArabic).join(','),
+);
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log('FAIL:', failure);
