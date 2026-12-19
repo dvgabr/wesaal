@@ -66,3 +66,50 @@ export function parseAmount(input: string): number | undefined {
   if (!Number.isFinite(value) || value <= 0) return undefined;
   return Math.min(MAX_AMOUNT, Math.round(value * 100) / 100);
 }
+
+/** The same totals, counting only the calendar month `now` falls in. */
+export function sadaqahTotalsForMonth(
+  entries: SadaqahEntry[],
+  now: Date = new Date(),
+): SadaqahTotals {
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  return sadaqahTotals(
+    entries.filter((entry) => {
+      const written = new Date(entry.createdAt);
+      return (
+        !Number.isNaN(written.getTime()) &&
+        written.getFullYear() === year &&
+        written.getMonth() === month
+      );
+    }),
+  );
+}
+
+/** «صدقة واحدة»، «صدقتان»، «3 صدقات»، «12 صدقة». */
+export function countPhrase(count: number): string {
+  if (count === 1) return 'صدقة واحدة';
+  if (count === 2) return 'صدقتان';
+  if (count >= 3 && count <= 10) return `${count} صدقات`;
+  return `${count} صدقة`;
+}
+
+/** «جزء واحد»، «جزآن»، «3 أجزاء»، «12 جزءًا». */
+export function juzPhrase(juz: number): string {
+  if (juz === 1) return 'جزء واحد';
+  if (juz === 2) return 'جزآن';
+  if (juz >= 3 && juz <= 10) return `${juz} أجزاء`;
+  return `${juz} جزءًا`;
+}
+
+/**
+ * One line of what a set of totals adds up to, with only the parts that exist:
+ * «3 صدقات · جزآن · 150». An empty set gives an empty string.
+ */
+export function givingSummary(totals: SadaqahTotals): string {
+  const parts: string[] = [];
+  if (totals.total > 0) parts.push(countPhrase(totals.total));
+  if (totals.juz > 0) parts.push(juzPhrase(totals.juz));
+  if (totals.amount > 0) parts.push(formatAmount(totals.amount));
+  return parts.join(' · ');
+}

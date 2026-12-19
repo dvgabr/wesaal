@@ -5,7 +5,15 @@
 import { migrateLegacyState } from '../src/store/migrate';
 import type { SadaqahEntry } from '../src/store/types';
 import { validateBackupPayload } from '../src/utils/backupSchema';
-import { sadaqahTotals, formatAmount, parseAmount } from '../src/utils/sadaqah';
+import {
+  sadaqahTotals,
+  sadaqahTotalsForMonth,
+  givingSummary,
+  countPhrase,
+  juzPhrase,
+  formatAmount,
+  parseAmount,
+} from '../src/utils/sadaqah';
 
 let passed = 0;
 const failures: string[] = [];
@@ -196,6 +204,53 @@ check('a mistyped amount is capped', parseAmount('99999999') === 1_000_000, Stri
     'an amount that is not a number is dropped, not guessed',
     result.ok && result.value.state.sadaqah[2]?.amount === undefined,
   );
+}
+
+// ── The month line counts the month, not the log ────────────────────────────
+{
+  // Local constructors on both sides, so the check does not depend on the
+  // machine's time zone.
+  const now = new Date(2026, 11, 19, 12, 0, 0);
+  const monthEntries: SadaqahEntry[] = [
+    { id: 'mo1', memorialId: 'mem_1', kind: 'money', note: '', amount: 100, createdAt: new Date(2026, 11, 2, 9).toISOString() },
+    { id: 'mo2', memorialId: 'mem_1', kind: 'water', note: '', createdAt: new Date(2026, 11, 18, 9).toISOString() },
+    { id: 'mo3', memorialId: 'mem_1', kind: 'quran', note: '', juz: 2, createdAt: new Date(2026, 11, 5, 9).toISOString() },
+    // the last day of the month before, late in the evening
+    { id: 'mo4', memorialId: 'mem_1', kind: 'money', note: '', amount: 50, createdAt: new Date(2026, 10, 30, 23).toISOString() },
+  ];
+
+  const month = sadaqahTotalsForMonth(monthEntries, now);
+  check('the month line counts only this month', month.total === 3, String(month.total));
+  check('a kind from another month stays out', month.counts.money === 1 && month.amount === 100, String(month.amount));
+  check('juz from this month are summed', month.juz === 2);
+  check('the whole log still holds everything', sadaqahTotals(monthEntries).total === 4);
+  check(
+    'a month with nothing in it reads zero',
+    sadaqahTotalsForMonth(monthEntries, new Date(2026, 9, 1, 9)).total === 0,
+  );
+  check(
+    'the last day of the previous month is not this month',
+    sadaqahTotalsForMonth(monthEntries, now).counts.money === 1,
+  );
+
+  const empty = { counts: { money: 0, water: 0, food: 0, quran: 0 }, total: 0, juz: 0, amount: 0 };
+  const one = { ...empty, counts: { ...empty.counts, money: 1 }, total: 1 };
+  const two = { ...empty, counts: { ...empty.counts, money: 2 }, total: 2 };
+  const three = { ...empty, counts: { ...empty.counts, money: 3 }, total: 3 };
+  const eleven = { ...empty, counts: { ...empty.counts, money: 11 }, total: 11 };
+
+  check('one is «صدقة واحدة»', givingSummary(one) === 'صدقة واحدة', givingSummary(one));
+  check('two are «صدقتان»', givingSummary(two) === 'صدقتان', givingSummary(two));
+  check('three take «صدقات»', givingSummary(three) === '3 صدقات', givingSummary(three));
+  check('eleven takes «صدقة»', givingSummary(eleven) === '11 صدقة', givingSummary(eleven));
+  check('an empty set says nothing', givingSummary(empty) === '', givingSummary(empty));
+  check(
+    'the line carries the parts that exist',
+    givingSummary({ ...three, juz: 2, amount: 150 }) === '3 صدقات · جزآن · 150',
+    givingSummary({ ...three, juz: 2, amount: 150 }),
+  );
+  check('a single juz is «جزء واحد»', juzPhrase(1) === 'جزء واحد' && juzPhrase(3) === '3 أجزاء' && juzPhrase(12) === '12 جزءًا');
+  check('a single giving is «صدقة واحدة»', countPhrase(1) === 'صدقة واحدة' && countPhrase(12) === '12 صدقة');
 }
 
 console.log(`\n${passed} passed, ${failures.length} failed`);

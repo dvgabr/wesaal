@@ -40,7 +40,9 @@ entry (always at least one, so «أجزاء مقروءة» can count), `amount` 
 entry (a plain number; the app stores no currency, so it never prints a symbol
 it cannot know), and `note` on any of them. `addSadaqah` drops a juz from a
 water entry and an amount from a Qur'an entry rather than storing a number
-nothing asked for.
+nothing asked for. The log also puts the current month next to the whole record
+(«هذا الشهر: 3 صدقات · جزآن · 150»), counted with `sadaqahTotalsForMonth`, which
+filters on the local calendar month the entry was written in.
 
 Two identifiers keep the old name on purpose, so nothing breaks: the AsyncStorage
 key stays `memorial-app-storage-v2`, and the backup file's `app` tag stays

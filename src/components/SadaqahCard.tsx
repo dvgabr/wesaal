@@ -13,7 +13,13 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahKind } from '../store/types';
-import { formatAmount, parseAmount, sadaqahTotals } from '../utils/sadaqah';
+import {
+  formatAmount,
+  givingSummary,
+  parseAmount,
+  sadaqahTotals,
+  sadaqahTotalsForMonth,
+} from '../utils/sadaqah';
 import {themedStyles, colors, fonts} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { Card } from './Card';
@@ -61,6 +67,13 @@ function formatDay(iso: string): string {
 export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
   const totals = sadaqahTotals(entries);
   const counts = SADAQAH_KINDS.map((kind) => ({ ...kind, count: totals.counts[kind.key] }));
+  // What this month holds, next to what the whole log holds: the log is a
+  // record, and a record is more useful with a period on it.
+  const monthTotals = sadaqahTotalsForMonth(entries);
+  const monthLine =
+    monthTotals.total > 0
+      ? `هذا الشهر: ${givingSummary(monthTotals)}`
+      : 'لم تسجّل شيئًا هذا الشهر بعد.';
 
   const [kind, setKind] = useState<SadaqahKind>('money');
   const [juz, setJuz] = useState(1);
@@ -123,6 +136,8 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
               .join(' · ')}
           </Text>
         ) : null}
+        <View style={styles.summaryDivider} />
+        <Text style={styles.monthLine}>{monthLine}</Text>
       </Card>
 
       <Card style={styles.addCard}>
@@ -303,6 +318,19 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  summaryDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: c.divider,
+    marginVertical: 2,
+  },
+  monthLine: {
+    fontFamily: fonts.semibold,
+    fontSize: 11.5,
+    lineHeight: 19,
+    color: c.textSecondary,
     textAlign: 'right',
     writingDirection: 'rtl',
   },
