@@ -339,6 +339,9 @@ async function run(): Promise<void> {
     body: 'b',
     tag: 'not-a-tag',
     image_uri: null,
+    favorite: 0,
+    audio_uri: null,
+    audio_ms: null,
     created_at: '2026-12-01T09:00:00.000Z',
   };
   const mapped = rowToMemory(row);

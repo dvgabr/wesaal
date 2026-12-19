@@ -59,7 +59,6 @@
       ],
       "expo-sharing",
       "expo-sqlite",
-      "./plugins/withWesaalWidget",
       "expo-audio"
     ],
     "experiments": {

@@ -72,7 +72,7 @@ check('every touchable says what it is or what it does', unlabelled.length === 0
 
 // The share card is a fixed-size picture, so it opts out; nothing else may.
 const optOuts = screens.filter((file) => /allowFontScaling=\{false\}/.test(readFileSync(file, 'utf8')));
-check('only the share card fixes its type size', optOuts.length === 1 && optOuts[0].endsWith('ShareableDuaCard.tsx'), optOuts.join(', '));
+check('only the share card fixes its type size', optOuts.length === 1 && (optOuts[0]?.endsWith('ShareableDuaCard.tsx') ?? false), optOuts.join(', '));
 
 // A backdrop is a finger target, not a control.
 const backdrops = screens.filter((file) => /StyleSheet\.absoluteFill\}/.test(readFileSync(file, 'utf8')));

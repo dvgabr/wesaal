@@ -105,6 +105,9 @@ function state(overrides: Partial<PersistedAppState> = {}): PersistedAppState {
       quietHours: { enabled: true, fromHour: 22, toHour: 8 },
       fridayReminder: { enabled: true, hour: 16, minute: 30 },
       anniversaryEnabled: false,
+      anniversaryCalendar: 'hijri',
+      hijriOffsetDays: 0,
+      backupReminder: { enabled: true, everyDays: 30 },
       dailyReminder: { enabled: true, count: 8 },
       customLine: 'اللهم ارحمها',
     },
@@ -114,6 +117,18 @@ function state(overrides: Partial<PersistedAppState> = {}): PersistedAppState {
     lastOpenedAt: '2026-12-19T08:00:00.000Z',
     lastBackupAt: '2026-12-18T08:00:00.000Z',
     arabicDigits: true,
+    currency: 'EGP',
+    khatmas: [],
+    hajjRecords: [
+      {
+        id: 'hj1',
+        memorialId: 'm1',
+        kind: 'hajj',
+        date: '2025-05-18',
+        notes: 'حجّ عنها',
+        createdAt: '2026-12-10T11:00:00.000Z',
+      },
+    ],
     remembranceDays: { m1: ['2026-12-01', '2026-12-05'], m2: ['2026-12-03'] },
     ...overrides,
   };
@@ -139,11 +154,18 @@ async function run() {
   const loaded = await loadAppState(handle(db));
   check('a saved state loads back', loaded !== null);
   check('both memorials come back, in order', loaded?.memorials.map((m) => m.id).join(',') === 'm1,m2');
-  check('the memorial keeps its fields', loaded?.memorials[0].relationship === 'أم' && loaded?.memorials[0].dateOfDeath === '2024-11-29' && loaded?.memorials[0].gender === 'female');
-  check('the letter comes back', loaded?.letters.length === 1 && loaded?.letters[0].body === 'وحشتيني.');
+  check('the memorial keeps its fields', loaded?.memorials[0]?.relationship === 'أم' && loaded?.memorials[0]?.dateOfDeath === '2024-11-29' && loaded?.memorials[0]?.gender === 'female');
+  check('the letter comes back', loaded?.letters.length === 1 && loaded?.letters[0]?.body === 'وحشتيني.');
   check('both givings come back with their own detail', loaded?.sadaqah.length === 2 && loaded?.sadaqah.some((s) => s.amount === 150) && loaded?.sadaqah.some((s) => s.juz === 2));
-  check('the tasbih counters come back per memorial', loaded?.tasbihByMemorial.m1.overall === 112 && loaded?.tasbihByMemorial.m2.session === 0);
+  check('the tasbih counters come back per memorial', loaded?.tasbihByMemorial.m1?.overall === 112 && loaded?.tasbihByMemorial.m2?.session === 0);
   check('the remembered days come back per memorial', loaded?.remembranceDays.m1?.length === 2 && loaded?.remembranceDays.m2?.[0] === '2026-12-03');
+  check(
+    'the hajj record comes back with its day and its notes',
+    loaded?.hajjRecords.length === 1 &&
+      loaded?.hajjRecords[0]?.kind === 'hajj' &&
+      loaded?.hajjRecords[0]?.date === '2025-05-18' &&
+      loaded?.hajjRecords[0]?.notes === 'حجّ عنها',
+  );
   check('giving goals come back per memorial', loaded?.sadaqahGoals.length === 2 && loaded?.sadaqahGoals[1]?.target === 500 && loaded?.sadaqahGoals[0]?.period === 'week');
   check('each memorial keeps its own favourite duas', loaded?.duaFavorites.m1?.join() === 'dua_1' && loaded?.duaFavorites.m2?.join() === 'dua_2,dua_3');
   check('the profile and theme come back', loaded?.user?.name === 'أحمد' && loaded?.theme === 'night');
@@ -160,8 +182,8 @@ async function run() {
     letters: first.letters,
     sadaqah: first.sadaqah.filter((entry) => entry.memorialId === 'm1'),
     sadaqahGoals: first.sadaqahGoals.filter((goal) => goal.memorialId === 'm1'),
-    tasbihByMemorial: { m1: first.tasbihByMemorial.m1 },
-    remembranceDays: { m1: first.remembranceDays.m1 },
+    tasbihByMemorial: { m1: first.tasbihByMemorial.m1! },
+    remembranceDays: { m1: first.remembranceDays.m1! },
     // The favourites of a memorial that is gone go with it, so only m1's stay.
     duaFavorites: { m1: first.duaFavorites.m1 ?? [] },
   });
@@ -225,11 +247,11 @@ async function run() {
   const oneMemorial = state();
   await saveAppState(handle(filledDb), {
     ...oneMemorial,
-    memorials: [oneMemorial.memorials[0]],
+    memorials: [oneMemorial.memorials[0]!],
     sadaqah: oneMemorial.sadaqah.filter((entry) => entry.memorialId === 'm1'),
     sadaqahGoals: oneMemorial.sadaqahGoals.filter((goal) => goal.memorialId === 'm1'),
-    tasbihByMemorial: { m1: oneMemorial.tasbihByMemorial.m1 },
-    remembranceDays: { m1: oneMemorial.remembranceDays.m1 },
+    tasbihByMemorial: { m1: oneMemorial.tasbihByMemorial.m1! },
+    remembranceDays: { m1: oneMemorial.remembranceDays.m1! },
     duaFavorites: { m1: oneMemorial.duaFavorites.m1 ?? [] },
   });
   const refused = await importLegacyAppState(handle(filledDb), state());

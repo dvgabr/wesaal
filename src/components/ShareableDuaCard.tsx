@@ -12,6 +12,7 @@ import {
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SHARE_CARDS, formatDua } from '../data/duas';
 import { colors, fonts, radii, rtl, themedStyles } from '../theme';
@@ -455,6 +456,10 @@ export function ShareableDuaCard({
   const [themeKey, setThemeKey] = useState<CardThemeKey>('emerald');
   const canCapture = Platform.OS !== 'web';
   const { width: windowWidth } = useWindowDimensions();
+  // The sheet's buttons sit at the bottom of the screen, so they have to clear
+  // the phone's own navigation bar; on the web build the tab bar sits on top of
+  // the sheet instead.
+  const insets = useSafeAreaInsets();
 
   const ratio = RATIOS.find((item) => item.id === ratioKey) ?? RATIOS[0]!;
   const palette = CARD_THEMES[themeKey];
@@ -537,7 +542,13 @@ export function ShareableDuaCard({
           importantForAccessibility="no-hide-descendants"
           accessibilityElementsHidden
         />
-        <View style={[styles.sheet, rtl]}>
+        <View
+          style={[
+            styles.sheet,
+            rtl,
+            { paddingBottom: Math.max(insets.bottom, 24) + (Platform.OS === 'web' ? 76 : 0) },
+          ]}
+        >
           <View style={styles.header}>
             <View style={styles.headerText}>
               <Text style={styles.title}>مشاركة الدعاء</Text>

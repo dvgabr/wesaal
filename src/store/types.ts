@@ -63,6 +63,43 @@ export interface SadaqahEntry {
 export type SadaqahPeriod = 'week' | 'month';
 
 /**
+ * A Qur'an khatma for one memorial: thirty juz, read for them.
+ *
+ * The juz are the record; the percentage is computed, never stored, so marking
+ * and unmarking a juz is the whole edit.
+ */
+export interface Khatma {
+  id: string;
+  memorialId: string;
+  title: string;
+  /** How many juz this khatma is: a whole Qur'an is thirty. */
+  targetJuz: number;
+  /** The juz already read, 1-based, in order. */
+  juz: number[];
+  createdAt: string;
+}
+
+/** Hajj or Umrah, performed for one memorial. */
+export type HajjKind = 'hajj' | 'umrah';
+
+/**
+ * One Hajj or Umrah done on someone's behalf.
+ *
+ * The record is what the user wrote down: which of the two, the day it was
+ * performed, and their own notes. Nothing is derived from it, so it cannot
+ * drift from a count kept somewhere else.
+ */
+export interface HajjRecord {
+  id: string;
+  memorialId: string;
+  kind: HajjKind;
+  /** The day it was performed, YYYY-MM-DD. */
+  date: string;
+  notes: string;
+  createdAt: string;
+}
+
+/**
  * A giving goal for one memorial: «ماء كل أسبوع», «٣٠٠ ج.م كل شهر».
  *
  * The goal is a target, not a score: progress is counted from the same entries

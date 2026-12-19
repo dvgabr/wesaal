@@ -53,12 +53,12 @@ const shifted = getNextHijriAnniversaryShifted(passing, day(2026, 12, 1), 1);
 check('the day shift moves the Hijri date', shifted !== null && (shifted.daysAway !== hijri?.daysAway || shifted.date.getTime() !== hijri?.date.getTime()));
 
 const onlyHijri = nextAnniversaries('hijri', passing, day(2026, 12, 1));
-check('choosing Hijri gives one anniversary', onlyHijri.length === 1 && onlyHijri[0].kind === 'hijri');
+check('choosing Hijri gives one anniversary', onlyHijri.length === 1 && onlyHijri[0]?.kind === 'hijri');
 const onlyGregorian = nextAnniversaries('gregorian', passing, day(2026, 12, 1));
-check('choosing Gregorian gives one anniversary', onlyGregorian.length === 1 && onlyGregorian[0].kind === 'gregorian');
+check('choosing Gregorian gives one anniversary', onlyGregorian.length === 1 && onlyGregorian[0]?.kind === 'gregorian');
 const both = nextAnniversaries('both', passing, day(2026, 12, 1));
 check('choosing both gives at most two', both.length >= 1 && both.length <= 2);
-check('and they are soonest first', both.length < 2 || both[0].daysAway <= both[1].daysAway);
+check('and they are soonest first', both.length < 2 || (both[0]?.daysAway ?? 0) <= (both[1]?.daysAway ?? 0));
 check('a same-day pair is not returned twice', new Set(both.map((item) => item.daysAway)).size === both.length);
 
 check('every calendar choice has a label', ANNIVERSARY_CALENDARS.length === 3 && ANNIVERSARY_CALENDARS.every((entry) => entry.label.length > 0));

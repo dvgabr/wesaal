@@ -25,6 +25,7 @@ import { useDuaRotation } from '../../src/hooks/useDuaRotation';
 import { useActiveMemorial, useActiveTasbih, useMemorialStore } from '../../src/store/useMemorialStore';
 import {themedStyles, colors, fonts} from '../../src/theme';
 import { successFeedback } from '../../src/utils/haptics';
+import { hajjDayLabel, hajjKindLabel, hajjSummary, sortHajjRecords } from '../../src/utils/hajj';
 import { formatHijri, getNextHijriAnniversary, toHijriParts } from '../../src/utils/hijri';
 import { composeMemorialShare } from '../../src/utils/memorialShare';
 import { deletionMessage } from '../../src/utils/memorialCopy';
@@ -48,6 +49,7 @@ export default function HomeScreen() {
   const deleteMemorial = useMemorialStore((state) => state.deleteMemorial);
   const setActiveMemorial = useMemorialStore((state) => state.setActiveMemorial);
   const allSadaqah = useMemorialStore((state) => state.sadaqah);
+  const allHajj = useMemorialStore((state) => state.hajjRecords);
   const addSadaqah = useMemorialStore((state) => state.addSadaqah);
   const memorial = useActiveMemorial();
   const tasbih = useActiveTasbih();
@@ -86,6 +88,12 @@ export default function HomeScreen() {
   const sadaqahEntries = useMemo(
     () => allSadaqah.filter((entry) => entry.memorialId === memorial?.id),
     [allSadaqah, memorial?.id],
+  );
+
+  // The hajj and umrah recorded for this memorial, if there are any.
+  const hajjRecords = useMemo(
+    () => allHajj.filter((record) => record.memorialId === memorial?.id),
+    [allHajj, memorial?.id],
   );
 
   // The memorial as text: same facts the screen shows, built where they are
@@ -286,6 +294,21 @@ export default function HomeScreen() {
           onOpenLog={() => router.navigate('/sadaqah')}
         />
 
+        {hajjRecords.length > 0 ? (
+          <Card style={styles.hajjCard}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardLabel}>حج وعمرة</Text>
+              <Text style={styles.cardHint}>{hajjSummary(hajjRecords, digits)}</Text>
+            </View>
+            {sortHajjRecords(hajjRecords).map((record) => (
+              <View key={record.id} style={styles.hajjRow}>
+                <Text style={styles.hajjKind}>{hajjKindLabel(record.kind)}</Text>
+                <Text style={styles.hajjDate}>{hajjDayLabel(record.date, digits)}</Text>
+              </View>
+            ))}
+          </Card>
+        ) : null}
+
         <DuaCard
           text={duaText}
           copied={copied}
@@ -398,6 +421,24 @@ const styles = themedStyles((c) => ({
   },
   badgeTextToday: { color: c.white },
   cardHeaderEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  hajjCard: { gap: 10 },
+  hajjRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  hajjKind: {
+    textAlign: 'right',
+    fontFamily: fonts.medium,
+    fontSize: 12.5,
+    lineHeight: 20,
+    color: c.text,
+    writingDirection: 'rtl',
+  },
+  hajjDate: {
+    textAlign: 'right',
+    fontFamily: fonts.regular,
+    fontSize: 11.5,
+    lineHeight: 18,
+    color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
   cardHint: {
     textAlign: 'right',
     fontFamily: fonts.regular,

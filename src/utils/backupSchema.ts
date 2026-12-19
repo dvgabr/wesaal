@@ -12,6 +12,8 @@ import { normalizeTags } from './memoryTags';
 import { withNotificationDefaults } from '../store/defaults';
 import type {
   Gender,
+  HajjRecord,
+  Khatma,
   Letter,
   Memorial,
   Memory,
@@ -38,6 +40,10 @@ export interface BackupState {
   sadaqah: SadaqahEntry[];
   /** Giving goals; absent from files written before them. */
   sadaqahGoals: SadaqahGoal[];
+  /** Qur'an khatmas; absent from files written before them. */
+  khatmas: Khatma[];
+  /** Hajj and Umrah records; absent from files written before them. */
+  hajjRecords: HajjRecord[];
   /** Memorial id -> the duas kept on that memorial's page. */
   duaFavorites: Record<string, string[]>;
   readTotal: number;
@@ -120,6 +126,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 
 const isString = (value: unknown): value is string => typeof value === 'string';
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_HAJJ_NOTES = 300;
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
 const isGender = (value: unknown): value is Gender => value === 'male' || value === 'female';
@@ -306,6 +313,72 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
   // Favourites are per memorial. A file written before that carries one flat
   // list instead; it goes to every memorial in the file, which is what the app
   // was showing when it was written.
+  // Khatmas: thirty juz each, marked one at a time. A file from before them
+  // restores with none.
+  const readKhatmas = (input: unknown, known: Set<string>): Khatma[] => {
+    if (!Array.isArray(input)) return [];
+    const khatmas: Khatma[] = [];
+    for (const entry of input) {
+      if (
+        !isObject(entry) ||
+        !isString(entry.id) ||
+        !isString(entry.memorialId) ||
+        !known.has(entry.memorialId)
+      ) {
+        errors.push('ختمة قرآن غير صالحة.');
+        continue;
+      }
+      const target = isFiniteNumber(entry.targetJuz) ? Math.round(entry.targetJuz) : 30;
+      khatmas.push({
+        id: entry.id,
+        memorialId: entry.memorialId,
+        title: isString(entry.title) ? entry.title.slice(0, 80) : '',
+        targetJuz: Math.min(30, Math.max(1, target)),
+        juz: Array.isArray(entry.juz)
+          ? [
+              ...new Set(
+                entry.juz.filter(
+                  (juz): juz is number => isFiniteNumber(juz) && Number.isInteger(juz) && juz >= 1 && juz <= 30,
+                ),
+              ),
+            ].sort((a, b) => a - b)
+          : [],
+        createdAt: isString(entry.createdAt) ? entry.createdAt : new Date().toISOString(),
+      });
+    }
+    return khatmas;
+  };
+
+  // Hajj and Umrah: the day has to be a day the app could have written, and
+  // the record has to point at a memorial the file actually carries.
+  const readHajjRecords = (input: unknown, known: Set<string>): HajjRecord[] => {
+    if (!Array.isArray(input)) return [];
+    const records: HajjRecord[] = [];
+    for (const entry of input) {
+      if (
+        !isObject(entry) ||
+        !isString(entry.id) ||
+        !isString(entry.memorialId) ||
+        !known.has(entry.memorialId) ||
+        (entry.kind !== 'hajj' && entry.kind !== 'umrah') ||
+        !isString(entry.date) ||
+        !DAY_PATTERN.test(entry.date)
+      ) {
+        errors.push('سجل حج أو عمرة غير صالح.');
+        continue;
+      }
+      records.push({
+        id: entry.id,
+        memorialId: entry.memorialId,
+        kind: entry.kind,
+        date: entry.date,
+        notes: isString(entry.notes) ? entry.notes.slice(0, MAX_HAJJ_NOTES) : '',
+        createdAt: isString(entry.createdAt) ? entry.createdAt : new Date().toISOString(),
+      });
+    }
+    return records;
+  };
+
   // Giving goals: a file from before them restores with none rather than with
   // a broken list.
   const sadaqahGoals: SadaqahGoal[] = [];
@@ -378,6 +451,8 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
         letters,
         sadaqah,
         sadaqahGoals,
+        khatmas: readKhatmas(state.khatmas, ids),
+        hajjRecords: readHajjRecords(state.hajjRecords, ids),
         duaFavorites,
         readTotal: isFiniteNumber(state.readTotal) ? state.readTotal : 0,
         readById: isObject(state.readById)

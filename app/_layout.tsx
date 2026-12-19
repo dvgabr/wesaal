@@ -17,7 +17,6 @@ import { LockCover } from '../src/components/LockCover';
 import { ensureMemoriesReady } from '../src/db/bootstrap';
 import { useAppLock } from '../src/hooks/useAppLock';
 import { useReminders } from '../src/hooks/useReminders';
-import { useWidgetSync } from '../src/hooks/useWidgetSync';
 import { hydrateStore, useMemorialStore } from '../src/store/useMemorialStore';
 import { colors, rtl, setActiveTheme, themedStyles } from '../src/theme';
 import { setActiveCurrency } from '../src/utils/currency';
@@ -30,9 +29,6 @@ configureNotifications();
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
-  // Keeps the home-screen widget's snapshot current; a no-op without it.
-  useWidgetSync();
-
   const [fontsLoaded, fontError] = useFonts({
     Cairo_400Regular,
     Cairo_500Medium,

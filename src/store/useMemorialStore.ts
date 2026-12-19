@@ -24,6 +24,7 @@ import { withToday } from '../utils/remembrance';
 import { LEGACY_STORAGE_KEY, STORAGE_KEY, migrateLegacyState } from './migrate';
 import {
   DEFAULT_SCALARS,
+  MAX_HAJJ_NOTES,
   withBiometricDefaults,
   withNotificationDefaults,
   withScalarDefaults,
@@ -34,6 +35,9 @@ import type {
   Memorial,
   Memory,
   NotificationSettings,
+  HajjKind,
+  HajjRecord,
+  Khatma,
   SadaqahEntry,
   SadaqahGoal,
   SadaqahKind,
@@ -62,6 +66,10 @@ export interface MemorialState {
   sadaqah: SadaqahEntry[];
   /** What the user means to give, per memorial; progress comes from `sadaqah`. */
   sadaqahGoals: SadaqahGoal[];
+  /** Qur'an khatmas, one or more per memorial. */
+  khatmas: Khatma[];
+  /** Hajj and Umrah performed for a memorial, with the day and the user's notes. */
+  hajjRecords: HajjRecord[];
   /**
    * Memorial id -> the duas kept on that memorial's page. A favourite belongs
    * to the person being remembered, not to the dua: the same text can be kept
@@ -100,6 +108,12 @@ export interface MemorialState {
   deleteSadaqah: (id: string) => void;
   addSadaqahGoal: (input: { kind: SadaqahKind; target: number; period: SadaqahPeriod }) => void;
   deleteSadaqahGoal: (id: string) => void;
+  addKhatma: (input: { title?: string; targetJuz?: number }) => void;
+  deleteKhatma: (id: string) => void;
+  /** Marks a juz read, or takes the mark off it. */
+  toggleKhatmaJuz: (id: string, juz: number) => void;
+  addHajjRecord: (input: { kind: HajjKind; date: string; notes?: string }) => void;
+  deleteHajjRecord: (id: string) => void;
   toggleFavorite: (duaId: string) => void;
   markDuaRead: (duaId: string) => void;
   rotateDua: (force?: boolean) => void;
@@ -150,6 +164,8 @@ const emptyState = {
   letters: [] as Letter[],
   sadaqah: [] as SadaqahEntry[],
   sadaqahGoals: [] as SadaqahGoal[],
+  khatmas: [] as Khatma[],
+  hajjRecords: [] as HajjRecord[],
   tasbihByMemorial: {} as Record<string, TasbihCount>,
   duaFavorites: {} as Record<string, string[]>,
   remembranceDays: {} as Record<string, string[]>,
@@ -226,6 +242,8 @@ export const useMemorialStore = create<MemorialState>()(
             letters: state.letters.filter((letter) => letter.memorialId !== id),
             sadaqah: state.sadaqah.filter((entry) => entry.memorialId !== id),
             sadaqahGoals: state.sadaqahGoals.filter((goal) => goal.memorialId !== id),
+            khatmas: state.khatmas.filter((khatma) => khatma.memorialId !== id),
+            hajjRecords: state.hajjRecords.filter((record) => record.memorialId !== id),
             activeMemorialId:
               state.activeMemorialId === id ? memorials[0]?.id ?? null : state.activeMemorialId,
           };
@@ -342,6 +360,62 @@ export const useMemorialStore = create<MemorialState>()(
       deleteSadaqahGoal: (id) =>
         set((state) => ({ sadaqahGoals: state.sadaqahGoals.filter((goal) => goal.id !== id) })),
 
+      addKhatma: ({ title = '', targetJuz = 30 }) =>
+        set((state) => {
+          const memorial = activeMemorialOf(state);
+          if (!memorial) return state;
+          return {
+            khatmas: [
+              ...state.khatmas,
+              {
+                id: createId('khatma'),
+                memorialId: memorial.id,
+                title: title.trim(),
+                targetJuz: Math.min(30, Math.max(1, Math.round(targetJuz))),
+                juz: [],
+                createdAt: new Date().toISOString(),
+              },
+            ],
+          };
+        }),
+
+      deleteKhatma: (id) =>
+        set((state) => ({ khatmas: state.khatmas.filter((khatma) => khatma.id !== id) })),
+
+      toggleKhatmaJuz: (id, juz) =>
+        set((state) => ({
+          khatmas: state.khatmas.map((khatma) => {
+            if (khatma.id !== id) return khatma;
+            if (juz < 1 || juz > khatma.targetJuz) return khatma;
+            const next = khatma.juz.includes(juz)
+              ? khatma.juz.filter((done) => done !== juz)
+              : [...khatma.juz, juz].sort((a, b) => a - b);
+            return { ...khatma, juz: next };
+          }),
+        })),
+
+      addHajjRecord: ({ kind, date, notes = '' }) =>
+        set((state) => {
+          const memorial = activeMemorialOf(state);
+          if (!memorial) return state;
+          return {
+            hajjRecords: [
+              ...state.hajjRecords,
+              {
+                id: createId('hajj'),
+                memorialId: memorial.id,
+                kind,
+                date,
+                notes: notes.trim().slice(0, MAX_HAJJ_NOTES),
+                createdAt: new Date().toISOString(),
+              },
+            ],
+          };
+        }),
+
+      deleteHajjRecord: (id) =>
+        set((state) => ({ hajjRecords: state.hajjRecords.filter((record) => record.id !== id) })),
+
       toggleFavorite: (duaId) =>
         set((state) => {
           const memorial = activeMemorialOf(state);
@@ -428,6 +502,8 @@ export const useMemorialStore = create<MemorialState>()(
             letters: state.letters,
             sadaqah: state.sadaqah,
             sadaqahGoals: state.sadaqahGoals,
+            khatmas: state.khatmas,
+            hajjRecords: state.hajjRecords,
             duaFavorites: state.duaFavorites,
             readTotal: state.readTotal,
             readById: state.readById,
@@ -479,6 +555,8 @@ export const useMemorialStore = create<MemorialState>()(
           letters: result.value.state.letters,
           sadaqah: result.value.state.sadaqah,
           sadaqahGoals: result.value.state.sadaqahGoals,
+          khatmas: restored.khatmas,
+          hajjRecords: restored.hajjRecords,
           duaFavorites: result.value.state.duaFavorites,
           readTotal: restored.readTotal,
           readById: restored.readById,
@@ -600,6 +678,8 @@ function snapshotOf(state: MemorialState): PersistedAppState {
     letters: state.letters,
     sadaqah: state.sadaqah,
     sadaqahGoals: state.sadaqahGoals,
+    khatmas: state.khatmas,
+    hajjRecords: state.hajjRecords,
     duaFavorites: state.duaFavorites,
     readTotal: state.readTotal,
     readById: state.readById,
@@ -646,6 +726,8 @@ async function readLegacySnapshot(): Promise<{
           letters: rest.letters ?? [],
           sadaqah: rest.sadaqah ?? [],
           sadaqahGoals: rest.sadaqahGoals ?? [],
+          khatmas: withScalarDefaults(rest).khatmas,
+          hajjRecords: withScalarDefaults(rest).hajjRecords,
           tasbihByMemorial: rest.tasbihByMemorial ?? {},
           remembranceDays: rest.remembranceDays ?? {},
           duaFavorites:

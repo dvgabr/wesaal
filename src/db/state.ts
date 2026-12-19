@@ -217,6 +217,8 @@ export async function saveAppState(
     lastOpenedAt: state.lastOpenedAt,
     lastBackupAt: state.lastBackupAt,
     arabicDigits: state.arabicDigits,
+    khatmas: state.khatmas,
+    hajjRecords: state.hajjRecords,
   };
 
   await db.withTransactionAsync(async () => {

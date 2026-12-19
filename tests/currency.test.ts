@@ -48,7 +48,7 @@ check('a missing code falls back too', currencyLabel() === 'ج.م');
 
 check('every currency has a label and a name', CURRENCIES.every((currency) => currency.label.length > 0 && currency.name.length > 0));
 check('no two currencies share a code', new Set(CURRENCIES.map((currency) => currency.code)).size === CURRENCIES.length);
-check('the pound is first, where a picker starts', CURRENCIES[0].code === 'EGP');
+check('the pound is first, where a picker starts', CURRENCIES[0]?.code === 'EGP');
 check('the pound is a known code', isCurrencyCode('EGP') && !isCurrencyCode('XYZ'));
 check('an unknown code reads back as the default', readCurrency('XYZ') === DEFAULT_CURRENCY && readCurrency(undefined) === DEFAULT_CURRENCY);
 check('a real code in a file is kept', readCurrency('AED') === 'AED');

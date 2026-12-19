@@ -23,6 +23,8 @@ import { clampDailyCount, MIN_DAILY_COUNT } from '../utils/reminderSchedule';
 import { DEFAULT_BACKUP_CADENCE, isBackupCadence } from '../utils/backupSchedule';
 import type {
   BiometricSettings,
+  HajjRecord,
+  Khatma,
   NotificationSettings,
   ThemeName,
   UserProfile,
@@ -68,6 +70,10 @@ export interface PersistedScalars {
   lastOpenedAt: string | null;
   lastBackupAt: string | null;
   arabicDigits: boolean;
+  /** Qur'an khatmas, per memorial; a small list, kept with the rest of the state. */
+  khatmas: Khatma[];
+  /** Hajj and Umrah performed for a memorial; a short list, like the khatmas. */
+  hajjRecords: HajjRecord[];
 }
 
 /** What a first launch has before anything is saved. */
@@ -86,10 +92,18 @@ export const DEFAULT_SCALARS: PersistedScalars = {
   lastOpenedAt: null,
   lastBackupAt: null,
   arabicDigits: false,
+  khatmas: [],
+  hajjRecords: [],
 };
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** A day the app itself wrote: YYYY-MM-DD. */
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A note is a note, not a letter; the same ceiling the backup puts on one. */
+export const MAX_HAJJ_NOTES = 300;
 
 const number = (input: unknown, fallback: number): number =>
   typeof input === 'number' && Number.isFinite(input) ? input : fallback;
@@ -116,6 +130,53 @@ const readCounts = (input: unknown): Record<string, number> => {
     if (typeof value === 'number' && Number.isFinite(value)) counts[key] = value;
   }
   return counts;
+};
+
+/** The khatmas a saved state carries, or none. A broken entry is dropped. */
+const readKhatmas = (input: unknown): Khatma[] => {
+  if (!Array.isArray(input)) return [];
+  const khatmas: Khatma[] = [];
+  for (const entry of input) {
+    if (!isObject(entry)) continue;
+    if (typeof entry.id !== 'string' || typeof entry.memorialId !== 'string') continue;
+    const targetJuz = number(entry.targetJuz, 30);
+    khatmas.push({
+      id: entry.id,
+      memorialId: entry.memorialId,
+      title: typeof entry.title === 'string' ? entry.title : '',
+      targetJuz: Math.min(30, Math.max(1, Math.round(targetJuz))),
+      juz: Array.isArray(entry.juz)
+        ? [
+            ...new Set(
+              entry.juz.filter((juz): juz is number => Number.isInteger(juz) && juz >= 1 && juz <= 30),
+            ),
+          ].sort((a, b) => a - b)
+        : [],
+      createdAt: typeof entry.createdAt === 'string' ? entry.createdAt : new Date(0).toISOString(),
+    });
+  }
+  return khatmas;
+};
+
+/** The hajj and umrah records a saved state carries, or none. A broken entry is dropped. */
+const readHajjRecords = (input: unknown): HajjRecord[] => {
+  if (!Array.isArray(input)) return [];
+  const records: HajjRecord[] = [];
+  for (const entry of input) {
+    if (!isObject(entry)) continue;
+    if (typeof entry.id !== 'string' || typeof entry.memorialId !== 'string') continue;
+    if (entry.kind !== 'hajj' && entry.kind !== 'umrah') continue;
+    if (typeof entry.date !== 'string' || !DAY_PATTERN.test(entry.date)) continue;
+    records.push({
+      id: entry.id,
+      memorialId: entry.memorialId,
+      kind: entry.kind,
+      date: entry.date,
+      notes: typeof entry.notes === 'string' ? entry.notes.slice(0, MAX_HAJJ_NOTES) : '',
+      createdAt: typeof entry.createdAt === 'string' ? entry.createdAt : new Date(0).toISOString(),
+    });
+  }
+  return records;
 };
 
 const readUser = (input: unknown): UserProfile | null => {
@@ -228,5 +289,7 @@ export function withScalarDefaults(saved: unknown): PersistedScalars {
     lastOpenedAt: text(value.lastOpenedAt),
     lastBackupAt: text(value.lastBackupAt),
     arabicDigits: flag(value.arabicDigits, DEFAULT_SCALARS.arabicDigits),
+    khatmas: readKhatmas(value.khatmas),
+    hajjRecords: readHajjRecords(value.hajjRecords),
   };
 }

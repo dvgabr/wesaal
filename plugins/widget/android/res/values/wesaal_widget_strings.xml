@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Its own file, so merging into the app's res/values never overwrites strings.xml. -->
-<resources>
-  <string name="wesaal_widget_label">وصال</string>
-  <!-- The small wordmark in the card's top corner, as in the mockup. -->
-  <string name="wesaal_widget_wordmark">وصال</string>
-  <string name="wesaal_widget_description">ذكرى من تحب، على شاشتك الأولى.</string>
-</resources>

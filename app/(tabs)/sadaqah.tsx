@@ -1,3 +1,5 @@
+import { format as formatDate } from 'date-fns';
+import { ar } from 'date-fns/locale';
 import { useMemo } from 'react';
 import { ScrollView, Text } from 'react-native';
 
@@ -5,7 +7,10 @@ import { Card } from '../../src/components/Card';
 import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { SadaqahCard } from '../../src/components/SadaqahCard';
+import { HajjCard } from '../../src/components/HajjCard';
+import { KhatmaCard } from '../../src/components/KhatmaCard';
 import { SadaqahGoals } from '../../src/components/SadaqahGoals';
+import { useDigits } from '../../src/hooks/useDigits';
 import { useActiveMemorial, useMemorialStore } from '../../src/store/useMemorialStore';
 import { themedStyles, fonts } from '../../src/theme';
 
@@ -20,12 +25,20 @@ export default function SadaqahScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
   const memorial = useActiveMemorial();
+  const format = useDigits();
   const allSadaqah = useMemorialStore((state) => state.sadaqah);
   const addSadaqah = useMemorialStore((state) => state.addSadaqah);
   const deleteSadaqah = useMemorialStore((state) => state.deleteSadaqah);
   const allGoals = useMemorialStore((state) => state.sadaqahGoals);
   const addSadaqahGoal = useMemorialStore((state) => state.addSadaqahGoal);
   const deleteSadaqahGoal = useMemorialStore((state) => state.deleteSadaqahGoal);
+  const allKhatmas = useMemorialStore((state) => state.khatmas);
+  const addKhatma = useMemorialStore((state) => state.addKhatma);
+  const deleteKhatma = useMemorialStore((state) => state.deleteKhatma);
+  const toggleKhatmaJuz = useMemorialStore((state) => state.toggleKhatmaJuz);
+  const allHajj = useMemorialStore((state) => state.hajjRecords);
+  const addHajjRecord = useMemorialStore((state) => state.addHajjRecord);
+  const deleteHajjRecord = useMemorialStore((state) => state.deleteHajjRecord);
 
   const entries = useMemo(
     () => allSadaqah.filter((entry) => entry.memorialId === memorial?.id),
@@ -36,6 +49,18 @@ export default function SadaqahScreen() {
     () => allGoals.filter((goal) => goal.memorialId === memorial?.id),
     [allGoals, memorial?.id],
   );
+
+  const khatmas = useMemo(
+    () => allKhatmas.filter((khatma) => khatma.memorialId === memorial?.id),
+    [allKhatmas, memorial?.id],
+  );
+  const hajj = useMemo(
+    () => allHajj.filter((record) => record.memorialId === memorial?.id),
+    [allHajj, memorial?.id],
+  );
+
+  // The same date the rest of the app writes, in the user's own digits.
+  const today = format(formatDate(new Date(), 'd MMMM yyyy', { locale: ar }));
 
   const subtitle = !memorial
     ? 'أضف سجلًا أولًا'
@@ -55,6 +80,20 @@ export default function SadaqahScreen() {
             onAdd={addSadaqahGoal}
             onDelete={deleteSadaqahGoal}
           />
+        ) : null}
+
+        {memorial ? (
+          <KhatmaCard
+            khatmas={khatmas}
+            today={today}
+            onAdd={() => addKhatma({})}
+            onDelete={deleteKhatma}
+            onToggleJuz={toggleKhatmaJuz}
+          />
+        ) : null}
+
+        {memorial ? (
+          <HajjCard records={hajj} onAdd={addHajjRecord} onDelete={deleteHajjRecord} />
         ) : null}
 
         {memorial ? (

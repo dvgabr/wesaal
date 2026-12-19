@@ -125,7 +125,7 @@ function readsFromSettingsSources(): { group: string; field?: string }[] {
   for (const file of files) {
     const source = readFileSync(file, 'utf8');
     for (const match of source.matchAll(/\bnotifications\.([a-zA-Z]+)(?:\.([a-zA-Z]+))?/g)) {
-      const [, group, field] = match;
+      const [, group = '', field = ''] = match;
       reads.set(`${group}.${field ?? ''}`, { group, field });
     }
   }
@@ -139,7 +139,7 @@ async function run() {
   // ── the normaliser covers every field the saved state has ────────────────
   const booted = withScalarDefaults(FIRST_RELEASE);
   for (const key of Object.keys(DEFAULT_SCALARS)) {
-    check(`${key} is filled in`, (booted as Record<string, unknown>)[key] !== undefined);
+    check(`${key} is filled in`, (booted as unknown as Record<string, unknown>)[key] !== undefined);
   }
   check(
     'the saved choices that did exist are kept',
@@ -186,7 +186,7 @@ async function run() {
 
   // The rest of the settings screen reads the state directly.
   for (const key of Object.keys(DEFAULT_SCALARS)) {
-    check(`state.${key} is there for the settings screen`, (booted as Record<string, unknown>)[key] !== undefined);
+    check(`state.${key} is there for the settings screen`, (booted as unknown as Record<string, unknown>)[key] !== undefined);
   }
 
   // ── a backup file from the first release ─────────────────────────────────

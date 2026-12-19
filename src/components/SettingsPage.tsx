@@ -3,6 +3,8 @@ import { ArrowRight } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { colors, fonts, themedStyles } from '../theme';
 import { Screen } from './Screen';
 
@@ -19,6 +21,9 @@ interface SettingsPageProps {
  */
 export function SettingsPage({ title, subtitle, children }: SettingsPageProps) {
   const router = useRouter();
+  // The page runs to the bottom of the screen, so its last card has to clear
+  // the phone's own navigation bar.
+  const insets = useSafeAreaInsets();
   return (
     <Screen>
       <View style={styles.header}>
@@ -33,7 +38,10 @@ export function SettingsPage({ title, subtitle, children }: SettingsPageProps) {
         </Pressable>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: 32 + insets.bottom }]}
+        showsVerticalScrollIndicator={false}
+      >
         {children}
       </ScrollView>
     </Screen>
