@@ -477,7 +477,7 @@ npm run typecheck   # app types and test types
 ```
 
 Twelve suites, run in this order: `content` (607), `store` (93), `defaults`
-(22), `rtl` (7), `routes` (15), `time` (71), `currency` (17), `anniversary` (19),
+(22), `rtl` (7), `routes` (16), `time` (71), `currency` (17), `anniversary` (19),
 `backupSchedule` (30), `a11y` (7), `state` (43) and `db` (46) — 977 checks, none
 of them needing a device.
 

@@ -46,6 +46,7 @@ export function useReminders(): void {
         settings: snapshot.notifications,
         history: snapshot.recentMessageIds,
         lastBackupAt: snapshot.lastBackupAt,
+        memorials: snapshot.memorials,
       });
       if (cancelled) return;
       result.usedIds.forEach((id) => snapshot.rememberMessage(id));

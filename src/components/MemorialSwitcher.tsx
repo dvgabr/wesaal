@@ -1,4 +1,4 @@
-import { Pencil, Plus } from 'lucide-react-native';
+import { Pencil, Plus, Users } from 'lucide-react-native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { Memorial } from '../store/types';
@@ -11,6 +11,8 @@ interface MemorialSwitcherProps {
   onSelect: (id: string) => void;
   onAdd: () => void;
   onEdit: (memorial: Memorial) => void;
+  /** Opens the view where every memorial is listed together. */
+  onSeeAll?: () => void;
 }
 
 /**
@@ -23,6 +25,7 @@ export function MemorialSwitcher({
   onSelect,
   onAdd,
   onEdit,
+  onSeeAll,
 }: MemorialSwitcherProps) {
   if (memorials.length === 0) return null;
   const active = memorials.find((memorial) => memorial.id === activeId) ?? memorials[0];
@@ -60,6 +63,20 @@ export function MemorialSwitcher({
             <Text style={styles.addLabel}>إضافة</Text>
           </View>
         </PressableScale>
+
+        {onSeeAll ? (
+          <PressableScale
+            onPress={onSeeAll}
+            haptic
+            accessibilityRole="button"
+            accessibilityLabel="كل الرفاق"
+          >
+            <View style={styles.seeAll}>
+              <Users size={13} color={colors.textSecondary} strokeWidth={1.9} />
+              <Text style={styles.seeAllLabel}>كل الرفاق</Text>
+            </View>
+          </PressableScale>
+        ) : null}
       </ScrollView>
 
       {active ? (
@@ -100,6 +117,25 @@ const styles = themedStyles((c) => ({
     writingDirection: 'rtl',
   },
   labelActive: { fontFamily: fonts.semibold, color: c.white },
+  seeAll: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radii.pill,
+    backgroundColor: c.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: c.border,
+  },
+  seeAllLabel: {
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    lineHeight: 20,
+    color: c.textSecondary,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
   addChip: {
     flexDirection: 'row',
     alignItems: 'center',

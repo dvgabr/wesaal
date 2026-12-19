@@ -235,6 +235,7 @@ export default function HomeScreen() {
             memorials={memorials}
             activeId={memorial?.id ?? null}
             onSelect={setActiveMemorial}
+            onSeeAll={() => router.push('/memorials')}
             onAdd={openAdd}
             onEdit={(item) => openEdit(item.id)}
           />

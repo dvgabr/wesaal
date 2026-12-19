@@ -127,6 +127,8 @@ export interface SyncContext {
   memorial: Memorial;
   settings: NotificationSettings;
   history: string[];
+  /** Every memorial the user keeps; the anniversaries are queued for each. */
+  memorials?: Memorial[];
   /** When the user last took a backup; absent or null when they never have. */
   lastBackupAt?: string | null;
 }
@@ -197,36 +199,39 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
       );
     }
 
-    // The yearly anniversary, in whichever calendar the user thinks in. With
-    // both chosen, two reminders are queued and each says which one it is; when
-    // the two dates land on the same day, `nextAnniversaries` returns one.
+    // The yearly anniversary, for every memorial the user keeps — not only the
+    // one that happens to be open. Each is reminded in whichever calendar the
+    // user chose; with «الاتنين» and the two dates landing on the same day,
+    // `nextAnniversaries` returns one.
     if (settings.anniversaryEnabled) {
-      const passing = parseISO(memorial.dateOfDeath);
-      const anniversaries = nextAnniversaries(
-        settings.anniversaryCalendar,
-        passing,
-        now,
-        settings.hijriOffsetDays,
-      );
-      for (const anniversary of anniversaries) {
-        if (anniversary.daysAway <= 0) continue;
-        const copy = pickReminderCopy(history, 'anniversary');
-        history.unshift(copy.id);
-        usedIds.push(copy.id);
-        const body = renderReminderCopy(copy, {
-          userName,
-          userGender,
-          deceasedGender: memorial.gender,
-          days: anniversary.daysAway,
-        });
-        const fireAt = respectQuietHours(atHour(anniversary.date, 10), settings.quietHours);
-        await queue(
-          `${reminderTitle('anniversary', memorial.name, userName)} · ${anniversaryLabel(anniversary.kind)}`,
-          body,
-          fireAt,
-          `${KIND_PREFIX}-anniversary-${anniversary.kind}`,
-          { hijri: anniversary.hijri },
+      for (const person of context.memorials?.length ? context.memorials : [memorial]) {
+        const passing = parseISO(person.dateOfDeath);
+        const anniversaries = nextAnniversaries(
+          settings.anniversaryCalendar,
+          passing,
+          now,
+          settings.hijriOffsetDays,
         );
+        for (const anniversary of anniversaries) {
+          if (anniversary.daysAway <= 0) continue;
+          const copy = pickReminderCopy(history, 'anniversary');
+          history.unshift(copy.id);
+          usedIds.push(copy.id);
+          const body = renderReminderCopy(copy, {
+            userName,
+            userGender,
+            deceasedGender: person.gender,
+            days: anniversary.daysAway,
+          });
+          const fireAt = respectQuietHours(atHour(anniversary.date, 10), settings.quietHours);
+          await queue(
+            `${reminderTitle('anniversary', person.name, userName)} · ${anniversaryLabel(anniversary.kind)}`,
+            body,
+            fireAt,
+            `${KIND_PREFIX}-anniversary-${anniversary.kind}-${person.id}`,
+            { hijri: anniversary.hijri, memorialId: person.id },
+          );
+        }
       }
     }
 
