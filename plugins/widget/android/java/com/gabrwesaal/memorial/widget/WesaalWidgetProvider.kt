@@ -1,5 +1,10 @@
 package com.gabrwesaal.memorial.widget
 
+// `R` is generated in the app's own namespace, not in this subpackage, so it has
+// to be imported. The prebuild plugin rewrites this line from the real
+// applicationId in app.json, so renaming the app's package does not break it.
+import com.gabrwesaal.memorial.R
+
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider

@@ -118,6 +118,20 @@ function withIosSources(config) {
   ]);
 }
 
+/** The provider anywhere under the app's java sources. */
+function findProvider(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const candidate = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      const found = findProvider(candidate);
+      if (found) return found;
+    } else if (entry.name === 'WesaalWidgetProvider.kt') {
+      return candidate;
+    }
+  }
+  return null;
+}
+
 function withAndroidWidget(config) {
   config = withAndroidManifest(config, (cfg) => {
     const manifest = cfg.modResults.manifest;
@@ -125,12 +139,12 @@ function withAndroidWidget(config) {
     if (!application) return cfg;
     application.receiver = application.receiver ?? [];
     const already = application.receiver.some(
-      (item) => item.$?.['android:name'] === '.widget.WesaalWidgetProvider',
+      (item) => item.$?.['android:name'] === `${cfg.android?.package ?? 'com.gabrwesaal.memorial'}.widget.WesaalWidgetProvider`,
     );
     if (!already) {
       application.receiver.push({
         $: {
-          'android:name': '.widget.WesaalWidgetProvider',
+          'android:name': `${cfg.android?.package ?? 'com.gabrwesaal.memorial'}.widget.WesaalWidgetProvider`,
           'android:exported': 'true',
           'android:label': '@string/wesaal_widget_label',
         },
@@ -155,6 +169,10 @@ function withAndroidWidget(config) {
   return withDangerousMod(config, [
     'android',
     async (cfg) => {
+      const applicationId = cfg.android?.package;
+      if (!applicationId) {
+        throw new Error('withWesaalWidget: android.package is required for the widget.');
+      }
       const from = path.join(cfg.modRequest.projectRoot, ANDROID_SOURCES);
       const to = path.join(cfg.modRequest.platformProjectRoot, 'app', 'src', 'main');
       for (const folder of ['java', 'res']) {
@@ -162,6 +180,32 @@ function withAndroidWidget(config) {
           recursive: true,
           force: true,
         });
+      }
+
+      // The Kotlin sits in `<package>.widget`, but `R` is generated in the app's
+      // own namespace, so both the package line and the R import are written
+      // from the real applicationId here rather than trusted to the checked-in
+      // file — and the file is moved to that package's folder, so renaming the
+      // app's package does not leave the provider in a package it no longer
+      // belongs to.
+      const javaRoot = path.join(to, 'java');
+      const copied = findProvider(javaRoot);
+      if (!copied) {
+        throw new Error('withWesaalWidget: the widget provider was not copied.');
+      }
+      const source = await fs.promises.readFile(copied, 'utf8');
+      const rewritten = source
+        .replace(/^package\s+\S+\s*$/m, `package ${applicationId}.widget`)
+        .replace(/^import\s+\S+\.R\s*$/m, `import ${applicationId}.R`);
+      if (rewritten === source) {
+        throw new Error('withWesaalWidget: could not find the package or R import to rewrite.');
+      }
+      const wanted = path.join(javaRoot, ...applicationId.split('.'), 'widget');
+      await fs.promises.mkdir(wanted, { recursive: true });
+      const target = path.join(wanted, 'WesaalWidgetProvider.kt');
+      await fs.promises.writeFile(target, rewritten, 'utf8');
+      if (path.resolve(target) !== path.resolve(copied)) {
+        await fs.promises.rm(path.dirname(copied), { recursive: true, force: true });
       }
       return cfg;
     },
