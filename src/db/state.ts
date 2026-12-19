@@ -5,7 +5,9 @@ import type {
   Letter,
   Memorial,
   SadaqahEntry,
+  SadaqahGoal,
   SadaqahKind,
+  SadaqahPeriod,
   TasbihCount,
 } from '../store/types';
 import { readSetting, writeSetting } from './settings';
@@ -29,6 +31,7 @@ export interface PersistedAppState extends PersistedScalars {
   memorials: Memorial[];
   letters: Letter[];
   sadaqah: SadaqahEntry[];
+  sadaqahGoals: SadaqahGoal[];
   tasbihByMemorial: Record<string, TasbihCount>;
   remembranceDays: Record<string, string[]>;
   /** Memorial id -> the duas kept on that memorial's page. */
@@ -48,6 +51,10 @@ const SELECT_SADAQAH = `SELECT id, memorial_id, kind, note, juz, amount, created
   ORDER BY created_at DESC`;
 const INSERT_SADAQAH = `INSERT OR REPLACE INTO sadaqah
   (id, memorial_id, kind, note, juz, amount, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`;
+const SELECT_GOALS = `SELECT id, memorial_id, kind, target, period, created_at
+  FROM sadaqah_goals ORDER BY created_at ASC`;
+const INSERT_GOAL = `INSERT OR REPLACE INTO sadaqah_goals
+  (id, memorial_id, kind, target, period, created_at) VALUES (?, ?, ?, ?, ?, ?)`;
 const SELECT_TASBIH = `SELECT memorial_id, session, overall FROM tasbih`;
 const INSERT_TASBIH = `INSERT OR REPLACE INTO tasbih (memorial_id, session, overall)
   VALUES (?, ?, ?)`;
@@ -98,6 +105,14 @@ export async function loadAppState(db: SQLiteDatabase): Promise<PersistedAppStat
     amount: number | null;
     created_at: string;
   }>(SELECT_SADAQAH);
+  const goalRows = await db.getAllAsync<{
+    id: string;
+    memorial_id: string;
+    kind: string;
+    target: number;
+    period: string;
+    created_at: string;
+  }>(SELECT_GOALS);
   const tasbihRows = await db.getAllAsync<{
     memorial_id: string;
     session: number;
@@ -152,6 +167,14 @@ export async function loadAppState(db: SQLiteDatabase): Promise<PersistedAppStat
       body: row.body,
       createdAt: row.created_at,
     })),
+    sadaqahGoals: goalRows.map((row) => ({
+      id: row.id,
+      memorialId: row.memorial_id,
+      kind: row.kind as SadaqahKind,
+      target: row.target,
+      period: (row.period === 'month' ? 'month' : 'week') as SadaqahPeriod,
+      createdAt: row.created_at,
+    })),
     sadaqah: sadaqahRows.map((row) => ({
       id: row.id,
       memorialId: row.memorial_id,
@@ -201,6 +224,7 @@ export async function saveAppState(
     // that has already gone.
     await db.execAsync('DELETE FROM letters');
     await db.execAsync('DELETE FROM sadaqah');
+    await db.execAsync('DELETE FROM sadaqah_goals');
     await db.execAsync('DELETE FROM tasbih');
     await db.execAsync('DELETE FROM remembrance_days');
     await db.execAsync('DELETE FROM dua_favorites');
@@ -238,6 +262,17 @@ export async function saveAppState(
         entry.juz ?? null,
         entry.amount ?? null,
         entry.createdAt,
+      );
+    }
+    for (const goal of state.sadaqahGoals) {
+      await db.runAsync(
+        INSERT_GOAL,
+        goal.id,
+        goal.memorialId,
+        goal.kind,
+        goal.target,
+        goal.period,
+        goal.createdAt,
       );
     }
     for (const [memorialId, count] of Object.entries(state.tasbihByMemorial)) {

@@ -9,6 +9,7 @@ export const USER_TABLES = [
   'memory_tags',
   'letters',
   'sadaqah',
+  'sadaqah_goals',
   'tasbih',
   'remembrance_days',
   'dua_favorites',

@@ -136,6 +136,23 @@ export const MIGRATIONS: Migration[] = [
       `ALTER TABLE memories ADD COLUMN audio_ms INTEGER`,
     ],
   },
+  {
+    version: 6,
+    statements: [
+      // A giving goal: what the user means to give, and how often. What was
+      // actually given stays in `sadaqah`, so a goal never copies an entry.
+      `CREATE TABLE IF NOT EXISTS sadaqah_goals (
+        id TEXT PRIMARY KEY NOT NULL,
+        memorial_id TEXT NOT NULL REFERENCES memorials (id) ON DELETE CASCADE,
+        kind TEXT NOT NULL,
+        target REAL NOT NULL,
+        period TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS sadaqah_goals_by_memorial
+        ON sadaqah_goals (memorial_id, created_at ASC)`,
+    ],
+  },
 ];
 
 /** The version the app expects after `migrate()` has run. */

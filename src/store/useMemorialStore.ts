@@ -35,7 +35,9 @@ import type {
   Memory,
   NotificationSettings,
   SadaqahEntry,
+  SadaqahGoal,
   SadaqahKind,
+  SadaqahPeriod,
   TasbihCount,
   ThemeName,
   UserProfile,
@@ -58,6 +60,8 @@ export interface MemorialState {
   memories: Memory[];
   letters: Letter[];
   sadaqah: SadaqahEntry[];
+  /** What the user means to give, per memorial; progress comes from `sadaqah`. */
+  sadaqahGoals: SadaqahGoal[];
   /**
    * Memorial id -> the duas kept on that memorial's page. A favourite belongs
    * to the person being remembered, not to the dua: the same text can be kept
@@ -94,6 +98,8 @@ export interface MemorialState {
   deleteLetter: (id: string) => void;
   addSadaqah: (input: { kind: SadaqahKind; note?: string; juz?: number; amount?: number }) => void;
   deleteSadaqah: (id: string) => void;
+  addSadaqahGoal: (input: { kind: SadaqahKind; target: number; period: SadaqahPeriod }) => void;
+  deleteSadaqahGoal: (id: string) => void;
   toggleFavorite: (duaId: string) => void;
   markDuaRead: (duaId: string) => void;
   rotateDua: (force?: boolean) => void;
@@ -143,6 +149,7 @@ const emptyState = {
   memories: [] as Memory[],
   letters: [] as Letter[],
   sadaqah: [] as SadaqahEntry[],
+  sadaqahGoals: [] as SadaqahGoal[],
   tasbihByMemorial: {} as Record<string, TasbihCount>,
   duaFavorites: {} as Record<string, string[]>,
   remembranceDays: {} as Record<string, string[]>,
@@ -218,6 +225,7 @@ export const useMemorialStore = create<MemorialState>()(
             memories: state.memories.filter((memory) => memory.memorialId !== id),
             letters: state.letters.filter((letter) => letter.memorialId !== id),
             sadaqah: state.sadaqah.filter((entry) => entry.memorialId !== id),
+            sadaqahGoals: state.sadaqahGoals.filter((goal) => goal.memorialId !== id),
             activeMemorialId:
               state.activeMemorialId === id ? memorials[0]?.id ?? null : state.activeMemorialId,
           };
@@ -312,6 +320,28 @@ export const useMemorialStore = create<MemorialState>()(
       deleteSadaqah: (id) =>
         set((state) => ({ sadaqah: state.sadaqah.filter((entry) => entry.id !== id) })),
 
+      addSadaqahGoal: ({ kind, target, period }) =>
+        set((state) => {
+          const memorial = activeMemorialOf(state);
+          if (!memorial || !Number.isFinite(target) || target <= 0) return state;
+          return {
+            sadaqahGoals: [
+              ...state.sadaqahGoals,
+              {
+                id: createId('goal'),
+                memorialId: memorial.id,
+                kind,
+                target: Math.round(target * 100) / 100,
+                period,
+                createdAt: new Date().toISOString(),
+              },
+            ],
+          };
+        }),
+
+      deleteSadaqahGoal: (id) =>
+        set((state) => ({ sadaqahGoals: state.sadaqahGoals.filter((goal) => goal.id !== id) })),
+
       toggleFavorite: (duaId) =>
         set((state) => {
           const memorial = activeMemorialOf(state);
@@ -397,6 +427,7 @@ export const useMemorialStore = create<MemorialState>()(
             memories,
             letters: state.letters,
             sadaqah: state.sadaqah,
+            sadaqahGoals: state.sadaqahGoals,
             duaFavorites: state.duaFavorites,
             readTotal: state.readTotal,
             readById: state.readById,
@@ -447,6 +478,7 @@ export const useMemorialStore = create<MemorialState>()(
           memories: [],
           letters: result.value.state.letters,
           sadaqah: result.value.state.sadaqah,
+          sadaqahGoals: result.value.state.sadaqahGoals,
           duaFavorites: result.value.state.duaFavorites,
           readTotal: restored.readTotal,
           readById: restored.readById,
@@ -567,6 +599,7 @@ function snapshotOf(state: MemorialState): PersistedAppState {
     tasbihByMemorial: state.tasbihByMemorial,
     letters: state.letters,
     sadaqah: state.sadaqah,
+    sadaqahGoals: state.sadaqahGoals,
     duaFavorites: state.duaFavorites,
     readTotal: state.readTotal,
     readById: state.readById,
@@ -612,6 +645,7 @@ async function readLegacySnapshot(): Promise<{
           memorials: rest.memorials ?? [],
           letters: rest.letters ?? [],
           sadaqah: rest.sadaqah ?? [],
+          sadaqahGoals: rest.sadaqahGoals ?? [],
           tasbihByMemorial: rest.tasbihByMemorial ?? {},
           remembranceDays: rest.remembranceDays ?? {},
           duaFavorites:
@@ -640,6 +674,7 @@ async function readLegacySnapshot(): Promise<{
         memorials: migrated.memorials,
         letters: [],
         sadaqah: [],
+        sadaqahGoals: [],
         tasbihByMemorial: migrated.tasbihByMemorial,
         remembranceDays: {},
         duaFavorites: favoritesFor(migrated.memorials, migrated.favorites),

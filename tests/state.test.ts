@@ -90,6 +90,10 @@ function state(overrides: Partial<PersistedAppState> = {}): PersistedAppState {
       { id: 's1', memorialId: 'm1', kind: 'money', note: 'عن روحها', amount: 150, createdAt: '2026-12-10T10:00:00.000Z' },
       { id: 's2', memorialId: 'm2', kind: 'quran', note: '', juz: 2, createdAt: '2026-12-11T10:00:00.000Z' },
     ],
+    sadaqahGoals: [
+      { id: 'g1', memorialId: 'm1', kind: 'water', target: 3, period: 'week', createdAt: '2026-12-01T09:00:00.000Z' },
+      { id: 'g2', memorialId: 'm2', kind: 'money', target: 500, period: 'month', createdAt: '2026-12-02T09:00:00.000Z' },
+    ],
     duaFavorites: { m1: ['dua_1'], m2: ['dua_2', 'dua_3'] },
     readTotal: 4,
     readById: { dua_1: 2 },
@@ -122,7 +126,7 @@ async function run() {
 
   const tables = (await db.getAllAsync("SELECT name FROM sqlite_master WHERE type = 'table'"))
     .map((row: any) => row.name);
-  for (const table of ['memorials', 'letters', 'sadaqah', 'tasbih', 'remembrance_days', 'dua_favorites', 'app_state']) {
+  for (const table of ['memorials', 'letters', 'sadaqah', 'sadaqah_goals', 'tasbih', 'remembrance_days', 'dua_favorites', 'app_state']) {
     check(`the migration creates ${table}`, tables.includes(table));
   }
   const version = (await db.getFirstAsync('PRAGMA user_version')) as { user_version: number };
@@ -140,6 +144,7 @@ async function run() {
   check('both givings come back with their own detail', loaded?.sadaqah.length === 2 && loaded?.sadaqah.some((s) => s.amount === 150) && loaded?.sadaqah.some((s) => s.juz === 2));
   check('the tasbih counters come back per memorial', loaded?.tasbihByMemorial.m1.overall === 112 && loaded?.tasbihByMemorial.m2.session === 0);
   check('the remembered days come back per memorial', loaded?.remembranceDays.m1?.length === 2 && loaded?.remembranceDays.m2?.[0] === '2026-12-03');
+  check('giving goals come back per memorial', loaded?.sadaqahGoals.length === 2 && loaded?.sadaqahGoals[1]?.target === 500 && loaded?.sadaqahGoals[0]?.period === 'week');
   check('each memorial keeps its own favourite duas', loaded?.duaFavorites.m1?.join() === 'dua_1' && loaded?.duaFavorites.m2?.join() === 'dua_2,dua_3');
   check('the profile and theme come back', loaded?.user?.name === 'أحمد' && loaded?.theme === 'night');
   check('the digits choice comes back', loaded?.arabicDigits === true);
@@ -154,6 +159,7 @@ async function run() {
     memorials: first.memorials.slice(0, 1),
     letters: first.letters,
     sadaqah: first.sadaqah.filter((entry) => entry.memorialId === 'm1'),
+    sadaqahGoals: first.sadaqahGoals.filter((goal) => goal.memorialId === 'm1'),
     tasbihByMemorial: { m1: first.tasbihByMemorial.m1 },
     remembranceDays: { m1: first.remembranceDays.m1 },
     // The favourites of a memorial that is gone go with it, so only m1's stay.
@@ -174,11 +180,13 @@ async function run() {
   const counters = await orphanDb.getAllAsync('SELECT memorial_id FROM tasbih');
   const days = await orphanDb.getAllAsync('SELECT memorial_id FROM remembrance_days');
   const favs = await orphanDb.getAllAsync('SELECT memorial_id FROM dua_favorites');
+  const goals = await orphanDb.getAllAsync('SELECT memorial_id FROM sadaqah_goals');
   check('deleting a memorial takes its letters', letters.length === 0);
   check('and its givings', givings.length === 1 && givings[0].id === 's2');
   check('and its tasbih counter', counters.length === 1 && counters[0].memorial_id === 'm2');
   check('and its remembered days', days.length === 1 && days[0].memorial_id === 'm2');
   check('and its favourite duas', favs.length === 2 && favs.every((row: any) => row.memorial_id === 'm2'));
+  check('and its giving goals', goals.length === 1 && goals[0].memorial_id === 'm2');
 
   // ── an old global favourites list still lands ────────────────────────────
   // A row written before v3 kept one list for the whole app. It is read once
@@ -219,6 +227,7 @@ async function run() {
     ...oneMemorial,
     memorials: [oneMemorial.memorials[0]],
     sadaqah: oneMemorial.sadaqah.filter((entry) => entry.memorialId === 'm1'),
+    sadaqahGoals: oneMemorial.sadaqahGoals.filter((goal) => goal.memorialId === 'm1'),
     tasbihByMemorial: { m1: oneMemorial.tasbihByMemorial.m1 },
     remembranceDays: { m1: oneMemorial.remembranceDays.m1 },
     duaFavorites: { m1: oneMemorial.duaFavorites.m1 ?? [] },
@@ -236,7 +245,7 @@ async function run() {
   check('and it is not looked for twice', (await readSetting(handle(emptyDb), LEGACY_STATE_MARKER)) !== null);
 
   // ── what a backup covers ─────────────────────────────────────────────────
-  for (const table of ['memorials', 'letters', 'sadaqah', 'tasbih', 'remembrance_days', 'dua_favorites', 'app_state']) {
+  for (const table of ['memorials', 'letters', 'sadaqah', 'sadaqah_goals', 'tasbih', 'remembrance_days', 'dua_favorites', 'app_state']) {
     check(`${table} is part of the user's data`, (USER_TABLES as readonly string[]).includes(table));
   }
   check('children are listed before their parent', USER_TABLES.indexOf('letters') < USER_TABLES.indexOf('memorials'));

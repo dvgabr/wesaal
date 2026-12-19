@@ -1,4 +1,6 @@
-import type { SadaqahEntry, SadaqahKind } from '../store/types';
+import { endOfMonth, endOfWeek, startOfMonth, startOfWeek } from 'date-fns';
+
+import type { SadaqahEntry, SadaqahGoal, SadaqahKind } from '../store/types';
 import { currencyLabel } from './currency';
 
 export interface SadaqahTotals {
@@ -120,4 +122,67 @@ export function givingSummary(totals: SadaqahTotals): string {
   if (totals.juz > 0) parts.push(juzPhrase(totals.juz));
   if (totals.amount > 0) parts.push(formatAmount(totals.amount));
   return parts.join(' · ');
+}
+
+/** What a goal has reached so far, and the window it is counted in. */
+export interface GoalProgress {
+  /** Money goals: the sum given. Every other kind: how many entries. */
+  current: number;
+  target: number;
+  /** 0 to 1, so a bar can be drawn from it. Giving more than the target does
+   *  not overflow the bar. */
+  ratio: number;
+  done: boolean;
+  from: Date;
+  to: Date;
+}
+
+/**
+ * How far a giving goal has come, counted from the log itself.
+ *
+ * The week starts on Saturday, which is how a week is counted here; the month
+ * is the calendar month. A goal never stores a running total, so deleting an
+ * entry takes the progress back with it.
+ */
+export function goalProgress(
+  goal: SadaqahGoal,
+  entries: SadaqahEntry[],
+  now: Date = new Date(),
+): GoalProgress {
+  const from = goal.period === 'month' ? startOfMonth(now) : startOfWeek(now, { weekStartsOn: 6 });
+  const to = goal.period === 'month' ? endOfMonth(now) : endOfWeek(now, { weekStartsOn: 6 });
+
+  let current = 0;
+  for (const entry of entries) {
+    if (entry.memorialId !== goal.memorialId || entry.kind !== goal.kind) continue;
+    const at = new Date(entry.createdAt);
+    if (Number.isNaN(at.getTime()) || at < from || at > to) continue;
+    current += goal.kind === 'money' ? entry.amount ?? 0 : 1;
+  }
+  current = Math.round(current * 100) / 100;
+  const target = goal.target > 0 ? goal.target : 0;
+  return {
+    current,
+    target,
+    ratio: target > 0 ? Math.min(1, current / target) : 0,
+    done: target > 0 && current >= target,
+    from,
+    to,
+  };
+}
+
+/** «كل أسبوع» or «كل شهر». */
+export function periodLabel(goal: SadaqahGoal): string {
+  return goal.period === 'month' ? 'كل شهر' : 'كل أسبوع';
+}
+
+/** The goal as one line: «٢ من ٣» or «١٥٠ من ٥٠٠ ج.م». */
+export function goalLine(
+  goal: SadaqahGoal,
+  progress: GoalProgress,
+  format: (value: number | string) => string = String,
+): string {
+  const target = goal.kind === 'money' ? formatAmount(progress.target) : format(progress.target);
+  const reached = goal.kind === 'money' ? formatAmount(progress.current) : format(progress.current);
+  return `${reached} من ${target}`;
 }

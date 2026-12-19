@@ -17,7 +17,9 @@ import type {
   Memory,
   MemoryTag,
   SadaqahEntry,
+  SadaqahGoal,
   SadaqahKind,
+  SadaqahPeriod,
   TasbihCount,
   ThemeName,
 } from '../store/types';
@@ -34,6 +36,8 @@ export interface BackupState {
   memories: Memory[];
   letters: Letter[];
   sadaqah: SadaqahEntry[];
+  /** Giving goals; absent from files written before them. */
+  sadaqahGoals: SadaqahGoal[];
   /** Memorial id -> the duas kept on that memorial's page. */
   duaFavorites: Record<string, string[]>;
   readTotal: number;
@@ -302,6 +306,36 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
   // Favourites are per memorial. A file written before that carries one flat
   // list instead; it goes to every memorial in the file, which is what the app
   // was showing when it was written.
+  // Giving goals: a file from before them restores with none rather than with
+  // a broken list.
+  const sadaqahGoals: SadaqahGoal[] = [];
+  if (Array.isArray(state.sadaqahGoals)) {
+    state.sadaqahGoals.forEach((entry, index) => {
+      if (
+        !isObject(entry) ||
+        !isString(entry.id) ||
+        !isString(entry.memorialId) ||
+        !ids.has(entry.memorialId) ||
+        !isFiniteNumber(entry.target) ||
+        entry.target <= 0
+      ) {
+        errors.push(`هدف الصدقة رقم ${index + 1} غير صالح.`);
+        return;
+      }
+      const period: SadaqahPeriod = entry.period === 'month' ? 'month' : 'week';
+      sadaqahGoals.push({
+        id: entry.id,
+        memorialId: entry.memorialId,
+        kind: (['money', 'water', 'food', 'quran'] as SadaqahKind[]).includes(entry.kind as SadaqahKind)
+          ? (entry.kind as SadaqahKind)
+          : 'money',
+        target: entry.target,
+        period,
+        createdAt: isString(entry.createdAt) ? entry.createdAt : new Date().toISOString(),
+      });
+    });
+  }
+
   const duaFavorites: Record<string, string[]> = {};
   if (isObject(state.duaFavorites)) {
     for (const [memorialId, value] of Object.entries(state.duaFavorites)) {
@@ -343,6 +377,7 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
         memories,
         letters,
         sadaqah,
+        sadaqahGoals,
         duaFavorites,
         readTotal: isFiniteNumber(state.readTotal) ? state.readTotal : 0,
         readById: isObject(state.readById)

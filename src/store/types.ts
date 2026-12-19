@@ -60,6 +60,25 @@ export interface SadaqahEntry {
   createdAt: string;
 }
 
+export type SadaqahPeriod = 'week' | 'month';
+
+/**
+ * A giving goal for one memorial: «ماء كل أسبوع», «٣٠٠ ج.م كل شهر».
+ *
+ * The goal is a target, not a score: progress is counted from the same entries
+ * the log holds, so recording a giving moves its goal without anything extra
+ * being written.
+ */
+export interface SadaqahGoal {
+  id: string;
+  memorialId: string;
+  kind: SadaqahKind;
+  /** Money: how much. Every other kind: how many times. */
+  target: number;
+  period: SadaqahPeriod;
+  createdAt: string;
+}
+
 export interface TasbihCount {
   session: number;
   overall: number;

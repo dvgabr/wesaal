@@ -5,6 +5,7 @@ import { Card } from '../../src/components/Card';
 import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { SadaqahCard } from '../../src/components/SadaqahCard';
+import { SadaqahGoals } from '../../src/components/SadaqahGoals';
 import { useActiveMemorial, useMemorialStore } from '../../src/store/useMemorialStore';
 import { themedStyles, fonts } from '../../src/theme';
 
@@ -22,10 +23,18 @@ export default function SadaqahScreen() {
   const allSadaqah = useMemorialStore((state) => state.sadaqah);
   const addSadaqah = useMemorialStore((state) => state.addSadaqah);
   const deleteSadaqah = useMemorialStore((state) => state.deleteSadaqah);
+  const allGoals = useMemorialStore((state) => state.sadaqahGoals);
+  const addSadaqahGoal = useMemorialStore((state) => state.addSadaqahGoal);
+  const deleteSadaqahGoal = useMemorialStore((state) => state.deleteSadaqahGoal);
 
   const entries = useMemo(
     () => allSadaqah.filter((entry) => entry.memorialId === memorial?.id),
     [allSadaqah, memorial?.id],
+  );
+
+  const goals = useMemo(
+    () => allGoals.filter((goal) => goal.memorialId === memorial?.id),
+    [allGoals, memorial?.id],
   );
 
   const subtitle = !memorial
@@ -38,6 +47,15 @@ export default function SadaqahScreen() {
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <ScreenHeader title="سجل الصدقات" subtitle={subtitle} />
+
+        {memorial ? (
+          <SadaqahGoals
+            goals={goals}
+            entries={entries}
+            onAdd={addSadaqahGoal}
+            onDelete={deleteSadaqahGoal}
+          />
+        ) : null}
 
         {memorial ? (
           <SadaqahCard
