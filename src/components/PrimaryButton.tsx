@@ -35,7 +35,7 @@ export function PrimaryButton({
     >
       <View style={[styles.base, quiet ? styles.quiet : styles.solid]}>
         {loading ? (
-          <ActivityIndicator color={quiet ? colors.primary : colors.white} />
+          <ActivityIndicator color={quiet ? colors.primary : colors.onPrimary} />
         ) : (
           <View style={styles.content}>
             {icon}
@@ -76,7 +76,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.semibold,
     fontSize: 16,
     lineHeight: 24,
-    color: c.white,
+    color: c.onPrimary,
     textAlign: 'center',
     writingDirection: 'rtl',
   },

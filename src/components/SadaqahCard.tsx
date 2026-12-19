@@ -1,14 +1,25 @@
 import { format, parseISO } from 'date-fns';
 import { ar } from 'date-fns/locale';
-import { BookOpen, Droplets, HandCoins, Trash2, UtensilsCrossed } from 'lucide-react-native';
+import {
+  BookOpen,
+  Droplets,
+  HandCoins,
+  Minus,
+  Plus,
+  Trash2,
+  UtensilsCrossed,
+} from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahKind } from '../store/types';
-import { sadaqahTotals } from '../utils/sadaqah';
+import { formatAmount, parseAmount, sadaqahTotals } from '../utils/sadaqah';
 import {themedStyles, colors, fonts} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { Card } from './Card';
+import { Field } from './Field';
 import { PressableScale } from './PressableScale';
+import { PrimaryButton } from './PrimaryButton';
 
 const ICONS: Record<SadaqahKind, typeof HandCoins> = {
   money: HandCoins,
@@ -17,9 +28,19 @@ const ICONS: Record<SadaqahKind, typeof HandCoins> = {
   quran: BookOpen,
 };
 
+/** A whole Qur'an is thirty juz, so the stepper cannot go past one khatma. */
+const MAX_JUZ = 30;
+
+export interface SadaqahDraft {
+  kind: SadaqahKind;
+  note?: string;
+  juz?: number;
+  amount?: number;
+}
+
 interface SadaqahCardProps {
   entries: SadaqahEntry[];
-  onAdd: (kind: SadaqahKind) => void;
+  onAdd: (draft: SadaqahDraft) => void;
   onDelete: (id: string) => void;
 }
 
@@ -29,13 +50,52 @@ function formatDay(iso: string): string {
 }
 
 /**
- * A quiet giving log: one tap records what you did today, and the summary
- * counts what has been given in this memorial's name. Nothing is scored.
+ * A quiet giving log: record what you did today, and see what has been given
+ * in this memorial's name. Nothing is scored.
+ *
+ * The composer is here rather than on the home card because this is where the
+ * detail belongs: how many juz were read, how much was given, and a line about
+ * it. The home card stays a single tap. Both write the same store action, so
+ * an entry made in either place is the same entry.
  */
 export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
   const totals = sadaqahTotals(entries);
   const counts = SADAQAH_KINDS.map((kind) => ({ ...kind, count: totals.counts[kind.key] }));
-  const juzTotal = totals.juz;
+
+  const [kind, setKind] = useState<SadaqahKind>('money');
+  const [juz, setJuz] = useState(1);
+  const [amountText, setAmountText] = useState('');
+  const [note, setNote] = useState('');
+  const [saved, setSaved] = useState<string | null>(null);
+  const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (savedTimer.current) clearTimeout(savedTimer.current);
+    },
+    [],
+  );
+
+  const amount = parseAmount(amountText);
+  const canSave = kind !== 'money' || amountText.trim().length === 0 || amount !== undefined;
+
+  const record = () => {
+    if (!canSave) return;
+    tapFeedback();
+    onAdd({
+      kind,
+      note,
+      juz: kind === 'quran' ? juz : undefined,
+      amount: kind === 'money' ? amount : undefined,
+    });
+    const label = SADAQAH_KINDS.find((item) => item.key === kind)?.label ?? '';
+    setSaved(`تم تسجيل ${label}.`);
+    setAmountText('');
+    setNote('');
+    setJuz(1);
+    if (savedTimer.current) clearTimeout(savedTimer.current);
+    savedTimer.current = setTimeout(() => setSaved(null), 2800);
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -53,36 +113,109 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
             );
           })}
         </View>
-        {juzTotal > 0 ? (
-          <Text style={styles.juz}>{`أجزاء مقروءة: ${juzTotal}`}</Text>
+        {totals.juz > 0 || totals.amount > 0 ? (
+          <Text style={styles.juz}>
+            {[
+              totals.juz > 0 ? `أجزاء مقروءة: ${totals.juz}` : null,
+              totals.amount > 0 ? `إجمالي المبالغ: ${formatAmount(totals.amount)}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
         ) : null}
       </Card>
 
       <Card style={styles.addCard}>
         <Text style={styles.addTitle}>أضف اليوم</Text>
+
         <View style={styles.kinds}>
-          {SADAQAH_KINDS.map((kind) => {
-            const Icon = ICONS[kind.key];
+          {SADAQAH_KINDS.map((item) => {
+            const Icon = ICONS[item.key];
+            const active = item.key === kind;
             return (
               <PressableScale
-                key={kind.key}
+                key={item.key}
                 haptic
                 onPress={() => {
-                  tapFeedback();
-                  onAdd(kind.key);
+                  setKind(item.key);
+                  setSaved(null);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={`تسجيل ${kind.label}`}
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`نوع ${item.label}`}
                 style={styles.kindPressable}
               >
-                <View style={styles.kind}>
-                  <Icon size={16} color={colors.primary} strokeWidth={1.8} />
-                  <Text style={styles.kindLabel}>{kind.label}</Text>
+                <View style={[styles.kind, active && styles.kindActive]}>
+                  <Icon
+                    size={16}
+                    color={active ? colors.primary : colors.textSecondary}
+                    strokeWidth={1.8}
+                  />
+                  <Text style={[styles.kindLabel, !active && styles.kindLabelIdle]}>
+                    {item.label}
+                  </Text>
                 </View>
               </PressableScale>
             );
           })}
         </View>
+
+        {kind === 'quran' ? (
+          <View style={styles.detail}>
+            <View style={styles.detailText}>
+              <Text style={styles.detailLabel}>الأجزاء المقروءة</Text>
+              <Text style={styles.detailHint}>الجزء الواحد هو الافتراضي، وزِد كما قرأت.</Text>
+            </View>
+            <View style={styles.stepper}>
+              <PressableScale
+                haptic
+                onPress={() => setJuz((value) => Math.max(1, value - 1))}
+                accessibilityRole="button"
+                accessibilityLabel="جزء أقل"
+                scaleTo={0.9}
+              >
+                <View style={styles.stepButton}>
+                  <Minus size={14} color={colors.primary} strokeWidth={2.2} />
+                </View>
+              </PressableScale>
+              <Text style={styles.stepValue}>{juz}</Text>
+              <PressableScale
+                haptic
+                onPress={() => setJuz((value) => Math.min(MAX_JUZ, value + 1))}
+                accessibilityRole="button"
+                accessibilityLabel="جزء أكثر"
+                scaleTo={0.9}
+              >
+                <View style={styles.stepButton}>
+                  <Plus size={14} color={colors.primary} strokeWidth={2.2} />
+                </View>
+              </PressableScale>
+            </View>
+          </View>
+        ) : null}
+
+        {kind === 'money' ? (
+          <Field
+            label="المبلغ (اختياري)"
+            value={amountText}
+            onChangeText={setAmountText}
+            placeholder="مثال: 100"
+            keyboardType="decimal-pad"
+            maxLength={9}
+            helper={amountText.length > 0 && amount === undefined ? 'اكتب رقمًا أكبر من صفر.' : undefined}
+          />
+        ) : null}
+
+        <Field
+          label="ملاحظة (اختياري)"
+          value={note}
+          onChangeText={setNote}
+          placeholder="مثال: عن روحها، بعد صلاة الجمعة"
+          maxLength={120}
+        />
+
+        <PrimaryButton label="سجّل" onPress={record} disabled={!canSave} />
+        {saved ? <Text style={styles.saved}>{saved}</Text> : null}
       </Card>
 
       {entries.length === 0 ? (
@@ -95,15 +228,22 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
       ) : (
         entries.map((entry) => {
           const Icon = ICONS[entry.kind];
-          const label = SADAQAH_KINDS.find((kind) => kind.key === entry.kind)?.label ?? '';
+          const label = SADAQAH_KINDS.find((item) => item.key === entry.kind)?.label ?? '';
+          const detail = [
+            entry.juz ? `${entry.juz} ${entry.juz === 1 ? 'جزء' : 'أجزاء'}` : null,
+            entry.amount ? formatAmount(entry.amount) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ');
           return (
             <Card key={entry.id} style={styles.entry}>
               <View style={styles.entryIcon}>
                 <Icon size={15} color={colors.primary} strokeWidth={1.8} />
               </View>
               <View style={styles.entryBody}>
-                <Text style={styles.entryTitle}>{label}</Text>
+                <Text style={styles.entryTitle}>{detail ? `${label} · ${detail}` : label}</Text>
                 <Text style={styles.entryDate}>{formatDay(entry.createdAt)}</Text>
+                {entry.note ? <Text style={styles.entryNote}>{entry.note}</Text> : null}
               </View>
               <PressableScale
                 onPress={() => onDelete(entry.id)}
@@ -186,12 +326,61 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.surface,
     paddingVertical: 10,
   },
+  kindActive: { backgroundColor: c.primaryFaint, borderColor: c.primarySoft },
   kindLabel: {
     textAlign: 'center',
-    fontFamily: fonts.medium,
+    fontFamily: fonts.semibold,
     fontSize: 11,
     lineHeight: 18,
     color: c.primary,
+    writingDirection: 'rtl',
+  },
+  kindLabelIdle: { fontFamily: fonts.medium, color: c.textSecondary },
+  detail: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  detailText: { flex: 1, gap: 2 },
+  detailLabel: {
+    fontFamily: fonts.semibold,
+    fontSize: 12.5,
+    lineHeight: 20,
+    color: c.text,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  detailHint: {
+    fontFamily: fonts.regular,
+    fontSize: 10.5,
+    lineHeight: 18,
+    color: c.textMuted,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  stepButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: c.primaryFaint,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: c.primarySoft,
+  },
+  stepValue: {
+    minWidth: 34,
+    textAlign: 'center',
+    fontFamily: fonts.bold,
+    fontSize: 17,
+    lineHeight: 26,
+    color: c.primary,
+    fontVariant: ['tabular-nums'],
+    writingDirection: 'rtl',
+  },
+  saved: {
+    fontFamily: fonts.semibold,
+    fontSize: 11.5,
+    lineHeight: 19,
+    color: c.primary,
+    textAlign: 'center',
     writingDirection: 'rtl',
   },
   entry: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
@@ -219,6 +408,15 @@ const styles = themedStyles((c) => ({
     color: c.textMuted,
     textAlign: 'right',
     writingDirection: 'rtl',
+  },
+  entryNote: {
+    fontFamily: fonts.regular,
+    fontSize: 11.5,
+    lineHeight: 19,
+    color: c.textSecondary,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+    marginTop: 2,
   },
   empty: { alignItems: 'center', gap: 6, paddingVertical: 24 },
   emptyTitle: {

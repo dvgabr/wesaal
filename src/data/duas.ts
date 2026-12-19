@@ -212,7 +212,7 @@ export const DUAS: Dua[] = [
   {
     id: 'c71',
     category: 'comprehensive',
-    text: 'اللهم افتح {himHer} من خزائن رحمتك، وألبس{hu} من حلل الجنة، واجمعنا به{hu} في مستقر رحمتك.',
+    text: 'اللهم افتح {himHer} من خزائن رحمتك، وألبس{hu} من حلل الجنة، واجمعنا ب{hu} في مستقر رحمتك.',
   },
   {
     id: 'c72',
@@ -237,7 +237,7 @@ export const DUAS: Dua[] = [
   {
     id: 'c76',
     category: 'comprehensive',
-    text: 'اللهم اجعل كل دعوة نرفعها باسم {name} نوراً يصعد إليه{hu} ويزيد في درجات{hu} في الجنة.',
+    text: 'اللهم اجعل كل دعوة نرفعها باسم {name} نوراً يصعد إلي{hu} ويزيد في درجات{hu} في الجنة.',
   },
   {
     id: 'c77',
@@ -307,7 +307,7 @@ export const DUAS: Dua[] = [
   {
     id: 'c90',
     category: 'comprehensive',
-    text: 'اللهم اجعل صدقاتنا الجارية عن {name} أباً من الخير لا يُغلق، وأجراً لا ينفد.',
+    text: 'اللهم اجعل صدقاتنا الجارية عن {name} باباً من الخير لا يُغلق، وأجراً لا ينفد.',
   },
   {
     id: 'c91',
@@ -406,7 +406,9 @@ export const SHARE_CARDS: ShareCard[] = [
   {
     id: 'all',
     label: 'لمن أحب',
-    text: 'اللهم اغفر لمن أحبّ وأحبّني، وارحمه رحمةً تُغني عن رحمة من سواك، وآنِس وحدته، واجعل قبره روضةً من رياض الجنة.',
+    // Gender-neutral wording: the prayer follows whoever the memorial is for,
+    // so it carries tokens like every other dua instead of fixing «وارحمه».
+    text: 'اللهم اغفر لمن أحبّ وأحبّني، وارحم{hu} رحمةً تُغني عن رحمة من سواك، وآنِس وحدت{hu}، واجعل قبر{hu} روضةً من رياض الجنة.',
   },
 ];
 

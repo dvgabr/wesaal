@@ -270,6 +270,7 @@ export default function HomeScreen() {
         text={duaText}
         name={memorial?.name ?? ''}
         relationship={memorial?.relationship}
+        gender={memorial?.gender ?? 'male'}
         dateOfDeath={memorial?.dateOfDeath}
         onClose={() => setCardOpen(false)}
       />

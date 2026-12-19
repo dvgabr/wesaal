@@ -85,7 +85,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.medium,
     fontSize: 10.5,
     lineHeight: 16,
-    color: c.accent,
+    color: c.accentText,
     backgroundColor: c.accentSoft,
     borderRadius: 999,
     paddingHorizontal: 10,

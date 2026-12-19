@@ -32,6 +32,17 @@ AsyncStorage under `memorial-app-storage-v2`:
   `incrementTasbih`, `resetSessionTasbih`, `addMemory`, `deleteMemory`, and the
   letters / sadaqah / theme / notification actions
 
+A giving entry carries the detail that belongs to its kind: `juz` on a Qur'an
+entry (always at least one, so «أجزاء مقروءة» can count), `amount` on a money
+entry (a plain number; the app stores no currency, so it never prints a symbol
+it cannot know), and `note` on any of them. `addSadaqah` drops a juz from a
+water entry and an amount from a Qur'an entry rather than storing a number
+nothing asked for.
+
+Two identifiers keep the old name on purpose, so nothing breaks: the AsyncStorage
+key stays `memorial-app-storage-v2`, and the backup file's `app` tag stays
+`dhikra` (see `BACKUP_APP_TAG`). Only the copy the user reads says وصال.
+
 `src/store/migrate.ts` carries a `dhikra-store-v1` install forward on first
 launch (one inline deceased becomes one memorial, the single tasbih counter
 becomes that memorial's counter, memories are attached to it). The old key is
@@ -66,7 +77,13 @@ and the DST cases.
 Night (a warm charcoal-green, never pure black). `colors` and `typography` read
 the active palette when they are used, and `themedStyles` rebuilds a screen's
 style sheet when the theme flips, so no screen has to know which theme it is in.
-Contrast is measured, not eyeballed: every text pair clears 4.5:1 in both themes.
+Contrast is measured, not eyeballed: every text colour clears 4.5:1 on all
+three page surfaces (`background`, `surface`, `tile`) in both palettes. Measured
+worst cases: `text` 13:1, `textSecondary` 5.5:1, `textMuted` 4.6:1, `primary`
+5.6:1, `accentText` 4.7:1. `accent` is the decorative gold (rules, dots, icons)
+and is never used for text; the label on a solid primary button uses
+`onPrimary`, which is white on the ivory theme's dark green and the night ink
+on the night theme's mint.
 
 ## The screen lock
 
@@ -139,15 +156,20 @@ src/
   in everyday Egyptian Arabic, and can address the user by name: «متنسانيش من
   الدعاء يا أحمد، دعوتك بتوصلني». Speaker gender and addressee gender are
   separate fields, so a woman remembering a man gets «عايز» from him and
-  «فاكرة» from her. On launch and whenever the app goes to the background, pending
+  «فاكرة» from her. A line written for an occasion is only ever eligible on
+  that occasion: `pickReminderCopy` never lets «النهاردة الجمعة» or «النهاردة
+  ذكرى رحيلي» into the ordinary inactivity sequence, and a test pins it. On
+  launch and whenever the app goes to the background, pending
   reminders are cancelled and six are queued (one per threshold interval, at
   10:00 local). This is a local-only stand-in for "has not opened the app for X
   days" — there is no server, so nothing can fire while the OS has suspended
   the app except the already-queued local notifications.
 - **Sharing.** The share sheet offers the text as a copy and as a picture. It
   starts from the dua on screen and can switch to the general cards (لأمي،
-  لأبي، لأخي، لأختي، لمن أحب), which are fixed, already-gendered prayers for
-  anyone. The card is laid out in the order Ahmed asked for: «دعاء لأمي» from
+  لأبي، لأخي، لأختي، لمن أحب). The four relationship cards are fixed and
+  already gendered, because «لأمي» is a mother whatever the open memorial is;
+  «لمن أحب» is written with the same tokens as every other prayer, so it
+  follows the memorial's own gender. The card is laid out in the order Ahmed asked for: «دعاء لأمي» from
   the memorial's relationship (the name only when the relationship is one the
   app does not know), the date of passing as `dd/mm/yyyy`, a gold rule, the
   prayer, then the app's own mark (`WesaalLogo`, traced from `assets/logo.svg`)
@@ -235,7 +257,8 @@ sets from their own mosque timetable.
 
 - `npx tsc --noEmit` passes with `strict`, `noUnusedLocals`, `noUncheckedIndexedAccess`.
 - Every screen renders and navigates in the web export (same components, same
-  store) at 402×874; screenshots in `screenshots/`.
+  store) at 402×874 and 360×800. Screenshots were captured during review and
+  are not committed to the repo.
 - Onboarding → home → duas → memories → settings flows, memory create/read,
   favourites and the gender-aware copy were exercised in that render.
 - Tasbih, asserted one tap at a time from clean storage: 0 → 1 → 2, reset
@@ -253,12 +276,13 @@ sets from their own mosque timetable.
 
 ## Still to build
 
-Soft Night palette applied to the screens (the toggle persists the choice
-today), the memorial switcher and add/edit memorial sheet, the biometrics
-screen gate, and the backup/restore screens. The
-modules they depend on are already in place and tested: the store actions, the
-AES-GCM backup crypto, the import validator, the Hijri utilities and the
-reminder pool.
+- Memory photos are not in the backup file (the backup screen says so), and
+  nothing nudges the user to take a backup at all.
+- Memories are a flat list: no search, no grouping by month.
+- The memories journal is still Zustand + AsyncStorage; moving it to SQLite is
+  the next structural change.
+- Everything in the "Not verified" list below, which only a real device can
+  settle.
 
 ## Not verified (needs a real device)
 

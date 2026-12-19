@@ -237,21 +237,26 @@ export function renderReminderCopy(copy: ReminderCopy, context: ReminderRenderCo
  * Picks a line the user has not seen recently. `history` holds the ids used
  * most recently, newest first; once every line has been used, the least
  * recently used one returns rather than repeating the newest.
+ *
+ * A line written for an occasion is only ever eligible on that occasion: the
+ * ordinary inactivity sequence passes `'any'` and must never say «النهاردة
+ * الجمعة» on a Tuesday or «النهاردة ذكرى رحيلي» on a day that is not the
+ * anniversary.
  */
 export function pickReminderCopy(
   history: string[],
   occasion: ReminderCopy['occasion'] = 'any',
 ): ReminderCopy {
-  const eligible = REMINDER_COPIES.filter(
-    (copy) => occasion === 'any' || copy.occasion === occasion || copy.occasion === 'any',
-  );
+  const eligible = REMINDER_COPIES.filter((copy) => {
+    const lineOccasion = copy.occasion ?? 'any';
+    return lineOccasion === 'any' || lineOccasion === occasion;
+  });
   const unseen = eligible.filter((copy) => !history.includes(copy.id));
   if (unseen.length > 0) return unseen[0] as ReminderCopy;
   const ranked = [...eligible].sort((a, b) => history.indexOf(b.id) - history.indexOf(a.id));
   return (ranked[0] ?? (REMINDER_COPIES[0] as ReminderCopy)) as ReminderCopy;
 }
 
-/** Egyptian counts: «يوم واحد»، «يومين»، «5 أيام». */
 /**
  * The title every reminder carries. It names the app first, so the line reads
  * as a reminder from Wesaal in the voice of the person remembered, never as a
@@ -266,6 +271,7 @@ export function reminderTitle(
   return `وصال · في ذكرى ${name}`;
 }
 
+/** Egyptian counts: «يوم واحد»، «يومين»، «5 أيام». */
 export function daysPhrase(days: number): string {
   if (days === 1) return 'يوم واحد';
   if (days === 2) return 'يومين';

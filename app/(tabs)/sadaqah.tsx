@@ -42,7 +42,7 @@ export default function SadaqahScreen() {
         {memorial ? (
           <SadaqahCard
             entries={entries}
-            onAdd={(kind) => addSadaqah({ kind })}
+            onAdd={(draft) => addSadaqah(draft)}
             onDelete={deleteSadaqah}
           />
         ) : (

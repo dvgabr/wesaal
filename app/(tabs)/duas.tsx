@@ -203,6 +203,7 @@ export default function DuasScreen() {
         text={cardDua ? formatDua(cardDua.text, gender, memorial?.name) : ''}
         name={memorial?.name ?? ''}
         relationship={memorial?.relationship}
+        gender={gender}
         dateOfDeath={memorial?.dateOfDeath}
         onClose={() => setCardDua(null)}
       />
@@ -255,7 +256,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.medium,
     fontSize: 10.5,
     lineHeight: 16,
-    color: c.accent,
+    color: c.accentText,
     writingDirection: 'rtl',
   },
   heroTitle: {
@@ -327,7 +328,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.semibold,
     fontSize: 10,
     lineHeight: 16,
-    color: c.accent,
+    color: c.accentText,
     backgroundColor: c.accentSoft,
     borderRadius: radii.pill,
     paddingHorizontal: 9,

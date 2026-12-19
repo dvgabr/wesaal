@@ -314,6 +314,9 @@ const styles = themedStyles((c) => ({
     writingDirection: 'rtl',
     paddingHorizontal: 16,
   },
+  // The floating button sits on the end side of an RTL layout, which is the
+  // left edge; `left` is physical on purpose, because the logical `end` would
+  // resolve against the platform RTL flag and move on the first launch.
   fabWrap: { position: 'absolute', left: 20, bottom: 20 },
   fab: {
     width: 56,

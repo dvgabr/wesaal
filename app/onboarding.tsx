@@ -61,7 +61,7 @@ export default function OnboardingScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.topRow}>
-          <Text style={styles.brand}>ذكرى</Text>
+          <Text style={styles.brand}>وصال</Text>
           {step > 0 ? (
             <Pressable
               onPress={() => setStep(0)}
@@ -148,7 +148,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.duaBold,
     fontSize: 20,
     lineHeight: 30,
-    color: c.accent,
+    color: c.accentText,
     writingDirection: 'rtl',
   },
   backRow: {

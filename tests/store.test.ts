@@ -5,7 +5,7 @@
 import { migrateLegacyState } from '../src/store/migrate';
 import type { SadaqahEntry } from '../src/store/types';
 import { validateBackupPayload } from '../src/utils/backupSchema';
-import { sadaqahTotals } from '../src/utils/sadaqah';
+import { sadaqahTotals, formatAmount, parseAmount } from '../src/utils/sadaqah';
 
 let passed = 0;
 const failures: string[] = [];
@@ -152,6 +152,49 @@ reject('a non-array memory list is rejected', (p) => { p.state.memories = 'nope'
   check(
     'a repeated day counts once',
     deduped.ok && deduped.value.state.remembranceDays[duplicateDays.state.memorials[0]!.id]!.length === 1,
+  );
+}
+
+// ── Amounts, juz and notes are real numbers now ──────────────────────────────
+const withAmounts: SadaqahEntry[] = [
+  { id: 'a1', memorialId: 'mem_1', kind: 'money', note: 'بعد الجمعة', amount: 100, createdAt: '2026-12-01T09:00:00.000Z' },
+  { id: 'a2', memorialId: 'mem_1', kind: 'money', note: '', amount: 50.5, createdAt: '2026-12-02T09:00:00.000Z' },
+  { id: 'a3', memorialId: 'mem_1', kind: 'money', note: '', createdAt: '2026-12-03T09:00:00.000Z' },
+  { id: 'a4', memorialId: 'mem_1', kind: 'quran', note: '', juz: 3, createdAt: '2026-12-04T09:00:00.000Z' },
+  { id: 'a5', memorialId: 'mem_2', kind: 'money', note: '', amount: 999, createdAt: '2026-12-05T09:00:00.000Z' },
+];
+const amountTotals = sadaqahTotals(withAmounts.filter((entry) => entry.memorialId === 'mem_1'));
+check('recorded amounts are summed', amountTotals.amount === 150.5, String(amountTotals.amount));
+check('an entry without an amount adds nothing', amountTotals.counts.money === 3 && amountTotals.total === 4);
+check('another person\u2019s amount stays out of this total', amountTotals.amount !== 1149.5);
+check('juz and amount live side by side', amountTotals.juz === 3 && amountTotals.amount === 150.5);
+check('an empty log has no amount', sadaqahTotals([]).amount === 0);
+
+check('a plain number is printed as it is', formatAmount(150) === '150');
+check('a fractional amount keeps two places', formatAmount(150.5) === '150.50');
+
+// The amount box takes what an Egyptian keyboard gives: ٥٠ is fifty.
+check('Arabic-Indic digits are read as numbers', parseAmount('٥٠') === 50, String(parseAmount('٥٠')));
+check('a mixed entry is cleaned', parseAmount('١٢3') === 123, String(parseAmount('١٢3')));
+check('junk is not an amount', parseAmount('abc') === undefined && parseAmount('') === undefined);
+check('zero and negatives are not an amount', parseAmount('0') === undefined && parseAmount('-5') === undefined);
+check('a mistyped amount is capped', parseAmount('99999999') === 1_000_000, String(parseAmount('99999999')));
+
+// A backup keeps the detail, and a non-number never becomes one.
+{
+  const withDetail = JSON.parse(JSON.stringify(validPayload));
+  withDetail.state.sadaqah = [
+    { id: 's1', memorialId: 'mem_1', kind: 'money', note: 'عن روحها', amount: 250, createdAt: '2024-03-01T00:00:00.000Z' },
+    { id: 's2', memorialId: 'mem_1', kind: 'quran', note: '', juz: 4, createdAt: '2024-03-02T00:00:00.000Z' },
+    { id: 's3', memorialId: 'mem_1', kind: 'money', note: '', amount: 'كثير', createdAt: '2024-03-03T00:00:00.000Z' },
+  ];
+  const result = validateBackupPayload(withDetail);
+  check('a giving entry with an amount survives a restore', result.ok && result.value.state.sadaqah[0]?.amount === 250);
+  check('the note survives a restore', result.ok && result.value.state.sadaqah[0]?.note === 'عن روحها');
+  check('a juz count survives a restore', result.ok && result.value.state.sadaqah[1]?.juz === 4);
+  check(
+    'an amount that is not a number is dropped, not guessed',
+    result.ok && result.value.state.sadaqah[2]?.amount === undefined,
   );
 }
 

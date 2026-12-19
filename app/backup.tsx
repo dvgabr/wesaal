@@ -92,7 +92,7 @@ export default function BackupScreen() {
         if (await Sharing.isAvailableAsync()) {
           await Sharing.shareAsync(uri, {
             mimeType: 'application/json',
-            dialogTitle: 'نسخة ذكرى المشفّرة',
+            dialogTitle: 'نسخة وصال المشفّرة',
           });
         }
         setStatus({ tone: 'ok', message: 'تم إنشاء النسخة المشفّرة وحفظها.' });
@@ -125,7 +125,7 @@ export default function BackupScreen() {
         message:
           error instanceof BackupError
             ? error.message
-            : 'تعذّرت قراءة الملف. تأكد أنه نسخة من ذكرى.',
+            : 'تعذّرت قراءة الملف. تأكد أنه نسخة من وصال.',
       });
       return;
     }
@@ -264,7 +264,7 @@ export default function BackupScreen() {
             onPress={() => void handleExport()}
             disabled={!canExport}
             loading={busy}
-            icon={<Download size={16} color={colors.white} strokeWidth={1.9} />}
+            icon={<Download size={16} color={colors.onPrimary} strokeWidth={1.9} />}
           />
         </Card>
 

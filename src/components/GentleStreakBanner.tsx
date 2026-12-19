@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import {themedStyles, fonts, radii} from '../theme';
-import { dayCountLabel } from '../utils/remembrance';
+import { dayCountPhrase } from '../utils/remembrance';
 import { Card } from './Card';
 
 interface GentleStreakBannerProps {
@@ -26,7 +26,7 @@ export function GentleStreakBanner({ name, days, month }: GentleStreakBannerProp
           <Text style={styles.value}>
             {empty
               ? `لم تسجّل تذكّرًا لـ${name} في ${month} بعد. لا شيء يفوتك.`
-              : `تذكّرت ${name} ${dayCountLabel(days)} هذا الشهر`}
+              : `تذكّرت ${name} ${dayCountPhrase(days)} هذا الشهر`}
           </Text>
         </View>
         <View style={[styles.counter, empty && styles.counterEmpty]}>

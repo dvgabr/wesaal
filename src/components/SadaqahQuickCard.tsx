@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahKind } from '../store/types';
 import { themedStyles, colors, fonts, radii } from '../theme';
 import { tapFeedback } from '../utils/haptics';
-import { sadaqahTotals } from '../utils/sadaqah';
+import { sadaqahTotals, formatAmount } from '../utils/sadaqah';
 import { Card } from './Card';
 import { PressableScale } from './PressableScale';
 
@@ -88,8 +88,15 @@ export function SadaqahQuickCard({ entries, onAdd, onOpenLog }: SadaqahQuickCard
         })}
       </View>
 
-      {totals.juz > 0 ? (
-        <Text style={styles.juz}>{`أجزاء مقروءة: ${totals.juz}`}</Text>
+      {totals.juz > 0 || totals.amount > 0 ? (
+        <Text style={styles.juz}>
+          {[
+            totals.juz > 0 ? `أجزاء مقروءة: ${totals.juz}` : null,
+            totals.amount > 0 ? `إجمالي المبالغ: ${formatAmount(totals.amount)}` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </Text>
       ) : null}
 
       <View style={styles.quickRow}>

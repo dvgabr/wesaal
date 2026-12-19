@@ -96,7 +96,7 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
   const errors: string[] = [];
 
   if (!isObject(raw)) return { ok: false, errors: ['الملف لا يحتوي بيانات صالحة.'] };
-  if (raw.app !== BACKUP_APP_TAG) return { ok: false, errors: ['هذا الملف ليس نسخة من ذكرى.'] };
+  if (raw.app !== BACKUP_APP_TAG) return { ok: false, errors: ['هذا الملف ليس نسخة من وصال.'] };
   if (raw.schemaVersion !== BACKUP_SCHEMA_VERSION)
     return { ok: false, errors: ['إصدار النسخة الاحتياطية غير مدعوم.'] };
   if (!isObject(raw.state)) return { ok: false, errors: ['الملف ناقص: لا توجد بيانات.'] };
@@ -187,6 +187,7 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
         kind: entry.kind as SadaqahKind,
         note: isString(entry.note) ? entry.note : '',
         juz: isFiniteNumber(entry.juz) ? entry.juz : undefined,
+        amount: isFiniteNumber(entry.amount) ? entry.amount : undefined,
         createdAt: isString(entry.createdAt) ? entry.createdAt : new Date().toISOString(),
       });
     });

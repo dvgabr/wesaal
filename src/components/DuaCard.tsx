@@ -80,7 +80,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,
-    color: c.accent,
+    color: c.accentText,
     writingDirection: 'rtl',
   },
   actions: {

@@ -42,8 +42,13 @@ export interface SadaqahEntry {
   memorialId: string;
   kind: SadaqahKind;
   note: string;
-  /** Qur'an log only: how many juz were completed. */
+  /** Qur'an only: how many juz were completed. */
   juz?: number;
+  /**
+   * Money only: how much was given, as a plain number. The app stores no
+   * currency, so the amount is never dressed up with a symbol it cannot know.
+   */
+  amount?: number;
   createdAt: string;
 }
 

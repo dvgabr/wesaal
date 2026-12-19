@@ -5,7 +5,7 @@
 import { randomBytes } from 'node:crypto';
 
 import { CATEGORIES, DUAS, ROTATING_DUAS, SHARE_CARDS, duaReference, formatDua } from '../src/data/duas';
-import { REMINDER_COPIES, renderReminderCopy } from '../src/data/notificationCopy';
+import { REMINDER_COPIES, pickReminderCopy, reminderTitle, renderReminderCopy } from '../src/data/notificationCopy';
 import {
   BackupError,
   base64ToBytes,
@@ -26,6 +26,7 @@ import {
   shareCardHeading,
   shareCardShowsDate,
 } from '../src/utils/shareText';
+import { dayCountLabel, dayCountPhrase } from '../src/utils/remembrance';
 import { genderize } from '../src/utils/text';
 
 let passed = 0;
@@ -223,7 +224,14 @@ check('dua ids are unique', new Set(DUAS.map((dua) => dua.id)).size === DUAS.len
 check('at least 50 duas ship', DUAS.length >= 50, String(DUAS.length));
 check('five share cards', SHARE_CARDS.length === 5, String(SHARE_CARDS.length));
 for (const card of SHARE_CARDS) {
-  check(`share card ${card.id} has no gender tokens`, !card.text.includes('{'), card.text.slice(0, 40));
+  // The four relationship cards are fixed and already gendered; the general
+  // one carries tokens so it can follow whoever the memorial is for.
+  const tokenFree = card.id !== 'all';
+  check(
+    `share card ${card.id} ${tokenFree ? 'has no gender tokens' : 'carries gender tokens'}`,
+    tokenFree ? !card.text.includes('{') : card.text.includes('{hu}'),
+    card.text.slice(0, 40),
+  );
   check(`share card ${card.id} names the app's prayer`, card.text.startsWith('اللهم اغفر'), card.text.slice(0, 30));
 }
 check(
@@ -301,6 +309,159 @@ check('formatDua is exported and matches genderize', formatDua(c1.text, 'female'
 check('formatDua fills the name token', formatDua(DUAS.find((dua) => dua.text.includes('{name}'))!.text, 'male', 'أبي').includes('أبي'), 'name');
 check('formatDua leaves a token-free dua untouched', formatDua(c2.text, 'female') === c2.text, formatDua(c2.text, 'female'));
 check('formatDua keeps a masculine render masculine', formatDua(c1.text, 'male').includes('وارحمه') && !formatDua(c1.text, 'male').includes('وارحمها'), formatDua(c1.text, 'male'));
+
+// ── Gender, end to end: no feminine word may reach a masculine memorial ─────
+// The two lists are words that point at the person remembered, never neutral
+// words such as «اجعل» or a relative pronoun that refers to something else.
+const AR = '\u0621-\u064A\u0671-\u06D3\u064B-\u0652';
+const hasWord = (text: string, word: string) =>
+  new RegExp(`(?<![${AR}])${word}(?![${AR}])`).test(text);
+
+const FEMININE_WORDS = [
+  'لها', 'وارحمها', 'عنها', 'إنها', 'عافها', 'عافِها', 'وأهلها', 'دارها', 'زوجها',
+  'أدخلها', 'أعذها', 'اغسلها', 'ونقها', 'ونقِّها', 'وأبدلها', 'ابدلها', 'مُدخَلَها',
+  'نُزُلَها', 'درجتها', 'عقبها', 'قبرها', 'حفرتها', 'عملها', 'حسناتها', 'أنسها',
+  'وحدتها', 'ارحمها', 'أنزلها', 'أسكنها', 'شفيعها', 'لسانها', 'صحائفها', 'سيرتها',
+  'روحها', 'أثرها', 'مقامها',
+];
+const MASCULINE_WORDS = [
+  'له', 'وارحمه', 'عنه', 'إنه', 'عافه', 'عافِه', 'وأهله', 'داره', 'زوجه', 'أدخله',
+  'أعذه', 'اغسله', 'ونقه', 'ونقِّه', 'وأبدله', 'ابدله', 'مُدخَلَه', 'نُزُلَه',
+  'درجته', 'عقبه', 'قبره', 'حفرته', 'عمله', 'حسناته', 'أنسه', 'وحدته', 'ارحمه',
+  'أنزله', 'أسكنه', 'شفيعيه', 'لسانه', 'صحائفه', 'سيرته', 'روحه', 'أثره', 'مقامه',
+];
+
+const everyPrayer = [
+  ...DUAS.map((dua) => ({ id: dua.id, text: dua.text })),
+  ...ROTATING_DUAS.map((dua, index) => ({ id: `rotating-${index}`, text: dua.text })),
+];
+
+const feminineLeaks = everyPrayer
+  .filter((prayer) => FEMININE_WORDS.some((word) => hasWord(formatDua(prayer.text, 'male', 'محمد'), word)))
+  .map((prayer) => prayer.id);
+check(
+  'no prayer carries a feminine pronoun when it is for a man',
+  feminineLeaks.length === 0,
+  feminineLeaks.join(', '),
+);
+
+const masculineLeaks = everyPrayer
+  .filter((prayer) => MASCULINE_WORDS.some((word) => hasWord(formatDua(prayer.text, 'female', 'فاطمة'), word)))
+  .map((prayer) => prayer.id);
+check(
+  'no prayer carries a masculine pronoun when it is for a woman',
+  masculineLeaks.length === 0,
+  masculineLeaks.join(', '),
+);
+
+check(
+  'every token is resolved before the text is shown',
+  everyPrayer.every((prayer) => !formatDua(prayer.text, 'male', 'محمد').includes('{')),
+);
+
+// A pronoun that was typed into the template as well as added by the token
+// renders as «إليهه» / «إليهاها»; none of the prayers may do that again.
+const doubled = ['إليهه', 'إليهاها', 'بهه', 'بهاها'];
+check(
+  'no prayer repeats the attached pronoun',
+  everyPrayer.every((prayer) => {
+    const male = formatDua(prayer.text, 'male', 'محمد');
+    const female = formatDua(prayer.text, 'female', 'فاطمة');
+    return doubled.every((bad) => !male.includes(bad) && !female.includes(bad));
+  }),
+);
+
+const generalCard = SHARE_CARDS.find((card) => card.id === 'all')!;
+check(
+  'the general card follows the memorial gender',
+  formatDua(generalCard.text, 'male').includes('وارحمه') &&
+    formatDua(generalCard.text, 'female').includes('وارحمها') &&
+    formatDua(generalCard.text, 'male').includes('وحدته') &&
+    formatDua(generalCard.text, 'female').includes('وحدتها'),
+  formatDua(generalCard.text, 'male'),
+);
+check(
+  'the relationship cards keep their own gender',
+  SHARE_CARDS.find((card) => card.id === 'mother')!.text.includes('لأمي') &&
+    SHARE_CARDS.find((card) => card.id === 'father')!.text.includes('لأبي') &&
+    !SHARE_CARDS.find((card) => card.id === 'mother')!.text.includes('{'),
+);
+
+// ── Arabic counts read correctly after a verb ──────────────────────────────
+check('one day is «يوم واحد»', dayCountLabel(1) === 'يوم واحد', dayCountLabel(1));
+check('two days are «يومين», not «يومان»', dayCountLabel(2) === 'يومين', dayCountLabel(2));
+check('three to ten take «أيام»', dayCountLabel(3) === '3 أيام' && dayCountLabel(10) === '10 أيام');
+check('eleven and up take «يومًا»', dayCountLabel(11) === '11 يومًا', dayCountLabel(11));
+check(
+  'the banner phrase follows the verb',
+  dayCountPhrase(1) === 'في يوم واحد' && dayCountPhrase(2) === 'في يومين',
+  `${dayCountPhrase(1)} | ${dayCountPhrase(2)}`,
+);
+
+// ── A reminder for an occasion is never used on another day ────────────────
+const occasionOf = (id: string) =>
+  REMINDER_COPIES.find((copy) => copy.id === id)?.occasion ?? 'any';
+
+// Walk the whole pool the way the inactivity sequence does: six at a time,
+// each one remembered, until every eligible line has been used.
+const walk = (occasion: 'any' | 'friday' | 'anniversary', rounds: number) => {
+  const history: string[] = [];
+  const used: string[] = [];
+  for (let round = 0; round < rounds; round += 1) {
+    for (let step = 0; step < 6; step += 1) {
+      const copy = pickReminderCopy(history, occasion);
+      history.unshift(copy.id);
+      used.push(copy.id);
+    }
+  }
+  return used;
+};
+
+const ordinaryUse = walk('any', 12);
+check(
+  'the ordinary sequence never picks a Friday or anniversary line',
+  ordinaryUse.every((id) => occasionOf(id) === 'any'),
+  ordinaryUse.filter((id) => occasionOf(id) !== 'any').join(', '),
+);
+check(
+  'the ordinary sequence still covers the whole everyday pool',
+  new Set(ordinaryUse).size === REMINDER_COPIES.filter((copy) => (copy.occasion ?? 'any') === 'any').length,
+);
+
+const fridayUse = walk('friday', 8);
+check(
+  'a Friday reminder is a Friday line or an everyday one',
+  fridayUse.every((id) => occasionOf(id) === 'any' || occasionOf(id) === 'friday'),
+  fridayUse.filter((id) => occasionOf(id) === 'anniversary').join(', '),
+);
+check(
+  'a Friday reminder does reach the Friday lines',
+  fridayUse.some((id) => occasionOf(id) === 'friday'),
+);
+
+const anniversaryUse = walk('anniversary', 8);
+check(
+  'an anniversary reminder is an anniversary line or an everyday one',
+  anniversaryUse.every((id) => occasionOf(id) === 'any' || occasionOf(id) === 'anniversary'),
+  anniversaryUse.filter((id) => occasionOf(id) === 'friday').join(', '),
+);
+check(
+  'an anniversary reminder does reach the anniversary lines',
+  anniversaryUse.some((id) => occasionOf(id) === 'anniversary'),
+);
+
+check(
+  'a Friday reminder never falls back to an anniversary line',
+  walk('friday', 3).every((id) => occasionOf(id) !== 'anniversary'),
+);
+check(
+  'every reminder title names the app first',
+  reminderTitle('inactivity', 'فاطمة', 'أحمد').startsWith('وصال · ') &&
+    reminderTitle('friday', 'فاطمة', 'أحمد').startsWith('وصال · ') &&
+    reminderTitle('anniversary', 'فاطمة', 'أحمد').startsWith('وصال · ') &&
+    reminderTitle('test', 'فاطمة', 'أحمد').startsWith('وصال · '),
+  reminderTitle('friday', 'فاطمة', 'أحمد'),
+);
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log('FAIL:', failure);

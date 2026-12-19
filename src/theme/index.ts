@@ -1,13 +1,19 @@
 import { Platform, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
 /**
- * Dhikra design tokens.
+ * Wesaal design tokens.
  *
  * Two palettes, one shape: warm ivory paper with deep emerald ink by day, and
  * a warm charcoal-green night that never goes to pure black. Muted gold stays
  * the only accent in both. `colors` reads from whichever palette is active, so
  * a screen does not have to know which theme it is drawn in; only styles built
  * once at import need `themedStyles` so they can be rebuilt on a flip.
+ *
+ * Contrast is measured, not eyeballed. Every text colour here clears 4.5:1 on
+ * all three page surfaces (`background`, `surface`, `tile`) in both palettes:
+ * `text` 13:1, `textSecondary` 5.5:1 or better, `textMuted` 4.6:1 at worst,
+ * `primary` 5.6:1 at worst, and `accentText` 4.7:1 at worst. `accent` is the
+ * decorative gold (rules, dots, icons) and is never used for text.
  */
 export const lightColors = {
   background: '#F9F7F2',
@@ -17,10 +23,14 @@ export const lightColors = {
   primarySoft: '#E6EDE9',
   primaryFaint: '#F0F4F2',
   accent: '#C8A97E',
+  /** Gold that is read rather than seen: small labels, badges, the wordmark. */
+  accentText: '#866227',
   accentSoft: '#F4ECDF',
+  /** The label on a solid primary button. */
+  onPrimary: '#FFFFFF',
   text: '#1E2926',
   textSecondary: '#59615E',
-  textMuted: '#6F7672',
+  textMuted: '#666D69',
   border: '#EAE4D8',
   divider: '#F0EBE1',
   danger: '#A4553F',
@@ -42,11 +52,17 @@ export const nightColors: Palette = {
   primaryFaint: '#202F3D',
 
   accent: '#0feca2',
+  // The night accent is already a light mint, so it is its own readable text
+  // colour; the light palette's gold had to be darkened instead.
+  accentText: '#2cc18f',
   accentSoft: '#263B50',
+
+  /** Mint is a light surface, so the label on it is the night ink, not white. */
+  onPrimary: '#17212B',
 
   text: '#F5F5F5',
   textSecondary: '#A8B5C2',
-  textMuted: '#708499',
+  textMuted: '#8B9EB0',
 
   border: '#293A4A',
   divider: '#253442',

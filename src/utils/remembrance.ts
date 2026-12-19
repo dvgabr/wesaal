@@ -45,10 +45,18 @@ export function monthName(now: Date = new Date()): string {
   return AR_MONTHS[now.getMonth()] ?? '';
 }
 
-/** «يوم واحد», «يومان», «٧ أيام», «١٢ يومًا» — counted the way Arabic counts. */
+/**
+ * «يوم واحد», «يومين», «٣ أيام», «١٢ يومًا» — counted the way Arabic counts
+ * after «بعد» or «في», which is the only place the label is used.
+ */
 export function dayCountLabel(count: number): string {
   if (count === 1) return 'يوم واحد';
-  if (count === 2) return 'يومان';
+  if (count === 2) return 'يومين';
   if (count >= 3 && count <= 10) return `${count} أيام`;
   return `${count} يومًا`;
+}
+
+/** The same count as a phrase that follows a verb: «تذكّرت فاطمة في يومين». */
+export function dayCountPhrase(count: number): string {
+  return `في ${dayCountLabel(count)}`;
 }

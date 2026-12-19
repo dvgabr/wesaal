@@ -13,7 +13,7 @@ import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
-import { SHARE_CARDS } from '../data/duas';
+import { SHARE_CARDS, formatDua } from '../data/duas';
 import { colors, fonts, radii, rtl, themedStyles } from '../theme';
 import { successFeedback } from '../utils/haptics';
 import {
@@ -35,6 +35,8 @@ interface ShareableDuaCardProps {
   name: string;
   /** The relationship of the person remembered: «أم», «أب»… */
   relationship?: string;
+  /** The memorial's gender, so a general card follows the person it is for. */
+  gender?: 'male' | 'female';
   /** ISO `yyyy-mm-dd` of the passing, read from the open memorial. */
   dateOfDeath?: string;
   source?: string;
@@ -439,6 +441,7 @@ export function ShareableDuaCard({
   text,
   name,
   relationship,
+  gender = 'male',
   dateOfDeath,
   source,
   onClose,
@@ -465,7 +468,10 @@ export function ShareableDuaCard({
   );
 
   const chosen = SHARE_CARDS.find((card) => card.id === choice) ?? null;
-  const cardText = chosen ? chosen.text : text;
+  // A ready-made card is written with the same tokens as the rest of the
+  // prayers, so «لمن أحب» follows the memorial's gender; the relationship
+  // cards (لأمي، لأبي…) carry no tokens and stay exactly as they are.
+  const cardText = chosen ? formatDua(chosen.text, gender) : text;
   const cardTitle = shareCardHeading({
     relationship,
     name,
@@ -682,7 +688,7 @@ export function ShareableDuaCard({
                   label={busy ? 'جارٍ التجهيز…' : canCapture ? 'مشاركة كصورة' : 'مشاركة النص'}
                   onPress={() => void handleShareImage()}
                   disabled={busy}
-                  icon={<Share2 size={16} color={colors.white} strokeWidth={1.9} />}
+                  icon={<Share2 size={16} color={colors.onPrimary} strokeWidth={1.9} />}
                 />
               </View>
             </View>

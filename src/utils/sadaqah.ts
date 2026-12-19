@@ -5,6 +5,8 @@ export interface SadaqahTotals {
   counts: Record<SadaqahKind, number>;
   total: number;
   juz: number;
+  /** The sum of the amounts that were recorded, in whatever the user counts in. */
+  amount: number;
 }
 
 const EMPTY_COUNTS: Record<SadaqahKind, number> = { money: 0, water: 0, food: 0, quran: 0 };
@@ -20,13 +22,47 @@ export function sadaqahTotals(entries: SadaqahEntry[]): SadaqahTotals {
   const counts: Record<SadaqahKind, number> = { ...EMPTY_COUNTS };
   let total = 0;
   let juz = 0;
+  let amount = 0;
 
   for (const entry of entries) {
     if (!(entry.kind in counts)) continue;
     counts[entry.kind] += 1;
     total += 1;
     juz += entry.juz ?? 0;
+    if (Number.isFinite(entry.amount) && (entry.amount as number) > 0) {
+      amount += entry.amount as number;
+    }
   }
 
-  return { counts, total, juz };
+  return { counts, total, juz, amount: Math.round(amount * 100) / 100 };
+}
+
+/** A recorded amount, printed as a plain number with no currency assumed. */
+export function formatAmount(amount: number): string {
+  const rounded = Math.round(amount * 100) / 100;
+  return Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(2);
+}
+
+/** A guard against a mistyped amount, not a limit on generosity. */
+export const MAX_AMOUNT = 1_000_000;
+
+/**
+ * Arabic-Indic digits are what an Egyptian keyboard gives first, so both are
+ * accepted and the value is stored as a plain number.
+ */
+export function normalizeDigits(input: string): string {
+  return input
+    .replace(/[\u0660-\u0669]/g, (digit) => `${digit.charCodeAt(0) - 0x0660}`)
+    .replace(/[\u06f0-\u06f9]/g, (digit) => `${digit.charCodeAt(0) - 0x06f0}`)
+    .replace(/[^\d.]/g, '')
+    .replace(/(\..*)\./g, '$1');
+}
+
+export function parseAmount(input: string): number | undefined {
+  // A minus sign is never part of an amount, so it is refused rather than
+  // silently dropped (which would turn «-5» into 5).
+  if (input.trim().startsWith('-')) return undefined;
+  const value = Number.parseFloat(normalizeDigits(input));
+  if (!Number.isFinite(value) || value <= 0) return undefined;
+  return Math.min(MAX_AMOUNT, Math.round(value * 100) / 100);
 }

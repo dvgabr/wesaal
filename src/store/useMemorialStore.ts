@@ -58,7 +58,7 @@ export interface MemorialState {
   deleteMemory: (id: string) => void;
   addLetter: (input: { title: string; body: string }) => void;
   deleteLetter: (id: string) => void;
-  addSadaqah: (input: { kind: SadaqahKind; note?: string; juz?: number }) => void;
+  addSadaqah: (input: { kind: SadaqahKind; note?: string; juz?: number; amount?: number }) => void;
   deleteSadaqah: (id: string) => void;
   toggleFavorite: (duaId: string) => void;
   markDuaRead: (duaId: string) => void;
@@ -277,22 +277,32 @@ export const useMemorialStore = create<MemorialState>()(
       deleteLetter: (id) =>
         set((state) => ({ letters: state.letters.filter((letter) => letter.id !== id) })),
 
-      addSadaqah: ({ kind, note = '', juz }) =>
+      addSadaqah: ({ kind, note = '', juz, amount }) =>
         set((state) => {
           const memorial = activeMemorialOf(state);
           if (!memorial) return state;
+
+          const entry: SadaqahEntry = {
+            id: createId('sadaqah'),
+            memorialId: memorial.id,
+            kind,
+            note: note.trim(),
+            createdAt: new Date().toISOString(),
+          };
+
+          // Only the kind that has the detail keeps it: a juz count on a water
+          // entry would be a number nothing asked for. A Qur'an entry always
+          // carries at least one juz, so «أجزاء مقروءة» can actually count.
+          if (kind === 'quran') {
+            const count = Number.isFinite(juz) ? Math.round(juz as number) : 1;
+            entry.juz = Math.min(30, Math.max(1, count));
+          }
+          if (kind === 'money' && Number.isFinite(amount) && (amount as number) > 0) {
+            entry.amount = Math.round((amount as number) * 100) / 100;
+          }
+
           return {
-            sadaqah: [
-              {
-                id: createId('sadaqah'),
-                memorialId: memorial.id,
-                kind,
-                note: note.trim(),
-                juz,
-                createdAt: new Date().toISOString(),
-              },
-              ...state.sadaqah,
-            ],
+            sadaqah: [entry, ...state.sadaqah],
             remembranceDays: rememberedToday(state, memorial.id),
           };
         }),
