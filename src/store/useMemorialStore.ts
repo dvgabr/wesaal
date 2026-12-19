@@ -4,7 +4,12 @@ import { create } from 'zustand';
 import { MIN_DAILY_COUNT } from '../utils/reminderSchedule';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { readMemoriesForBackup, writeMemoriesFromBackup } from '../db/backup';
+import {
+  readMemoriesForBackup,
+  readPhotosForBackup,
+  writeMemoriesFromBackup,
+  writePhotosFromBackup,
+} from '../db/backup';
 import { getDb } from '../db/index';
 import { ROTATING_DUAS } from '../data/duas';
 import { genderForRelationship } from '../data/relationships';
@@ -50,6 +55,8 @@ export interface MemorialState {
   biometrics: BiometricSettings;
   recentMessageIds: string[];
   lastOpenedAt: string | null;
+  /** When the user last made an encrypted backup; null until they do. */
+  lastBackupAt: string | null;
   /** Memorial id -> local days (yyyy-mm-dd) on which something was done for them. */
   remembranceDays: Record<string, string[]>;
 
@@ -74,6 +81,7 @@ export interface MemorialState {
   rememberMessage: (id: string) => void;
   noteRemembrance: () => void;
   markOpened: () => void;
+  markBackupDone: () => void;
   restoreFromBackup: (payload: unknown) => Promise<{ ok: boolean; errors: string[] }>;
   exportPayload: () => Promise<BackupPayload>;
   resetEverything: () => void;
@@ -116,6 +124,7 @@ const emptyState = {
   biometrics: initialBiometrics,
   recentMessageIds: [] as string[],
   lastOpenedAt: null as string | null,
+  lastBackupAt: null as string | null,
   remembranceDays: {} as Record<string, string[]>,
 };
 
@@ -333,11 +342,16 @@ export const useMemorialStore = create<MemorialState>()(
 
       markOpened: () => set({ lastOpenedAt: new Date().toISOString() }),
 
+      markBackupDone: () => set({ lastBackupAt: new Date().toISOString() }),
+
       exportPayload: async () => {
         const state = get();
         // Memories live in SQLite now, so the file is built from the database
         // rather than from the store. Photos are still left out, as before.
-        const memories = await readMemoriesForBackup(await getDb());
+        const db = await getDb();
+        const memories = await readMemoriesForBackup(db);
+        // The pictures travel in the same encrypted file, as far as they fit.
+        const { photos } = await readPhotosForBackup(db);
         return {
           app: 'dhikra',
           schemaVersion: 1,
@@ -364,6 +378,8 @@ export const useMemorialStore = create<MemorialState>()(
             theme: state.theme,
             lastOpenedAt: state.lastOpenedAt,
             remembranceDays: state.remembranceDays,
+            photos,
+            lastBackupAt: state.lastBackupAt,
           },
         } as BackupPayload;
       },
@@ -375,7 +391,11 @@ export const useMemorialStore = create<MemorialState>()(
         // The memories are written first: if the database refuses the file, the
         // store is left exactly as it was instead of half-restored.
         try {
-          await writeMemoriesFromBackup(await getDb(), result.value.state.memories);
+          const db = await getDb();
+          await writeMemoriesFromBackup(db, result.value.state.memories);
+          // The photos come back with the words; a file without them restores
+          // exactly as it used to.
+          await writePhotosFromBackup(db, result.value.state.photos ?? []);
         } catch {
           return { ok: false, errors: ['تعذّر حفظ الذكريات في قاعدة البيانات.'] };
         }
@@ -395,6 +415,7 @@ export const useMemorialStore = create<MemorialState>()(
           notifications: { ...get().notifications, ...result.value.state.notifications },
           theme: result.value.state.theme,
           lastOpenedAt: result.value.state.lastOpenedAt,
+          lastBackupAt: result.value.state.lastBackupAt ?? null,
           remembranceDays: result.value.state.remembranceDays,
         });
         return { ok: true, errors: [] };

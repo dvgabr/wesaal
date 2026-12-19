@@ -33,6 +33,17 @@ import {
   shareCardHeading,
   shareCardShowsDate,
 } from '../src/utils/shareText';
+import {
+  BACKUP_NUDGE_DAYS,
+  MAX_PHOTO_BYTES,
+  MAX_PHOTOS_TOTAL_BYTES,
+  backupAgeDays,
+  backupAgeLabel,
+  backupNudgeLine,
+  needsBackupNudge,
+  photoPlanLine,
+  planPhotoBackup,
+} from '../src/utils/photoBackup';
 import { dayCountLabel, dayCountPhrase } from '../src/utils/remembrance';
 import {
   ANNIVERSARY_LEAD_DAYS,
@@ -558,6 +569,49 @@ check(
     decodeURIComponent(whatsappWebUrl(waText).slice('https://wa.me/?text='.length)) === waText,
   whatsappWebUrl(waText),
 );
+
+// ── Photos in the backup, and the nudge when it is overdue ────────────────
+const small = [
+  { memoryId: 'a', size: 800_000 },
+  { memoryId: 'b', size: 1_200_000 },
+];
+const planSmall = planPhotoBackup(small);
+check('both small photos fit', planSmall.included.length === 2 && planSmall.skipped.length === 0);
+check('the plan adds up the bytes it took', planSmall.totalBytes === 2_000_000, String(planSmall.totalBytes));
+check('the wording says how many pictures went in', photoPlanLine(planSmall) === 'صورتان في النسخة', photoPlanLine(planSmall));
+
+const huge = planPhotoBackup([{ memoryId: 'c', size: MAX_PHOTO_BYTES + 1 }]);
+check('one photo over the ceiling is left out', huge.included.length === 0 && huge.skipped.length === 1);
+check('and the line says so plainly', photoPlanLine(huge) === 'صورة كبيرة أوي فاتت', photoPlanLine(huge));
+
+const many = planPhotoBackup(
+  Array.from({ length: 20 }, (_, index) => ({ memoryId: `m${index}`, size: 1_500_000 })),
+);
+check(
+  'the whole set stops at its ceiling instead of failing',
+  many.totalBytes <= MAX_PHOTOS_TOTAL_BYTES && many.included.length === 13,
+  `${many.included.length} / ${many.totalBytes}`,
+);
+check('what did not fit is counted, not hidden', many.skipped.length === 7, String(many.skipped.length));
+check('nothing at all says nothing', photoPlanLine(planPhotoBackup([])) === '');
+
+const now = new Date('2026-12-19T12:00:00');
+check('never backed up has no age', backupAgeDays(null, now) === null);
+check('a backup made today is today', backupAgeLabel(new Date('2026-12-19T09:00:00').toISOString(), now) === 'آخر نسخة احتياطية: النهاردة');
+check('yesterday is said the Egyptian way', backupAgeLabel(new Date('2026-12-18T09:00:00').toISOString(), now) === 'آخر نسخة احتياطية: إمبارح');
+check('two days take the dual', backupAgeLabel(new Date('2026-12-17T09:00:00').toISOString(), now) === 'آخر نسخة احتياطية: قبل يومين');
+check('five days take the plural', backupAgeLabel(new Date('2026-12-14T09:00:00').toISOString(), now) === 'آخر نسخة احتياطية: قبل 5 أيام');
+check('past ten days it is singular again', backupAgeLabel(new Date('2026-11-09T09:00:00').toISOString(), now) === 'آخر نسخة احتياطية: قبل 40 يوم');
+check('never backed up reads as never', backupAgeLabel(null, now) === 'لسه ما عملتش نسخة احتياطية');
+check('a fresh backup needs no nudge', needsBackupNudge(new Date('2026-12-01T09:00:00').toISOString(), now) === false);
+check('never backed up always needs one', needsBackupNudge(null, now) === true);
+check(
+  `the nudge starts at ${BACKUP_NUDGE_DAYS} days`,
+  needsBackupNudge(new Date('2026-11-20T09:00:00').toISOString(), now) === false &&
+    needsBackupNudge(new Date('2026-11-19T09:00:00').toISOString(), now) === true,
+);
+check('the nudge names the gap', backupNudgeLine(new Date('2026-11-09T09:00:00').toISOString(), now).includes('40 يوم'), backupNudgeLine(new Date('2026-11-09T09:00:00').toISOString(), now));
+check('a fresh backup has nothing to say', backupNudgeLine(new Date('2026-12-18T09:00:00').toISOString(), now) === '');
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log('FAIL:', failure);

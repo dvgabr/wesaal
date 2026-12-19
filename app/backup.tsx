@@ -3,7 +3,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { ArrowRight, Download, KeyRound, Lock, ShieldCheck, Upload } from 'lucide-react-native';
+import { ArrowRight, Download, Info, KeyRound, Lock, ShieldCheck, Upload } from 'lucide-react-native';
 import { useState } from 'react';
 import {Alert, Platform, Pressable, ScrollView, Text, TextInput, View, type TextStyle} from 'react-native';
 
@@ -14,6 +14,7 @@ import { useMemorialStore } from '../src/store/useMemorialStore';
 import {themedStyles, colors, fonts, radii} from '../src/theme';
 import { BackupError, decryptBackup, encryptBackup } from '../src/utils/backupCrypto';
 import { validateBackupPayload } from '../src/utils/backupSchema';
+import { backupAgeLabel, backupNudgeLine, needsBackupNudge } from '../src/utils/photoBackup';
 
 type Status = { tone: 'ok' | 'error'; message: string } | null;
 
@@ -52,6 +53,11 @@ export default function BackupScreen() {
   const router = useRouter();
   const exportPayload = useMemorialStore((state) => state.exportPayload);
   const restoreFromBackup = useMemorialStore((state) => state.restoreFromBackup);
+  const lastBackupAt = useMemorialStore((state) => state.lastBackupAt);
+  const markBackupDone = useMemorialStore((state) => state.markBackupDone);
+
+  const ageLabel = backupAgeLabel(lastBackupAt);
+  const nudge = needsBackupNudge(lastBackupAt);
 
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -74,7 +80,9 @@ export default function BackupScreen() {
     setBusy(true);
     setStatus(null);
     try {
-      const sealed = encryptBackup(await exportPayload(), password, randomBytes);
+      const payload = await exportPayload();
+      const sealed = encryptBackup(payload, password, randomBytes);
+      const photoCount = payload.state.photos?.length ?? 0;
       const filename = `dhikra-backup-${new Date().toISOString().slice(0, 10)}.dhikra.json`;
 
       if (Platform.OS === 'web') {
@@ -85,7 +93,13 @@ export default function BackupScreen() {
         anchor.download = filename;
         anchor.click();
         URL.revokeObjectURL(url);
-        setStatus({ tone: 'ok', message: 'تم تنزيل النسخة المشفّرة.' });
+        setStatus({
+          tone: 'ok',
+          message:
+            photoCount > 0
+              ? `تم تنزيل النسخة المشفّرة ومعاها ${photoCount} صورة.`
+              : 'تم تنزيل النسخة المشفّرة.',
+        });
       } else {
         const uri = `${FileSystem.cacheDirectory ?? ''}${filename}`;
         await FileSystem.writeAsStringAsync(uri, sealed);
@@ -95,8 +109,16 @@ export default function BackupScreen() {
             dialogTitle: 'نسخة وصال المشفّرة',
           });
         }
-        setStatus({ tone: 'ok', message: 'تم إنشاء النسخة المشفّرة وحفظها.' });
+        setStatus({
+          tone: 'ok',
+          message:
+            photoCount > 0
+              ? `تم إنشاء النسخة المشفّرة ومعاها ${photoCount} صورة.`
+              : 'تم إنشاء النسخة المشفّرة وحفظها.',
+        });
       }
+      // Recorded only once the file is actually in the user's hands.
+      markBackupDone();
     } catch (error) {
       setStatus({
         tone: 'error',
@@ -226,6 +248,20 @@ export default function BackupScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Card style={styles.section}>
           <View style={styles.titleRow}>
+            <Info size={18} color={colors.primary} strokeWidth={1.8} />
+            <Text style={styles.sectionTitle}>{ageLabel}</Text>
+          </View>
+          {nudge ? (
+            <Text style={styles.body}>{backupNudgeLine(lastBackupAt)}</Text>
+          ) : (
+            <Text style={styles.body}>
+              النسخة الأخيرة شاملة. خد واحدة جديدة كل شهر، وكل مرة تضيف صور.
+            </Text>
+          )}
+        </Card>
+
+        <Card style={styles.section}>
+          <View style={styles.titleRow}>
             <ShieldCheck size={18} color={colors.primary} strokeWidth={1.8} />
             <Text style={styles.sectionTitle}>ملف مشفّر بكلمة مرور</Text>
           </View>
@@ -241,7 +277,9 @@ export default function BackupScreen() {
           <View style={styles.warning}>
             <KeyRound size={14} color={colors.warning} strokeWidth={2} />
             <Text style={styles.noteStrong}>
-              الصور المرفقة بالذكريات لا تُضمَّن في النسخة الاحتياطية. تُستعاد الذكريات بنصوصها فقط.
+              {Platform.OS === 'web'
+                ? 'الصور تُضمَّن في النسخة على الموبايل فقط؛ هنا تُحفظ الذكريات بنصوصها.'
+                : 'الصور المرفقة بالذكريات تُضمَّن في النسخة ومعاها ترجع. الصورة الأكبر من ٢ ميجا تُترك بره، والكل بيتوقف عند ٢٠ ميجا، عشان الملف يفضل ينفع يتبعت.'}
             </Text>
           </View>
         </Card>

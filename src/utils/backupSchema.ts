@@ -46,8 +46,19 @@ export interface BackupState {
   };
   theme: ThemeName;
   lastOpenedAt: string | null;
+  /** Photos embedded with their memory; absent from files written before them. */
+  photos?: BackupPhoto[];
+  /** When the user last made a backup; absent from older files. */
+  lastBackupAt?: string | null;
   /** Memorial id -> local days (yyyy-mm-dd). Optional in older files. */
   remembranceDays: Record<string, string[]>;
+}
+
+export interface BackupPhoto {
+  memoryId: string;
+  mime: string;
+  /** The file's bytes, base64. */
+  data: string;
 }
 
 export interface BackupPayload {
@@ -64,6 +75,31 @@ export function readDailyReminder(raw: unknown): { enabled: boolean; count: numb
   // restores at the floor rather than at zero reminders.
   const count = isFiniteNumber(value.count) ? clampDailyCount(value.count) : MIN_DAILY_COUNT;
   return { enabled: value.enabled === true, count };
+}
+
+/** At most this many photos, each at most this many base64 characters. */
+const MAX_BACKUP_PHOTOS = 200;
+const MAX_PHOTO_DATA_CHARS = 4_000_000;
+
+/**
+ * A photo entry is kept only when it has everything needed to write the file
+ * back: which memory it belongs to, its type, and its bytes. Anything else is
+ * dropped instead of failing the whole restore, because a missing picture must
+ * not cost the user their words.
+ */
+function readPhotos(raw: unknown): BackupPhoto[] {
+  if (!Array.isArray(raw)) return [];
+  const photos: BackupPhoto[] = [];
+  for (const entry of raw.slice(0, MAX_BACKUP_PHOTOS)) {
+    if (!isObject(entry)) continue;
+    const memoryId = entry.memoryId;
+    const mime = entry.mime;
+    const data = entry.data;
+    if (!isString(memoryId) || !isString(mime) || !isString(data)) continue;
+    if (!data || data.length > MAX_PHOTO_DATA_CHARS) continue;
+    photos.push({ memoryId, mime, data });
+  }
+  return photos;
 }
 
 export type ValidationResult =
@@ -298,6 +334,8 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
         theme,
         lastOpenedAt: isString(state.lastOpenedAt) ? state.lastOpenedAt : null,
         remembranceDays,
+        photos: readPhotos(state.photos),
+        lastBackupAt: isString(state.lastBackupAt) ? state.lastBackupAt : null,
       },
     },
   };

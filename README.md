@@ -253,6 +253,19 @@ src/
   fields (`dailyReminder`, `customLine`) travel in the backup; a file from
   before they existed restores with the reminder off and no line, which is what
   that install was doing.
+- **Photos in the backup, and the nudge.** The encrypted file used to carry the
+  words and drop the pictures. Now each memory's photo travels with it, base64
+  next to the memory id, and a restore writes the bytes into the app's own
+  folder and points the memory at the new path — never at a path that belonged
+  to another phone. Two ceilings keep the file shareable: a photo over 2 MB is
+  left out, and the whole set stops at 20 MB, taking as many as fit rather than
+  all-or-nothing; the screen says how many went in and how many were too large
+  (`planPhotoBackup` in `src/utils/photoBackup.ts`). The web build has no app
+  folder to read, so there the photos are left out and the screen says so. The
+  store also keeps `lastBackupAt`, set only once the file is actually in the
+  user's hands, and both the backup screen and the settings section say «آخر
+  نسخة احتياطية: قبل 12 يوم» — with a plain nudge once it is a month old or
+  has never happened.
 - **The currency and the clock.** An amount is stored as a plain number and
   printed with the Egyptian pound after it: «150 ج.م», never «ج.م 150». The one
   function that prints it (`formatAmount` in `src/utils/sadaqah.ts`) is used by

@@ -313,6 +313,45 @@ check(
   floored.ok ? String(floored.value.state.notifications.dailyReminder.count) : '',
 );
 
+// ── Photos and the date of the last backup, in the file ───────────────────
+const withPhotos = JSON.parse(JSON.stringify(validPayload));
+withPhotos.state.photos = [
+  { memoryId: 'x1', mime: 'image/jpeg', data: 'aGVsbG8=' },
+  { memoryId: 'x2', mime: 'image/png', data: 'd29ybGQ=' },
+];
+withPhotos.state.lastBackupAt = '2026-12-01T10:00:00.000Z';
+const photoFile = validateBackupPayload(withPhotos);
+check(
+  'the photos travel in the file',
+  photoFile.ok && photoFile.value.state.photos?.length === 2,
+  photoFile.ok ? String(photoFile.value.state.photos?.length) : '',
+);
+check(
+  'the date of the last backup travels too',
+  photoFile.ok && photoFile.value.state.lastBackupAt === '2026-12-01T10:00:00.000Z',
+);
+
+const brokenPhoto = JSON.parse(JSON.stringify(withPhotos));
+brokenPhoto.state.photos = [
+  { memoryId: 'x1', mime: 'image/jpeg', data: 'aGVsbG8=' },
+  { memoryId: 'x2', mime: 'image/png' },
+  { mime: 'image/jpeg', data: 'bm9wZQ==' },
+  'not a photo',
+];
+const dropped = validateBackupPayload(brokenPhoto);
+check(
+  'a broken photo is dropped, and the words still restore',
+  dropped.ok && dropped.value.state.photos?.length === 1 && dropped.value.state.memories.length === withPhotos.state.memories.length,
+  dropped.ok ? JSON.stringify(dropped.value.state.photos) : '',
+);
+
+const older = JSON.parse(JSON.stringify(validPayload));
+const oldFile = validateBackupPayload(older);
+check(
+  'a file from before the photos restores with none, and no date',
+  oldFile.ok && (oldFile.value.state.photos?.length ?? 0) === 0 && (oldFile.value.state.lastBackupAt ?? null) === null,
+);
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log('FAIL:', failure);
 if (failures.length > 0) process.exit(1);
