@@ -25,6 +25,10 @@ export interface Memory {
   createdAt: string;
   tag: MemoryTag;
   imageUri?: string | null;
+  /** Kept closest, so the favourites list is a filter and not a copy. */
+  favorite?: boolean;
+  /** The user's own words for this memory, on top of the fixed category. */
+  customTags?: string[];
 }
 
 export interface Letter {

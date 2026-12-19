@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { Image as ImageIcon, Trash2, X } from 'lucide-react-native';
+import { Heart, Image as ImageIcon, Plus, Trash2, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   Image,
@@ -10,24 +10,34 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 
 import { MEMORY_TAGS, type Memory, type MemoryTag } from '../store/types';
 import {themedStyles, colors, fonts, radii, rtl} from '../theme';
 import { tapFeedback } from '../utils/haptics';
+import { MAX_TAGS_PER_MEMORY, normalizeTag, normalizeTags } from '../utils/memoryTags';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip } from './Chip';
 import { Field } from './Field';
 import { IconButton } from './IconButton';
+import { PressableScale } from './PressableScale';
 import { PrimaryButton } from './PrimaryButton';
 
 interface MemoryModalProps {
   visible: boolean;
   memory: Memory | null;
   onClose: () => void;
-  onSave: (input: { title: string; body: string; tag: MemoryTag; imageUri?: string | null }) => void;
+  onSave: (input: {
+    title: string;
+    body: string;
+    tag: MemoryTag;
+    imageUri?: string | null;
+    favorite?: boolean;
+    customTags?: string[];
+  }) => void;
   onDelete: (id: string) => void;
 }
 
@@ -37,6 +47,9 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
   const [body, setBody] = useState('');
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [tag, setTag] = useState<MemoryTag>('other');
+  const [favorite, setFavorite] = useState(false);
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagDraft, setTagDraft] = useState('');
 
   useEffect(() => {
     if (!visible) return;
@@ -44,7 +57,23 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
     setBody(memory?.body ?? '');
     setImageUri(memory?.imageUri ?? null);
     setTag(memory?.tag ?? 'other');
+    setFavorite(memory?.favorite === true);
+    setTags(normalizeTags(memory?.customTags ?? []));
+    setTagDraft('');
   }, [visible, memory]);
+
+  const addTag = () => {
+    const tag = normalizeTag(tagDraft);
+    if (tag.length === 0) return;
+    tapFeedback();
+    setTags((current) => normalizeTags([...current, tag]));
+    setTagDraft('');
+  };
+
+  const removeTag = (value: string) => {
+    tapFeedback();
+    setTags((current) => current.filter((entry) => entry !== value));
+  };
 
   const canSave = title.trim().length > 0 || body.trim().length > 0;
 
@@ -128,6 +157,72 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                 </View>
               </View>
 
+              <View style={styles.tagBlock}>
+                <Text style={styles.tagLabel}>وسومك</Text>
+                {tags.length > 0 ? (
+                  <View style={styles.tagChips}>
+                    {tags.map((entry) => (
+                      <PressableScale
+                        key={entry}
+                        onPress={() => removeTag(entry)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`إزالة وسم ${entry}`}
+                        style={styles.tagPill}
+                      >
+                        <Text style={styles.tagPillText}>{entry}</Text>
+                        <X size={11} color={colors.textSecondary} strokeWidth={2.2} />
+                      </PressableScale>
+                    ))}
+                  </View>
+                ) : (
+                  <Text style={styles.tagHint}>سمّها بكلمتك: «صوته»، «المطبخ»، «أيام العيد».</Text>
+                )}
+                {tags.length < MAX_TAGS_PER_MEMORY ? (
+                  <View style={styles.tagEditor}>
+                    <TextInput
+                      value={tagDraft}
+                      onChangeText={setTagDraft}
+                      placeholder="وسم جديد"
+                      placeholderTextColor={colors.textMuted}
+                      maxLength={24}
+                      textAlign="right"
+                      onSubmitEditing={addTag}
+                      style={styles.tagInput}
+                      accessibilityLabel="وسم جديد"
+                    />
+                    <Pressable
+                      onPress={addTag}
+                      accessibilityRole="button"
+                      accessibilityLabel="أضف الوسم"
+                      style={styles.tagAdd}
+                    >
+                      <Plus size={16} color={colors.primary} strokeWidth={2.2} />
+                    </Pressable>
+                  </View>
+                ) : null}
+              </View>
+
+              <Pressable
+                onPress={() => {
+                  tapFeedback();
+                  setFavorite((current) => !current);
+                }}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: favorite }}
+                accessibilityLabel="في المفضلة"
+                style={styles.favoriteRow}
+              >
+                <Heart
+                  size={17}
+                  color={favorite ? colors.accent : colors.textMuted}
+                  fill={favorite ? colors.accent : 'transparent'}
+                  strokeWidth={1.9}
+                />
+                <Text style={styles.favoriteLabel}>
+                  {favorite ? 'في المفضلة' : 'أضفها إلى المفضلة'}
+                </Text>
+              </Pressable>
+
               <Field
                 label="الذكرى"
                 value={body}
@@ -166,7 +261,7 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
             <View style={styles.footer}>
               <PrimaryButton
                 label="حفظ الذكرى"
-                onPress={() => onSave({ title, body, tag, imageUri })}
+                onPress={() => onSave({ title, body, tag, imageUri, favorite, customTags: tags })}
                 disabled={!canSave}
               />
               {memory ? (
@@ -304,6 +399,71 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.danger,
+    writingDirection: 'rtl',
+  },
+  tagHint: {
+    textAlign: 'right',
+    fontFamily: fonts.regular,
+    fontSize: 11.5,
+    lineHeight: 20,
+    color: c.textMuted,
+    writingDirection: 'rtl',
+  },
+  tagPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: c.tile,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  tagPillText: {
+    fontFamily: fonts.medium,
+    fontSize: 11.5,
+    lineHeight: 18,
+    color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
+  tagEditor: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  tagInput: {
+    flex: 1,
+    height: 40,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+    paddingHorizontal: 12,
+    fontFamily: fonts.regular,
+    fontSize: 13.5,
+    color: c.text,
+    writingDirection: 'rtl',
+  },
+  tagAdd: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  favoriteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    alignSelf: 'flex-start',
+  },
+  favoriteLabel: {
+    fontFamily: fonts.medium,
+    fontSize: 12.5,
+    lineHeight: 20,
+    color: c.textSecondary,
     writingDirection: 'rtl',
   },
 }));

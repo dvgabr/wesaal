@@ -8,6 +8,7 @@
  */
 import { MAX_CUSTOM_LINE } from '../data/notificationCopy';
 import { readCurrency } from './currency';
+import { normalizeTags } from './memoryTags';
 import { withNotificationDefaults } from '../store/defaults';
 import type {
   Gender,
@@ -203,6 +204,12 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
           tag: MEMORY_TAGS.includes(entry.tag as MemoryTag) ? (entry.tag as MemoryTag) : 'other',
           // Photos are never part of a backup; a stale local path is dropped.
           imageUri: null,
+          favorite: entry.favorite === true,
+          // The user's own tags travel with the words; a file from before them
+          // restores with none rather than with a broken list.
+          customTags: Array.isArray(entry.customTags)
+            ? normalizeTags(entry.customTags.filter((tag): tag is string => isString(tag)))
+            : [],
         });
       });
     }

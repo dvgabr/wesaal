@@ -112,6 +112,21 @@ export const MIGRATIONS: Migration[] = [
       )`,
     ],
   },
+  {
+    version: 4,
+    statements: [
+      // The memories the user keeps closest, so a favourites list is a column
+      // and not a second copy of the words.
+      `ALTER TABLE memories ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0`,
+      // The words the user files a memory under, their own and not a fixed
+      // list: a row per tag, so a tag can be renamed or dropped on its own.
+      `CREATE TABLE IF NOT EXISTS memory_tags (
+        memory_id TEXT NOT NULL REFERENCES memories (id) ON DELETE CASCADE,
+        tag TEXT NOT NULL,
+        PRIMARY KEY (memory_id, tag)
+      )`,
+    ],
+  },
 ];
 
 /** The version the app expects after `migrate()` has run. */

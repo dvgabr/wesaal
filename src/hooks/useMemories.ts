@@ -6,6 +6,8 @@ import {
   addMemory as addMemoryRow,
   deleteMemory as deleteMemoryRow,
   listMemoriesForMemorial,
+  setMemoryFavorite,
+  setMemoryTags,
   updateMemory as updateMemoryRow,
 } from '../db/repositories';
 import { useMemorialStore } from '../store/useMemorialStore';
@@ -16,9 +18,23 @@ export interface UseMemoriesResult {
   /** False until the first read lands, so the screen never flashes "empty". */
   ready: boolean;
   error: string | null;
-  add: (input: { title: string; body: string; tag: MemoryTag; imageUri?: string | null }) => Promise<void>;
-  update: (id: string, patch: Partial<Pick<Memory, 'title' | 'body' | 'tag' | 'imageUri'>>) => Promise<void>;
+  add: (input: {
+    title: string;
+    body: string;
+    tag: MemoryTag;
+    imageUri?: string | null;
+    favorite?: boolean;
+    customTags?: string[];
+  }) => Promise<void>;
+  update: (
+    id: string,
+    patch: Partial<Pick<Memory, 'title' | 'body' | 'tag' | 'imageUri' | 'favorite' | 'customTags'>>,
+  ) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  /** One tap from the list: a heart on the card, without opening the memory. */
+  toggleFavorite: (id: string, favorite: boolean) => Promise<void>;
+  /** Replaces a memory's tags from the list, without opening it. */
+  setTags: (id: string, tags: string[]) => Promise<void>;
   refresh: () => Promise<void>;
 }
 
@@ -96,6 +112,24 @@ export function useMemories(memorialId: string | null): UseMemoriesResult {
     [load],
   );
 
+  const toggleFavorite = useCallback<UseMemoriesResult['toggleFavorite']>(
+    async (id, favorite) => {
+      await ensureMemoriesReady();
+      await setMemoryFavorite(await getDb(), id, favorite);
+      await load();
+    },
+    [load],
+  );
+
+  const setTags = useCallback<UseMemoriesResult['setTags']>(
+    async (id, tags) => {
+      await ensureMemoriesReady();
+      await setMemoryTags(await getDb(), id, tags);
+      await load();
+    },
+    [load],
+  );
+
   const remove = useCallback<UseMemoriesResult['remove']>(
     async (id) => {
       await ensureMemoriesReady();
@@ -105,5 +139,5 @@ export function useMemories(memorialId: string | null): UseMemoriesResult {
     [load],
   );
 
-  return { memories, ready, error, add, update, remove, refresh };
+  return { memories, ready, error, add, update, remove, toggleFavorite, setTags, refresh };
 }

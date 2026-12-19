@@ -1,16 +1,20 @@
 import { format, parseISO } from 'date-fns';
 import { ar } from 'date-fns/locale';
-import {Image, Text, View} from 'react-native';
+import { Heart } from 'lucide-react-native';
+import {Image, Pressable, Text, View} from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
 import { MEMORY_TAGS, type Memory } from '../store/types';
-import {themedStyles, fonts} from '../theme';
+import {themedStyles, colors, fonts} from '../theme';
+import { tapFeedback } from '../utils/haptics';
 import { Card } from './Card';
 import { PressableScale } from './PressableScale';
 
 interface MemoryCardProps {
   memory: Memory;
   onPress: () => void;
+  /** Marks the memory from the list, without opening it. */
+  onToggleFavorite?: (next: boolean) => void;
 }
 
 function formatMemoryDate(iso: string): string {
@@ -19,8 +23,10 @@ function formatMemoryDate(iso: string): string {
   return format(parsed, 'd MMMM yyyy', { locale: ar });
 }
 
-export function MemoryCard({ memory, onPress }: MemoryCardProps) {
+export function MemoryCard({ memory, onPress, onToggleFavorite }: MemoryCardProps) {
   const format = useDigits();
+  const favorite = memory.favorite === true;
+  const tags = memory.customTags ?? [];
   return (
     <PressableScale
       onPress={onPress}
@@ -33,13 +39,44 @@ export function MemoryCard({ memory, onPress }: MemoryCardProps) {
           <Text style={styles.title} numberOfLines={2}>
             {memory.title || 'ذكرى'}
           </Text>
-          <Text style={styles.date}>{format(formatMemoryDate(memory.createdAt))}</Text>
+          <View style={styles.headerSide}>
+            {onToggleFavorite ? (
+              <Pressable
+                onPress={() => {
+                  tapFeedback();
+                  onToggleFavorite(!favorite);
+                }}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityState={{ selected: favorite }}
+                accessibilityLabel={favorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+              >
+                <Heart
+                  size={17}
+                  color={favorite ? colors.accent : colors.textMuted}
+                  fill={favorite ? colors.accent : 'transparent'}
+                  strokeWidth={1.9}
+                />
+              </Pressable>
+            ) : null}
+            <Text style={styles.date}>{format(formatMemoryDate(memory.createdAt))}</Text>
+          </View>
         </View>
 
         {memory.tag && memory.tag !== 'other' ? (
           <Text style={styles.tag}>
             {MEMORY_TAGS.find((item) => item.key === memory.tag)?.label ?? ''}
           </Text>
+        ) : null}
+
+        {tags.length > 0 ? (
+          <View style={styles.tags}>
+            {tags.map((tag) => (
+              <Text key={tag} style={styles.customTag}>
+                {tag}
+              </Text>
+            ))}
+          </View>
         ) : null}
 
         {memory.imageUri ? (
@@ -63,6 +100,11 @@ const styles = themedStyles((c) => ({
     alignItems: 'baseline',
     justifyContent: 'space-between',
     gap: 10,
+  },
+  headerSide: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   title: {
     flex: 1,
@@ -91,6 +133,24 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.accentSoft,
     borderRadius: 999,
     paddingHorizontal: 10,
+    paddingVertical: 2,
+    overflow: 'hidden',
+    writingDirection: 'rtl',
+  },
+  tags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    justifyContent: 'flex-start',
+  },
+  customTag: {
+    fontFamily: fonts.medium,
+    fontSize: 10.5,
+    lineHeight: 16,
+    color: c.textSecondary,
+    backgroundColor: c.tile,
+    borderRadius: 999,
+    paddingHorizontal: 9,
     paddingVertical: 2,
     overflow: 'hidden',
     writingDirection: 'rtl',

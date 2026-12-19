@@ -13,7 +13,8 @@
  * created_at < ?`) rather than wrapping the column in `substr()` or `date()`,
  * which would stop SQLite using the index on (memorial_id, created_at).
  */
-export const MEMORY_COLUMNS = 'id, memorial_id, title, body, tag, image_uri, created_at';
+export const MEMORY_COLUMNS =
+  'id, memorial_id, title, body, tag, image_uri, favorite, created_at';
 
 export const SELECT_MEMORY_BY_ID = `SELECT ${MEMORY_COLUMNS} FROM memories WHERE id = ?`;
 
@@ -37,17 +38,28 @@ export const SELECT_MEMORY_ID_BY_NATURAL_KEY = `SELECT id FROM memories
   WHERE memorial_id = ? AND created_at = ? AND title = ?`;
 
 export const INSERT_MEMORY = `INSERT INTO memories
-  (id, memorial_id, title, body, tag, image_uri, created_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?)`;
+  (id, memorial_id, title, body, tag, image_uri, favorite, created_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
 
 /** The same insert, but a row that already exists is left alone. */
 export const INSERT_MEMORY_IF_ABSENT = `INSERT OR IGNORE INTO memories
-  (id, memorial_id, title, body, tag, image_uri, created_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?)`;
+  (id, memorial_id, title, body, tag, image_uri, favorite, created_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
 
 export const UPDATE_MEMORY = `UPDATE memories
-  SET title = ?, body = ?, tag = ?, image_uri = ?
+  SET title = ?, body = ?, tag = ?, image_uri = ?, favorite = ?
   WHERE id = ?`;
+
+export const UPDATE_MEMORY_FAVORITE = `UPDATE memories SET favorite = ? WHERE id = ?`;
+
+/** Every tag of one memorial's memories, in one read rather than one per row. */
+export const SELECT_MEMORY_TAGS_FOR_MEMORIAL = `SELECT t.memory_id, t.tag
+  FROM memory_tags t JOIN memories m ON m.id = t.memory_id
+  WHERE m.memorial_id = ?
+  ORDER BY t.tag ASC`;
+export const SELECT_ALL_MEMORY_TAGS = `SELECT memory_id, tag FROM memory_tags ORDER BY tag ASC`;
+export const INSERT_MEMORY_TAG = `INSERT OR REPLACE INTO memory_tags (memory_id, tag) VALUES (?, ?)`;
+export const DELETE_MEMORY_TAGS = `DELETE FROM memory_tags WHERE memory_id = ?`;
 
 export const DELETE_MEMORY = `DELETE FROM memories WHERE id = ?`;
 export const DELETE_MEMORIES_FOR_MEMORIAL = `DELETE FROM memories WHERE memorial_id = ?`;

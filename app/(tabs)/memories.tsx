@@ -1,4 +1,4 @@
-import { Lock, NotebookPen, Plus, Search } from 'lucide-react-native';
+import { BookOpen, Lock, NotebookPen, Plus, Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import {FlatList, Platform, Text, TextInput, View, type TextStyle} from 'react-native';
 
@@ -13,6 +13,7 @@ import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { UnsentLetterCard } from '../../src/components/UnsentLetterCard';
 import { useMemories } from '../../src/hooks/useMemories';
+import { useActiveMemorial } from '../../src/store/useMemorialStore';
 import { useMemorialStore } from '../../src/store/useMemorialStore';
 import type { Letter, Memory, MemoryTag } from '../../src/store/types';
 import {themedStyles, colors, fonts, radii} from '../../src/theme';
@@ -25,6 +26,9 @@ import {
   monthLabel,
   searchMemories,
 } from '../../src/utils/memorySearch';
+import { allTagsOf, hasTag } from '../../src/utils/memoryTags';
+import { exportMemoryBook } from '../../src/utils/memoryBook';
+import { filterByYear, sortByDate, yearsOf } from '../../src/utils/memoryTimeline';
 
 type Mode = 'memories' | 'letters';
 
@@ -43,6 +47,15 @@ export default function MemoriesScreen() {
 
   const [mode, setMode] = useState<Mode>('memories');
   const [query, setQuery] = useState('');
+  // The list narrows by what the user kept closest and by their own tags.
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [tagFilter, setTagFilter] = useState<string | null>(null);
+  // Browsing by date: which year, and which end of the timeline to start from.
+  const [yearFilter, setYearFilter] = useState<number | null>(null);
+  const [oldestFirst, setOldestFirst] = useState(false);
+  // The memory book: what the PDF said when it came back.
+  const [exporting, setExporting] = useState(false);
+  const [bookNote, setBookNote] = useState<string | null>(null);
   const format = useDigits();
   const [memoryModal, setMemoryModal] = useState(false);
   const [letterModal, setLetterModal] = useState(false);
@@ -74,10 +87,49 @@ export default function MemoriesScreen() {
     add: addMemory,
     update: updateMemory,
     remove: removeMemory,
+    toggleFavorite: toggleMemoryFavorite,
   } = useMemories(activeMemorialId);
-  // The search runs on the folded text, so «فاطمه» finds «فاطمة».
-  const visibleMemories = useMemo(() => searchMemories(memories, query), [memories, query]);
+  // The chips narrow the list first; the search then runs on the folded text,
+  // so «فاطمه» finds «فاطمة».
+  const filteredMemories = useMemo(
+    () =>
+      filterByYear(
+        memories.filter(
+          (memory) =>
+            (!favoritesOnly || memory.favorite === true) &&
+            (!tagFilter || hasTag(memory, tagFilter)),
+        ),
+        yearFilter,
+      ),
+    [memories, favoritesOnly, tagFilter, yearFilter],
+  );
+  const visibleMemories = useMemo(
+    () => sortByDate(searchMemories(filteredMemories, query), oldestFirst ? 'oldest' : 'newest'),
+    [filteredMemories, query, oldestFirst],
+  );
+  const availableTags = useMemo(() => allTagsOf(memories), [memories]);
+  const availableYears = useMemo(() => yearsOf(memories), [memories]);
   const searching = query.trim().length > 0;
+  const filtering = favoritesOnly || tagFilter !== null;
+
+  const memorial = useActiveMemorial();
+  const userName = useMemorialStore((state) => state.user?.name ?? '');
+
+  const handleExportBook = async () => {
+    tapFeedback();
+    setExporting(true);
+    setBookNote(null);
+    const result = await exportMemoryBook({
+      memorial,
+      // What the user is looking at, filters and all.
+      memories: visibleMemories,
+      userName,
+      printedOn: format(new Date().toLocaleDateString('ar-EG')),
+      format,
+    });
+    setExporting(false);
+    setBookNote(result.message);
+  };
 
   const letters = useMemo(
     () => allLetters.filter((letter) => letter.memorialId === activeMemorialId),
@@ -100,6 +152,8 @@ export default function MemoriesScreen() {
     body: string;
     tag: MemoryTag;
     imageUri?: string | null;
+    favorite?: boolean;
+    customTags?: string[];
   }) => {
     try {
       if (editingMemory) await updateMemory(editingMemory.id, input);
@@ -178,6 +232,7 @@ export default function MemoriesScreen() {
                     setEditingMemory(item as Memory);
                     setMemoryModal(true);
                   }}
+                  onToggleFavorite={(next) => void toggleMemoryFavorite((item as Memory).id, next)}
                 />
               </View>
             ) : (
@@ -206,6 +261,67 @@ export default function MemoriesScreen() {
                   />
                 ))}
               </View>
+              {mode === 'memories' && memories.length > 0 ? (
+                <View style={styles.filters}>
+                  <Chip
+                    label="الكل"
+                    compact
+                    selected={!filtering}
+                    onPress={() => {
+                      setFavoritesOnly(false);
+                      setTagFilter(null);
+                      setYearFilter(null);
+                    }}
+                  />
+                  <Chip
+                    label="المفضلة"
+                    compact
+                    selected={favoritesOnly}
+                    onPress={() => setFavoritesOnly((current) => !current)}
+                  />
+                  {availableYears.map((year) => (
+                    <Chip
+                      key={year}
+                      label={format(year)}
+                      compact
+                      selected={yearFilter === year}
+                      onPress={() => setYearFilter((current) => (current === year ? null : year))}
+                    />
+                  ))}
+                  <Chip
+                    label={oldestFirst ? 'الأقدم أولاً' : 'الأحدث أولاً'}
+                    compact
+                    selected={oldestFirst}
+                    onPress={() => setOldestFirst((current) => !current)}
+                  />
+                  {availableTags.map((tag) => (
+                    <Chip
+                      key={tag}
+                      label={tag}
+                      compact
+                      selected={tagFilter === tag}
+                      onPress={() => setTagFilter((current) => (current === tag ? null : tag))}
+                    />
+                  ))}
+                </View>
+              ) : null}
+              {mode === 'memories' && memories.length > 0 ? (
+                <View>
+                  <PressableScale
+                    onPress={() => void handleExportBook()}
+                    haptic
+                    accessibilityRole="button"
+                    accessibilityLabel="صدّر دفتر الذكريات PDF"
+                    style={styles.bookRow}
+                  >
+                    <BookOpen size={15} color={colors.primary} strokeWidth={1.9} />
+                    <Text style={styles.bookLabel}>
+                      {exporting ? 'جارٍ تجهيز الدفتر…' : 'صدّر دفتر الذكريات PDF'}
+                    </Text>
+                  </PressableScale>
+                  {bookNote ? <Text style={styles.bookNote}>{bookNote}</Text> : null}
+                </View>
+              ) : null}
               {mode === 'memories' && memories.length > 0 ? (
                 <View style={styles.search}>
                   <Search size={16} color={colors.textMuted} strokeWidth={1.8} />
@@ -243,11 +359,19 @@ export default function MemoriesScreen() {
                 <NotebookPen size={20} color={colors.primary} strokeWidth={1.8} />
               </View>
               <Text style={styles.emptyTitle}>
-                {mode === 'memories' ? 'لا توجد ذكريات بعد' : 'لا توجد رسائل بعد'}
+                {mode === 'memories'
+                  ? memories.length > 0 && filtering
+                    ? favoritesOnly
+                      ? 'لا شيء في المفضلة بعد'
+                      : 'لا توجد ذكرى بهذا الوسم'
+                    : 'لا توجد ذكريات بعد'
+                  : 'لا توجد رسائل بعد'}
               </Text>
               <Text style={styles.emptyHint}>
                 {mode === 'memories'
-                  ? 'اكتب موقفاً، أو صفة، أو دعاءً تحب أن يبقى. اضغط زر الإضافة للبدء.'
+                  ? memories.length > 0 && filtering
+                    ? 'اضغط «الكل» لعرض كل الذكريات من تاني.'
+                    : 'اكتب موقفاً، أو صفة، أو دعاءً تحب أن يبقى. اضغط زر الإضافة للبدء.'
                   : 'اكتب ما لم تستطع قوله. الرسالة تبقى على جهازك، ولا تُرسَل إلى أحد.'}
               </Text>
             </Card>
@@ -313,6 +437,39 @@ const styles = themedStyles((c) => ({
     writingDirection: 'rtl',
     marginBottom: 6,
     marginTop: 6,
+  },
+  bookRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 8,
+    paddingHorizontal: 14,
+    height: 38,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+  },
+  bookLabel: {
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    lineHeight: 20,
+    color: c.primary,
+    writingDirection: 'rtl',
+  },
+  bookNote: {
+    marginTop: 6,
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    lineHeight: 18,
+    color: c.textMuted,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  filters: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   search: {
     flexDirection: 'row',

@@ -236,6 +236,8 @@ async function run(): Promise<void> {
       'نص',
       'other',
       null,
+      // favorite: not marked; the row is only here for its date.
+      0,
       createdAt,
     );
   }

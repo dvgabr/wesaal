@@ -7,14 +7,19 @@ import {
   DELETE_ALL_MEMORIES,
   DELETE_MEMORIES_FOR_MEMORIAL,
   DELETE_MEMORY,
+  DELETE_MEMORY_TAGS,
   INSERT_MEMORY,
   INSERT_MEMORY_IF_ABSENT,
+  INSERT_MEMORY_TAG,
   SELECT_ALL_MEMORIES,
+  SELECT_ALL_MEMORY_TAGS,
   SELECT_MEMORIES_FOR_MEMORIAL,
   SELECT_MEMORIES_IN_RANGE,
   SELECT_MEMORY_BY_ID,
   SELECT_MEMORY_ID_BY_NATURAL_KEY,
+  SELECT_MEMORY_TAGS_FOR_MEMORIAL,
   UPDATE_MEMORY,
+  UPDATE_MEMORY_FAVORITE,
 } from './queries';
 
 /**
@@ -31,8 +36,11 @@ export type MemoryRow = {
   body: string;
   tag: string;
   image_uri: string | null;
+  favorite: number;
   created_at: string;
 };
+
+export type MemoryTagRow = { memory_id: string; tag: string };
 
 const TAGS: MemoryTag[] = ['moment', 'advice', 'food', 'photo', 'other'];
 
@@ -46,15 +54,38 @@ export function rowToMemory(row: MemoryRow): Memory {
     body: row.body,
     tag,
     imageUri: row.image_uri,
+    favorite: row.favorite === 1,
+    customTags: [],
     createdAt: row.created_at,
   };
+}
+
+/**
+ * The tags of a set of memories, hung on the rows they belong to.
+ *
+ * One read for the whole list, so a screen never asks the database once per
+ * card. A memory with no tags keeps an empty list rather than no field, so a
+ * screen can map over it without a guard.
+ */
+function attachTags(memories: Memory[], rows: MemoryTagRow[]): Memory[] {
+  if (rows.length === 0) return memories;
+  const byMemory = new Map<string, string[]>();
+  for (const row of rows) {
+    byMemory.set(row.memory_id, [...(byMemory.get(row.memory_id) ?? []), row.tag]);
+  }
+  return memories.map((memory) => ({
+    ...memory,
+    customTags: byMemory.get(memory.id) ?? [],
+  }));
 }
 
 function createMemoryId(): string {
   return `mem_item_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function bindMemory(memory: Memory): [string, string, string, string, string, string | null, string] {
+function bindMemory(
+  memory: Memory,
+): [string, string, string, string, string, string | null, number, string] {
   return [
     memory.id,
     memory.memorialId,
@@ -62,6 +93,7 @@ function bindMemory(memory: Memory): [string, string, string, string, string, st
     memory.body,
     memory.tag,
     memory.imageUri ?? null,
+    memory.favorite ? 1 : 0,
     memory.createdAt,
   ];
 }
@@ -71,12 +103,14 @@ export async function listMemoriesForMemorial(
   memorialId: string,
 ): Promise<Memory[]> {
   const rows = await db.getAllAsync<MemoryRow>(SELECT_MEMORIES_FOR_MEMORIAL, memorialId);
-  return rows.map(rowToMemory);
+  const tags = await db.getAllAsync<MemoryTagRow>(SELECT_MEMORY_TAGS_FOR_MEMORIAL, memorialId);
+  return attachTags(rows.map(rowToMemory), tags);
 }
 
 export async function listAllMemories(db: SQLiteDatabase): Promise<Memory[]> {
   const rows = await db.getAllAsync<MemoryRow>(SELECT_ALL_MEMORIES);
-  return rows.map(rowToMemory);
+  const tags = await db.getAllAsync<MemoryTagRow>(SELECT_ALL_MEMORY_TAGS);
+  return attachTags(rows.map(rowToMemory), tags);
 }
 
 /** A closed range, newest first: `from` inclusive, `to` exclusive. */
@@ -99,7 +133,35 @@ export async function countMemoriesForMemorial(
 
 export async function getMemory(db: SQLiteDatabase, id: string): Promise<Memory | null> {
   const row = await db.getFirstAsync<MemoryRow>(SELECT_MEMORY_BY_ID, id);
-  return row ? rowToMemory(row) : null;
+  if (!row) return null;
+  const tags = await db.getAllAsync<MemoryTagRow>(
+    'SELECT memory_id, tag FROM memory_tags WHERE memory_id = ? ORDER BY tag ASC',
+    id,
+  );
+  return attachTags([rowToMemory(row)], tags)[0] ?? null;
+}
+
+/** Replaces a memory's tags with exactly this list. */
+export async function setMemoryTags(
+  db: SQLiteDatabase,
+  id: string,
+  tags: string[],
+): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(DELETE_MEMORY_TAGS, id);
+    for (const tag of tags) {
+      await db.runAsync(INSERT_MEMORY_TAG, id, tag);
+    }
+  });
+}
+
+/** Marks one memory as a favourite, or takes the mark off. */
+export async function setMemoryFavorite(
+  db: SQLiteDatabase,
+  id: string,
+  favorite: boolean,
+): Promise<void> {
+  await db.runAsync(UPDATE_MEMORY_FAVORITE, favorite ? 1 : 0, id);
 }
 
 export async function addMemory(
@@ -110,6 +172,8 @@ export async function addMemory(
     body: string;
     tag?: MemoryTag;
     imageUri?: string | null;
+    favorite?: boolean;
+    customTags?: string[];
   },
 ): Promise<Memory> {
   const memory: Memory = {
@@ -119,16 +183,23 @@ export async function addMemory(
     body: input.body.trim(),
     tag: input.tag ?? 'other',
     imageUri: input.imageUri ?? null,
+    favorite: input.favorite === true,
+    customTags: input.customTags ?? [],
     createdAt: new Date().toISOString(),
   };
-  await db.runAsync(INSERT_MEMORY, ...bindMemory(memory));
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(INSERT_MEMORY, ...bindMemory(memory));
+    for (const tag of memory.customTags ?? []) {
+      await db.runAsync(INSERT_MEMORY_TAG, memory.id, tag);
+    }
+  });
   return memory;
 }
 
 export async function updateMemory(
   db: SQLiteDatabase,
   id: string,
-  patch: Partial<Pick<Memory, 'title' | 'body' | 'tag' | 'imageUri'>>,
+  patch: Partial<Pick<Memory, 'title' | 'body' | 'tag' | 'imageUri' | 'favorite' | 'customTags'>>,
 ): Promise<void> {
   const current = await getMemory(db, id);
   if (!current) return;
@@ -138,7 +209,17 @@ export async function updateMemory(
     title: patch.title !== undefined ? patch.title.trim() : current.title,
     body: patch.body !== undefined ? patch.body.trim() : current.body,
   };
-  await db.runAsync(UPDATE_MEMORY, next.title, next.body, next.tag, next.imageUri ?? null, next.id);
+  await db.runAsync(
+    UPDATE_MEMORY,
+    next.title,
+    next.body,
+    next.tag,
+    next.imageUri ?? null,
+    next.favorite ? 1 : 0,
+    next.id,
+  );
+  // The tags are their own rows: only touched when the caller sent them.
+  if (patch.customTags !== undefined) await setMemoryTags(db, id, patch.customTags);
 }
 
 export async function deleteMemory(db: SQLiteDatabase, id: string): Promise<void> {
@@ -163,6 +244,9 @@ export async function replaceAllMemories(db: SQLiteDatabase, memories: Memory[])
     await db.runAsync(DELETE_ALL_MEMORIES);
     for (const memory of memories) {
       await db.runAsync(INSERT_MEMORY, ...bindMemory(memory));
+      for (const tag of memory.customTags ?? []) {
+        await db.runAsync(INSERT_MEMORY_TAG, memory.id, tag);
+      }
     }
   });
   return memories.length;

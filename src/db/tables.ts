@@ -6,6 +6,7 @@
  */
 export const USER_TABLES = [
   'memories',
+  'memory_tags',
   'letters',
   'sadaqah',
   'tasbih',
