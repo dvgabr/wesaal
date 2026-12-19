@@ -1,6 +1,6 @@
-import { Lock, NotebookPen, Plus } from 'lucide-react-native';
+import { Lock, NotebookPen, Plus, Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import {FlatList, Text, View} from 'react-native';
+import {FlatList, Platform, Text, TextInput, View, type TextStyle} from 'react-native';
 
 import { Card } from '../../src/components/Card';
 import { Chip } from '../../src/components/Chip';
@@ -18,6 +18,12 @@ import type { Letter, Memory, MemoryTag } from '../../src/store/types';
 import {themedStyles, colors, fonts, radii} from '../../src/theme';
 import { confirmScreenUnlock } from '../../src/utils/biometrics';
 import { tapFeedback } from '../../src/utils/haptics';
+import {
+  memorySearchLine,
+  monthKey,
+  monthLabel,
+  searchMemories,
+} from '../../src/utils/memorySearch';
 
 type Mode = 'memories' | 'letters';
 
@@ -35,6 +41,7 @@ export default function MemoriesScreen() {
   const deleteLetter = useMemorialStore((state) => state.deleteLetter);
 
   const [mode, setMode] = useState<Mode>('memories');
+  const [query, setQuery] = useState('');
   const [memoryModal, setMemoryModal] = useState(false);
   const [letterModal, setLetterModal] = useState(false);
   const [editingMemory, setEditingMemory] = useState<Memory | null>(null);
@@ -66,6 +73,10 @@ export default function MemoriesScreen() {
     update: updateMemory,
     remove: removeMemory,
   } = useMemories(activeMemorialId);
+  // The search runs on the folded text, so «فاطمه» finds «فاطمة».
+  const visibleMemories = useMemo(() => searchMemories(memories, query), [memories, query]);
+  const searching = query.trim().length > 0;
+
   const letters = useMemo(
     () => allLetters.filter((letter) => letter.memorialId === activeMemorialId),
     [allLetters, activeMemorialId],
@@ -150,17 +161,23 @@ export default function MemoriesScreen() {
     <Screen>
       <View style={styles.body}>
         <FlatList
-          data={mode === 'memories' ? memories : letters}
+          data={mode === 'memories' ? visibleMemories : letters}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) =>
+          renderItem={({ item, index }) =>
             mode === 'memories' ? (
-              <MemoryCard
-                memory={item as Memory}
-                onPress={() => {
-                  setEditingMemory(item as Memory);
-                  setMemoryModal(true);
-                }}
-              />
+              <View>
+                {monthKey((item as Memory).createdAt) !==
+                (index > 0 ? monthKey((visibleMemories[index - 1] as Memory).createdAt) : '') ? (
+                  <Text style={styles.monthHeader}>{monthLabel((item as Memory).createdAt)}</Text>
+                ) : null}
+                <MemoryCard
+                  memory={item as Memory}
+                  onPress={() => {
+                    setEditingMemory(item as Memory);
+                    setMemoryModal(true);
+                  }}
+                />
+              </View>
             ) : (
               <UnsentLetterCard
                 letter={item as Letter}
@@ -187,6 +204,22 @@ export default function MemoriesScreen() {
                   />
                 ))}
               </View>
+              {mode === 'memories' && memories.length > 0 ? (
+                <View style={styles.search}>
+                  <Search size={16} color={colors.textMuted} strokeWidth={1.8} />
+                  <TextInput
+                    value={query}
+                    onChangeText={setQuery}
+                    placeholder="دوّر في الذكريات"
+                    placeholderTextColor={colors.textMuted}
+                    textAlign="right"
+                    style={[styles.searchInput, Platform.OS === 'web' ? styles.webInput : null]}
+                  />
+                </View>
+              ) : null}
+              {mode === 'memories' && searching ? (
+                <Text style={styles.searchLine}>{memorySearchLine(visibleMemories.length, query)}</Text>
+              ) : null}
             </View>
           }
           ListEmptyComponent={
@@ -269,6 +302,45 @@ export default function MemoriesScreen() {
 }
 
 const styles = themedStyles((c) => ({
+  monthHeader: {
+    textAlign: 'right',
+    fontFamily: fonts.semibold,
+    fontSize: 12,
+    lineHeight: 20,
+    color: c.textMuted,
+    writingDirection: 'rtl',
+    marginBottom: 6,
+    marginTop: 6,
+  },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: c.surface,
+    borderWidth: 1,
+    borderColor: c.border,
+    borderRadius: radii.pill,
+    paddingHorizontal: 14,
+    height: 44,
+  },
+  searchInput: {
+    flex: 1,
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    color: c.text,
+    writingDirection: 'rtl',
+  },
+  webInput: {
+    outlineStyle: 'none',
+  } as unknown as TextStyle,
+  searchLine: {
+    textAlign: 'right',
+    fontFamily: fonts.medium,
+    fontSize: 11.5,
+    lineHeight: 18,
+    color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
   lockScreen: { flex: 1, paddingHorizontal: 20, paddingTop: 18 },
   lockWrap: { flex: 1, justifyContent: 'center' },
   lockCard: { gap: 10, alignItems: 'center' },

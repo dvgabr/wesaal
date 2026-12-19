@@ -253,6 +253,13 @@ src/
   fields (`dailyReminder`, `customLine`) travel in the backup; a file from
   before they existed restores with the reminder off and no line, which is what
   that install was doing.
+- **Finding a memory again.** The memories list groups itself by month («ديسمبر
+  2026» over that month's cards) and has a search box. The search folds Arabic
+  to one shape before comparing, so «فاطمه» finds «فاطمة», «على» finds «علي»
+  and «احمد» finds «أحمد», and it looks in the title, the words and the tag
+  (`src/utils/memorySearch.ts`, tested without a device). A search says how many
+  it found — «3 ذكريات فيها «عيد»», or «مفيش ذكرى فيها «عيد»» — instead of leaving
+  an empty list to be interpreted.
 - **Photos in the backup, and the nudge.** The encrypted file used to carry the
   words and drop the pictures. Now each memory's photo travels with it, base64
   next to the memory id, and a restore writes the bytes into the app's own

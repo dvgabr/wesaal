@@ -44,6 +44,14 @@ import {
   photoPlanLine,
   planPhotoBackup,
 } from '../src/utils/photoBackup';
+import {
+  memoryMatches,
+  memorySearchLine,
+  monthKey,
+  monthLabel,
+  normalizeArabic,
+  searchMemories,
+} from '../src/utils/memorySearch';
 import { dayCountLabel, dayCountPhrase } from '../src/utils/remembrance';
 import {
   ANNIVERSARY_LEAD_DAYS,
@@ -612,6 +620,39 @@ check(
 );
 check('the nudge names the gap', backupNudgeLine(new Date('2026-11-09T09:00:00').toISOString(), now).includes('40 يوم'), backupNudgeLine(new Date('2026-11-09T09:00:00').toISOString(), now));
 check('a fresh backup has nothing to say', backupNudgeLine(new Date('2026-12-18T09:00:00').toISOString(), now) === '');
+
+// ── Searching the memories, and the month they belong to ──────────────────
+const memoriesFixture = [
+  { title: 'صوته في صباح العيد', body: 'كان يفتح النافذة قبل الفجر.', tag: 'moment', createdAt: '2026-12-04T10:00:00.000Z' },
+  { title: 'وصية فاطمة', body: 'صلي على النبي كل يوم.', tag: 'advice', createdAt: '2026-12-19T10:00:00.000Z' },
+  { title: 'كوب الشاي', body: 'بعد صلاة العصر، على النافذة.', tag: 'food', createdAt: '2026-11-02T10:00:00.000Z' },
+];
+
+check('diacritics are folded away', normalizeArabic('صَوْتُهُ') === 'صوته', normalizeArabic('صَوْتُهُ'));
+check('an alef is an alef however it is written', normalizeArabic('أحمد') === normalizeArabic('احمد'));
+check('a ta marbuta reads as a ha', normalizeArabic('فاطمة') === normalizeArabic('فاطمه'));
+check('an alef maqsura reads as a ya', normalizeArabic('على') === normalizeArabic('علي'));
+check('a doubled space is one space', normalizeArabic('  صوته   في ') === 'صوته في');
+
+check('a word in the title is found', memoryMatches(memoriesFixture[0]!, 'العيد') === true);
+check('a word in the body is found', memoryMatches(memoriesFixture[1]!, 'النبي') === true);
+check('the loose spelling still finds it', memoryMatches(memoriesFixture[1]!, 'فاطمه') === true);
+check('a word that is not there is not found', memoryMatches(memoriesFixture[2]!, 'عيد') === false);
+check('an empty query keeps everything', searchMemories(memoriesFixture, '   ').length === 3);
+check(
+  'the search keeps the order it was given',
+  searchMemories(memoriesFixture, 'عيد').map((m) => m.title).join('|') === memoriesFixture[0]!.title,
+  searchMemories(memoriesFixture, 'عيد').map((m) => m.title).join('|'),
+);
+
+check('a month is read from the memory itself', monthKey('2026-12-04T10:00:00.000Z') === '2026-12', monthKey('2026-12-04T10:00:00.000Z'));
+check('the month has a name in Arabic', /^(نوفمبر|ديسمبر) 2026$/.test(monthLabel('2026-12-04T10:00:00.000Z')), monthLabel('2026-12-04T10:00:00.000Z'));
+check('a broken date has no month', monthKey('not a date') === '' && monthLabel('not a date') === '');
+check('one match is said in the singular', memorySearchLine(1, 'عيد') === 'ذكرى واحدة فيها «عيد»', memorySearchLine(1, 'عيد'));
+check('two take the dual', memorySearchLine(2, 'عيد') === 'ذكرتان فيهما «عيد»');
+check('a few take the plural', memorySearchLine(3, 'عيد') === '3 ذكريات فيها «عيد»');
+check('nothing found is said plainly', memorySearchLine(0, 'عيد') === 'مفيش ذكرى فيها «عيد»');
+check('no query says nothing', memorySearchLine(3, '  ') === '');
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log('FAIL:', failure);
