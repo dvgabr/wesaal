@@ -2,7 +2,7 @@ import { Check, Moon, Palette as PaletteIcon, Sun, type LucideIcon } from 'lucid
 import { StyleSheet, Text, View } from 'react-native';
 
 import { PressableScale } from '../PressableScale';
-import { SettingsSection } from './SettingsUI';
+import { SettingsSection, SettingsSwitchRow } from './SettingsUI';
 import { useMemorialStore } from '../../store/useMemorialStore';
 import {
   colors,
@@ -44,6 +44,8 @@ const OPTIONS: ThemeOption[] = [
 export function AppearanceSection() {
   const theme = useMemorialStore((state) => state.theme);
   const setTheme = useMemorialStore((state) => state.setTheme);
+  const arabicDigits = useMemorialStore((state) => state.arabicDigits);
+  const setArabicDigits = useMemorialStore((state) => state.setArabicDigits);
 
   return (
     <SettingsSection
@@ -51,6 +53,14 @@ export function AppearanceSection() {
       title="المظهر"
       hint="اختر الألوان التي تريح عينك. الهوية الفاتحة هي الأصل."
     >
+      <SettingsSwitchRow
+        title="أرقام عربية (٠١٢٣)"
+        hint="العدّاد والسبحة وسجل الصدقات تظهر بأرقام ٠١٢٣ بدل 0123. الأرقام المخزّنة تفضل زي ما هي."
+        value={arabicDigits}
+        onValueChange={setArabicDigits}
+        accessibilityLabel="أرقام عربية"
+      />
+
       <View style={styles.options}>
         {OPTIONS.map((option) => {
           const active = theme === option.key;

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { TASBIH_SHORT } from '../data/duas';
 import {themedStyles, colors, fonts} from '../theme';
+import { useDigits } from '../hooks/useDigits';
 import { formatNumber } from '../utils/text';
 import { Card } from './Card';
 import { IconButton } from './IconButton';
@@ -16,6 +17,7 @@ interface TasbihCardProps {
 }
 
 export function TasbihCard({ session, overall, onTap, onReset }: TasbihCardProps) {
+  const format = useDigits();
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
@@ -40,7 +42,7 @@ export function TasbihCard({ session, overall, onTap, onReset }: TasbihCardProps
             <View style={styles.circle}>
               <Text style={styles.dhikr}>{TASBIH_SHORT}</Text>
               <Text style={styles.count} numberOfLines={1} adjustsFontSizeToFit>
-                {formatNumber(session)}
+                {format(formatNumber(session))}
               </Text>
               <Text style={styles.tapHint}>اضغط للتسبيح</Text>
             </View>
@@ -51,14 +53,14 @@ export function TasbihCard({ session, overall, onTap, onReset }: TasbihCardProps
       <View style={styles.stats}>
         <View style={styles.stat}>
           <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
-            {formatNumber(session)}
+            {format(formatNumber(session))}
           </Text>
           <Text style={styles.statLabel}>هذه الجلسة</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.stat}>
           <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
-            {formatNumber(overall)}
+            {format(formatNumber(overall))}
           </Text>
           <Text style={styles.statLabel}>الإجمالي</Text>
         </View>

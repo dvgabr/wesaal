@@ -50,6 +50,8 @@ export interface BackupState {
   photos?: BackupPhoto[];
   /** When the user last made a backup; absent from older files. */
   lastBackupAt?: string | null;
+  /** Arabic-Indic digits on screen; absent from older files, where it was off. */
+  arabicDigits?: boolean;
   /** Memorial id -> local days (yyyy-mm-dd). Optional in older files. */
   remembranceDays: Record<string, string[]>;
 }
@@ -336,6 +338,7 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
         remembranceDays,
         photos: readPhotos(state.photos),
         lastBackupAt: isString(state.lastBackupAt) ? state.lastBackupAt : null,
+        arabicDigits: state.arabicDigits === true,
       },
     },
   };

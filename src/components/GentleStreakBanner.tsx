@@ -1,5 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useDigits } from '../hooks/useDigits';
+
 import {themedStyles, fonts, radii} from '../theme';
 import { dayCountPhrase } from '../utils/remembrance';
 import { Card } from './Card';
@@ -16,6 +18,7 @@ interface GentleStreakBannerProps {
  * zero with a warning: a quiet month simply reads as a quiet month.
  */
 export function GentleStreakBanner({ name, days, month }: GentleStreakBannerProps) {
+  const format = useDigits();
   const empty = days === 0;
 
   return (
@@ -26,11 +29,11 @@ export function GentleStreakBanner({ name, days, month }: GentleStreakBannerProp
           <Text style={styles.value}>
             {empty
               ? `لم تسجّل تذكّرًا لـ${name} في ${month} بعد. لا شيء يفوتك.`
-              : `تذكّرت ${name} ${dayCountPhrase(days)} هذا الشهر`}
+              : format(`تذكّرت ${name} ${dayCountPhrase(days)} هذا الشهر`)}
           </Text>
         </View>
         <View style={[styles.counter, empty && styles.counterEmpty]}>
-          <Text style={[styles.count, empty && styles.countEmpty]}>{days}</Text>
+          <Text style={[styles.count, empty && styles.countEmpty]}>{format(days)}</Text>
         </View>
       </View>
       <Text style={styles.hint}>

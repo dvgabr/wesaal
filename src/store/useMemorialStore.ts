@@ -57,6 +57,8 @@ export interface MemorialState {
   lastOpenedAt: string | null;
   /** When the user last made an encrypted backup; null until they do. */
   lastBackupAt: string | null;
+  /** Show figures as ٠١٢٣ rather than 0123. Display only; nothing is stored differently. */
+  arabicDigits: boolean;
   /** Memorial id -> local days (yyyy-mm-dd) on which something was done for them. */
   remembranceDays: Record<string, string[]>;
 
@@ -82,6 +84,7 @@ export interface MemorialState {
   noteRemembrance: () => void;
   markOpened: () => void;
   markBackupDone: () => void;
+  setArabicDigits: (arabicDigits: boolean) => void;
   restoreFromBackup: (payload: unknown) => Promise<{ ok: boolean; errors: string[] }>;
   exportPayload: () => Promise<BackupPayload>;
   resetEverything: () => void;
@@ -125,6 +128,7 @@ const emptyState = {
   recentMessageIds: [] as string[],
   lastOpenedAt: null as string | null,
   lastBackupAt: null as string | null,
+  arabicDigits: false,
   remembranceDays: {} as Record<string, string[]>,
 };
 
@@ -344,6 +348,8 @@ export const useMemorialStore = create<MemorialState>()(
 
       markBackupDone: () => set({ lastBackupAt: new Date().toISOString() }),
 
+      setArabicDigits: (arabicDigits) => set({ arabicDigits }),
+
       exportPayload: async () => {
         const state = get();
         // Memories live in SQLite now, so the file is built from the database
@@ -380,6 +386,7 @@ export const useMemorialStore = create<MemorialState>()(
             remembranceDays: state.remembranceDays,
             photos,
             lastBackupAt: state.lastBackupAt,
+            arabicDigits: state.arabicDigits,
           },
         } as BackupPayload;
       },
@@ -416,6 +423,7 @@ export const useMemorialStore = create<MemorialState>()(
           theme: result.value.state.theme,
           lastOpenedAt: result.value.state.lastOpenedAt,
           lastBackupAt: result.value.state.lastBackupAt ?? null,
+          arabicDigits: result.value.state.arabicDigits ?? false,
           remembranceDays: result.value.state.remembranceDays,
         });
         return { ok: true, errors: [] };

@@ -52,6 +52,8 @@ import {
   normalizeArabic,
   searchMemories,
 } from '../src/utils/memorySearch';
+import { formatAmount } from '../src/utils/sadaqah';
+import { formatDigits, toArabicDigits, toWesternDigits } from '../src/utils/digits';
 import { dayCountLabel, dayCountPhrase } from '../src/utils/remembrance';
 import {
   ANNIVERSARY_LEAD_DAYS,
@@ -653,6 +655,15 @@ check('two take the dual', memorySearchLine(2, 'عيد') === 'ذكرتان في�
 check('a few take the plural', memorySearchLine(3, 'عيد') === '3 ذكريات فيها «عيد»');
 check('nothing found is said plainly', memorySearchLine(0, 'عيد') === 'مفيش ذكرى فيها «عيد»');
 check('no query says nothing', memorySearchLine(3, '  ') === '');
+
+// ── Arabic-Indic digits on screen ─────────────────────────────────────────
+check('every digit has its twin', toArabicDigits('0123456789') === '٠١٢٣٤٥٦٧٨٩', toArabicDigits('0123456789'));
+check('a number becomes its Arabic form', formatDigits(150, true) === '١٥٠', formatDigits(150, true));
+check('the same number stays Western when the setting is off', formatDigits(150, false) === '150');
+check('an amount keeps its currency', formatDigits(formatAmount(150), true) === '١٥٠ ج.م', formatDigits(formatAmount(150), true));
+check('letters and punctuation are untouched', toArabicDigits('150 ج.م') === '١٥٠ ج.م');
+check('a date goes there and back unchanged', toWesternDigits(toArabicDigits('2026-12-19')) === '2026-12-19');
+check('the app never shows a Western digit when the setting is on', !/[0-9]/.test(formatDigits('2026-12-19', true)));
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log('FAIL:', failure);

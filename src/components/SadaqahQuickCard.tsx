@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahKind } from '../store/types';
 import { themedStyles, colors, fonts, radii } from '../theme';
 import { tapFeedback } from '../utils/haptics';
+import { useDigits } from '../hooks/useDigits';
 import { sadaqahTotals, formatAmount } from '../utils/sadaqah';
 import { Card } from './Card';
 import { PressableScale } from './PressableScale';
@@ -37,6 +38,7 @@ interface SadaqahQuickCardProps {
  * quick add here appears there immediately, and nothing is counted twice.
  */
 export function SadaqahQuickCard({ entries, onAdd, onOpenLog }: SadaqahQuickCardProps) {
+  const format = useDigits();
   const totals = sadaqahTotals(entries);
   const [note, setNote] = useState<string | null>(null);
   const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -81,7 +83,7 @@ export function SadaqahQuickCard({ entries, onAdd, onOpenLog }: SadaqahQuickCard
           return (
             <View key={kind.key} style={styles.totalCell}>
               <Icon size={15} color={colors.primary} strokeWidth={1.8} />
-              <Text style={styles.totalValue}>{totals.counts[kind.key]}</Text>
+              <Text style={styles.totalValue}>{format(totals.counts[kind.key])}</Text>
               <Text style={styles.totalLabel}>{kind.label}</Text>
             </View>
           );
@@ -91,8 +93,8 @@ export function SadaqahQuickCard({ entries, onAdd, onOpenLog }: SadaqahQuickCard
       {totals.juz > 0 || totals.amount > 0 ? (
         <Text style={styles.juz}>
           {[
-            totals.juz > 0 ? `أجزاء مقروءة: ${totals.juz}` : null,
-            totals.amount > 0 ? `إجمالي المبالغ: ${formatAmount(totals.amount)}` : null,
+            totals.juz > 0 ? `أجزاء مقروءة: ${format(totals.juz)}` : null,
+            totals.amount > 0 ? `إجمالي المبالغ: ${format(formatAmount(totals.amount))}` : null,
           ]
             .filter(Boolean)
             .join(' · ')}
@@ -125,7 +127,7 @@ export function SadaqahQuickCard({ entries, onAdd, onOpenLog }: SadaqahQuickCard
         {note ??
           (totals.total === 0
             ? 'لم تسجّل شيئًا بعد. صدقة صغيرة تكفي للبدء.'
-            : `الإجمالي ${totals.total}، وكلها محفوظة في سجل الصدقات.`)}
+            : `الإجمالي ${format(totals.total)}، وكلها محفوظة في سجل الصدقات.`)}
       </Text>
     </Card>
   );

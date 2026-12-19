@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {Text, View} from 'react-native';
 
+import { useDigits } from '../hooks/useDigits';
 import {themedStyles, fonts} from '../theme';
 import { getElapsedBreakdown } from '../utils/time';
 
@@ -32,6 +33,7 @@ function valueFontSize(value: number): number {
 }
 
 export function ElapsedGrid({ dateOfDeath }: ElapsedGridProps) {
+  const format = useDigits();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -64,7 +66,7 @@ export function ElapsedGrid({ dateOfDeath }: ElapsedGridProps) {
                 adjustsFontSizeToFit
                 minimumFontScale={0.62}
               >
-                {formatCellValue(cell.value)}
+                {format(formatCellValue(cell.value))}
               </Text>
               <Text style={styles.label}>{cell.label}</Text>
             </View>

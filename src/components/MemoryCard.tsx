@@ -2,6 +2,7 @@ import { format, parseISO } from 'date-fns';
 import { ar } from 'date-fns/locale';
 import {Image, Text, View} from 'react-native';
 
+import { useDigits } from '../hooks/useDigits';
 import { MEMORY_TAGS, type Memory } from '../store/types';
 import {themedStyles, fonts} from '../theme';
 import { Card } from './Card';
@@ -19,6 +20,7 @@ function formatMemoryDate(iso: string): string {
 }
 
 export function MemoryCard({ memory, onPress }: MemoryCardProps) {
+  const format = useDigits();
   return (
     <PressableScale
       onPress={onPress}
@@ -31,7 +33,7 @@ export function MemoryCard({ memory, onPress }: MemoryCardProps) {
           <Text style={styles.title} numberOfLines={2}>
             {memory.title || 'ذكرى'}
           </Text>
-          <Text style={styles.date}>{formatMemoryDate(memory.createdAt)}</Text>
+          <Text style={styles.date}>{format(formatMemoryDate(memory.createdAt))}</Text>
         </View>
 
         {memory.tag && memory.tag !== 'other' ? (

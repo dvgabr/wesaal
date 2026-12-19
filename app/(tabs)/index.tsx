@@ -31,6 +31,7 @@ import { deletionMessage } from '../../src/utils/memorialCopy';
 import { countMemoriesOf, deleteMemoriesOf } from '../../src/utils/memorialDeletion';
 import { dayCountLabel, daysThisMonth, monthName } from '../../src/utils/remembrance';
 import { calendarDaysBetween, parseDeathDate } from '../../src/utils/time';
+import { formatDigits } from '../../src/utils/digits';
 
 export default function HomeScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
@@ -69,9 +70,12 @@ export default function HomeScreen() {
 
   const remembranceDays = useMemorialStore((state) => state.remembranceDays);
 
+  const arabicDigits = useMemorialStore((state) => state.arabicDigits);
+  const digits = (value: string | number) => formatDigits(value, arabicDigits);
+
   const passingDate = parseDeathDate(memorial?.dateOfDeath);
-  const passingLabel = passingDate ? format(passingDate, 'd MMMM yyyy', { locale: ar }) : '';
-  const hijriLabel = passingDate ? `${formatHijri(passingDate)} هـ` : '';
+  const passingLabel = digits(passingDate ? format(passingDate, 'd MMMM yyyy', { locale: ar }) : '');
+  const hijriLabel = digits(passingDate ? `${formatHijri(passingDate)} هـ` : '');
   const anniversary = passingDate ? getNextHijriAnniversary(passingDate) : null;
   const nearAnniversary = anniversary !== null && anniversary.daysAway <= 7;
   const rememberedThisMonth = memorial
@@ -258,7 +262,7 @@ export default function HomeScreen() {
                 <Text style={[styles.badgeText, anniversary.daysAway === 0 && styles.badgeTextToday]}>
                   {anniversary.daysAway === 0
                     ? 'ذكرى الرحيل اليوم'
-                    : `ذكرى الرحيل بعد ${dayCountLabel(anniversary.daysAway)}`}
+                    : `ذكرى الرحيل بعد ${digits(dayCountLabel(anniversary.daysAway))}`}
                 </Text>
               </View>
             ) : null}

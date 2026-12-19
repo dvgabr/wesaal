@@ -253,6 +253,12 @@ src/
   fields (`dailyReminder`, `customLine`) travel in the backup; a file from
   before they existed restores with the reminder off and no line, which is what
   that install was doing.
+- **Arabic-Indic digits.** «أرقام عربية (٠١٢٣)» in the appearance section switches
+  the figures on screen — the elapsed counter, the tasbih, the giving counts,
+  amounts and the month line — to ٠١٢٣. It is display only: everything is
+  computed and stored as an ordinary number, and the form fields still take
+  either script (`src/utils/digits.ts`). A backup carries the choice; a file
+  from before it restores with it off, which is what that install was showing.
 - **Finding a memory again.** The memories list groups itself by month («ديسمبر
   2026» over that month's cards) and has a search box. The search folds Arabic
   to one shape before comparing, so «فاطمه» finds «فاطمة», «على» finds «علي»

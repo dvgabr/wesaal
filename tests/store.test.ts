@@ -352,6 +352,13 @@ check(
   oldFile.ok && (oldFile.value.state.photos?.length ?? 0) === 0 && (oldFile.value.state.lastBackupAt ?? null) === null,
 );
 
+const withDigits = JSON.parse(JSON.stringify(validPayload));
+withDigits.state.arabicDigits = true;
+const digitFile = validateBackupPayload(withDigits);
+check('the digits choice travels in the file', digitFile.ok && digitFile.value.state.arabicDigits === true);
+const oldDigits = validateBackupPayload(JSON.parse(JSON.stringify(validPayload)));
+check('a file from before the choice restores with it off', oldDigits.ok && oldDigits.value.state.arabicDigits === false);
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log('FAIL:', failure);
 if (failures.length > 0) process.exit(1);

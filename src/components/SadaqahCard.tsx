@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahKind } from '../store/types';
+import { useDigits } from '../hooks/useDigits';
 import {
   formatAmount,
   givingSummary,
@@ -65,6 +66,7 @@ function formatDay(iso: string): string {
  * an entry made in either place is the same entry.
  */
 export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
+  const format = useDigits();
   const totals = sadaqahTotals(entries);
   const counts = SADAQAH_KINDS.map((kind) => ({ ...kind, count: totals.counts[kind.key] }));
   // What this month holds, next to what the whole log holds: the log is a
@@ -120,7 +122,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
             return (
               <View key={item.key} style={styles.summaryCell}>
                 <Icon size={16} color={colors.primary} strokeWidth={1.8} />
-                <Text style={styles.summaryValue}>{item.count}</Text>
+                <Text style={styles.summaryValue}>{format(item.count)}</Text>
                 <Text style={styles.summaryLabel}>{item.label}</Text>
               </View>
             );
@@ -129,8 +131,8 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
         {totals.juz > 0 || totals.amount > 0 ? (
           <Text style={styles.juz}>
             {[
-              totals.juz > 0 ? `أجزاء مقروءة: ${totals.juz}` : null,
-              totals.amount > 0 ? `إجمالي المبالغ: ${formatAmount(totals.amount)}` : null,
+              totals.juz > 0 ? `أجزاء مقروءة: ${format(totals.juz)}` : null,
+              totals.amount > 0 ? `إجمالي المبالغ: ${format(formatAmount(totals.amount))}` : null,
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -246,7 +248,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
           const label = SADAQAH_KINDS.find((item) => item.key === entry.kind)?.label ?? '';
           const detail = [
             entry.juz ? `${entry.juz} ${entry.juz === 1 ? 'جزء' : 'أجزاء'}` : null,
-            entry.amount ? formatAmount(entry.amount) : null,
+            entry.amount ? format(formatAmount(entry.amount)) : null,
           ]
             .filter(Boolean)
             .join(' · ');
@@ -257,7 +259,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
               </View>
               <View style={styles.entryBody}>
                 <Text style={styles.entryTitle}>{detail ? `${label} · ${detail}` : label}</Text>
-                <Text style={styles.entryDate}>{formatDay(entry.createdAt)}</Text>
+                <Text style={styles.entryDate}>{format(formatDay(entry.createdAt))}</Text>
                 {entry.note ? <Text style={styles.entryNote}>{entry.note}</Text> : null}
               </View>
               <PressableScale

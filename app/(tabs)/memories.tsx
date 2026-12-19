@@ -18,6 +18,7 @@ import type { Letter, Memory, MemoryTag } from '../../src/store/types';
 import {themedStyles, colors, fonts, radii} from '../../src/theme';
 import { confirmScreenUnlock } from '../../src/utils/biometrics';
 import { tapFeedback } from '../../src/utils/haptics';
+import { useDigits } from '../../src/hooks/useDigits';
 import {
   memorySearchLine,
   monthKey,
@@ -42,6 +43,7 @@ export default function MemoriesScreen() {
 
   const [mode, setMode] = useState<Mode>('memories');
   const [query, setQuery] = useState('');
+  const format = useDigits();
   const [memoryModal, setMemoryModal] = useState(false);
   const [letterModal, setLetterModal] = useState(false);
   const [editingMemory, setEditingMemory] = useState<Memory | null>(null);
@@ -168,7 +170,7 @@ export default function MemoriesScreen() {
               <View>
                 {monthKey((item as Memory).createdAt) !==
                 (index > 0 ? monthKey((visibleMemories[index - 1] as Memory).createdAt) : '') ? (
-                  <Text style={styles.monthHeader}>{monthLabel((item as Memory).createdAt)}</Text>
+                  <Text style={styles.monthHeader}>{format(monthLabel((item as Memory).createdAt))}</Text>
                 ) : null}
                 <MemoryCard
                   memory={item as Memory}
@@ -218,7 +220,7 @@ export default function MemoriesScreen() {
                 </View>
               ) : null}
               {mode === 'memories' && searching ? (
-                <Text style={styles.searchLine}>{memorySearchLine(visibleMemories.length, query)}</Text>
+                <Text style={styles.searchLine}>{format(memorySearchLine(visibleMemories.length, query))}</Text>
               ) : null}
             </View>
           }
