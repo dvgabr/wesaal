@@ -25,6 +25,7 @@ import { Field } from './Field';
 import { IconButton } from './IconButton';
 import { PressableScale } from './PressableScale';
 import { PrimaryButton } from './PrimaryButton';
+import { VoiceNote } from './VoiceNote';
 
 interface MemoryModalProps {
   visible: boolean;
@@ -37,6 +38,8 @@ interface MemoryModalProps {
     imageUri?: string | null;
     favorite?: boolean;
     customTags?: string[];
+    audioUri?: string | null;
+    audioMs?: number | null;
   }) => void;
   onDelete: (id: string) => void;
 }
@@ -50,6 +53,10 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
   const [favorite, setFavorite] = useState(false);
   const [tags, setTags] = useState<string[]>([]);
   const [tagDraft, setTagDraft] = useState('');
+  const [audio, setAudio] = useState<{ uri: string | null; durationMs: number | null }>({
+    uri: null,
+    durationMs: null,
+  });
 
   useEffect(() => {
     if (!visible) return;
@@ -60,6 +67,7 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
     setFavorite(memory?.favorite === true);
     setTags(normalizeTags(memory?.customTags ?? []));
     setTagDraft('');
+    setAudio({ uri: memory?.audioUri ?? null, durationMs: memory?.audioMs ?? null });
   }, [visible, memory]);
 
   const addTag = () => {
@@ -169,8 +177,10 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                         accessibilityLabel={`إزالة وسم ${entry}`}
                         style={styles.tagPill}
                       >
-                        <Text style={styles.tagPillText}>{entry}</Text>
-                        <X size={11} color={colors.textSecondary} strokeWidth={2.2} />
+                        <View style={styles.tagPillRow}>
+                          <Text style={styles.tagPillText}>{entry}</Text>
+                          <X size={11} color={colors.textSecondary} strokeWidth={2.2} />
+                        </View>
                       </PressableScale>
                     ))}
                   </View>
@@ -201,6 +211,12 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                   </View>
                 ) : null}
               </View>
+
+              <VoiceNote
+                uri={audio.uri}
+                durationMs={audio.durationMs}
+                onChange={(next) => setAudio(next)}
+              />
 
               <Pressable
                 onPress={() => {
@@ -261,7 +277,18 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
             <View style={styles.footer}>
               <PrimaryButton
                 label="حفظ الذكرى"
-                onPress={() => onSave({ title, body, tag, imageUri, favorite, customTags: tags })}
+                onPress={() =>
+                  onSave({
+                    title,
+                    body,
+                    tag,
+                    imageUri,
+                    favorite,
+                    customTags: tags,
+                    audioUri: audio.uri,
+                    audioMs: audio.durationMs,
+                  })
+                }
                 disabled={!canSave}
               />
               {memory ? (
@@ -410,13 +437,15 @@ const styles = themedStyles((c) => ({
     writingDirection: 'rtl',
   },
   tagPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
     backgroundColor: c.tile,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
+  },
+  tagPillRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   tagPillText: {
     fontFamily: fonts.medium,

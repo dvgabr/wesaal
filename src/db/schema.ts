@@ -127,6 +127,15 @@ export const MIGRATIONS: Migration[] = [
       )`,
     ],
   },
+  {
+    version: 5,
+    statements: [
+      // A voice note is one file on the device and two facts about it: where it
+      // is, and how long it runs.
+      `ALTER TABLE memories ADD COLUMN audio_uri TEXT`,
+      `ALTER TABLE memories ADD COLUMN audio_ms INTEGER`,
+    ],
+  },
 ];
 
 /** The version the app expects after `migrate()` has run. */

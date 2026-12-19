@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { BookOpen, Lock, NotebookPen, Plus, Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import {FlatList, Platform, Text, TextInput, View, type TextStyle} from 'react-native';
@@ -57,9 +58,11 @@ export default function MemoriesScreen() {
   const [exporting, setExporting] = useState(false);
   const [bookNote, setBookNote] = useState<string | null>(null);
   const format = useDigits();
+  const router = useRouter();
   const [memoryModal, setMemoryModal] = useState(false);
-  const [letterModal, setLetterModal] = useState(false);
+  // The edit sheet, opened from the pencil on a card.
   const [editingMemory, setEditingMemory] = useState<Memory | null>(null);
+  const [letterModal, setLetterModal] = useState(false);
   const [editingLetter, setEditingLetter] = useState<Letter | null>(null);
   const biometrics = useMemorialStore((state) => state.biometrics);
   const [unlocked, setUnlocked] = useState(false);
@@ -139,7 +142,6 @@ export default function MemoriesScreen() {
   const openNew = () => {
     tapFeedback();
     if (mode === 'memories') {
-      setEditingMemory(null);
       setMemoryModal(true);
     } else {
       setEditingLetter(null);
@@ -156,10 +158,13 @@ export default function MemoriesScreen() {
     customTags?: string[];
   }) => {
     try {
-      if (editingMemory) await updateMemory(editingMemory.id, input);
-      else await addMemory(input);
-      setMemoryModal(false);
-      setEditingMemory(null);
+      if (editingMemory) {
+        await updateMemory(editingMemory.id, input);
+        setEditingMemory(null);
+      } else {
+        await addMemory(input);
+        setMemoryModal(false);
+      }
     } catch {
       // The write failed; the modal stays open with what was typed in it.
       setMemoryModal(true);
@@ -229,10 +234,14 @@ export default function MemoriesScreen() {
                 <MemoryCard
                   memory={item as Memory}
                   onPress={() => {
-                    setEditingMemory(item as Memory);
-                    setMemoryModal(true);
+                    tapFeedback();
+                    router.push({ pathname: '/memory/[id]', params: { id: (item as Memory).id } });
                   }}
                   onToggleFavorite={(next) => void toggleMemoryFavorite((item as Memory).id, next)}
+                  onEdit={() => {
+                    tapFeedback();
+                    setEditingMemory(item as Memory);
+                  }}
                 />
               </View>
             ) : (
@@ -312,12 +321,14 @@ export default function MemoriesScreen() {
                     haptic
                     accessibilityRole="button"
                     accessibilityLabel="صدّر دفتر الذكريات PDF"
-                    style={styles.bookRow}
+                    style={styles.bookPill}
                   >
-                    <BookOpen size={15} color={colors.primary} strokeWidth={1.9} />
-                    <Text style={styles.bookLabel}>
-                      {exporting ? 'جارٍ تجهيز الدفتر…' : 'صدّر دفتر الذكريات PDF'}
-                    </Text>
+                    <View style={styles.bookRow}>
+                      <BookOpen size={15} color={colors.primary} strokeWidth={1.9} />
+                      <Text style={styles.bookLabel} numberOfLines={1}>
+                        {exporting ? 'جارٍ تجهيز الدفتر…' : 'صدّر دفتر الذكريات PDF'}
+                      </Text>
+                    </View>
                   </PressableScale>
                   {bookNote ? <Text style={styles.bookNote}>{bookNote}</Text> : null}
                 </View>
@@ -396,15 +407,22 @@ export default function MemoriesScreen() {
 
       <MemoryModal
         visible={memoryModal}
-        memory={editingMemory}
-        onClose={() => {
-          setMemoryModal(false);
-          setEditingMemory(null);
-        }}
+        memory={null}
+        onClose={() => setMemoryModal(false)}
         onSave={(input) => void handleSaveMemory(input)}
         onDelete={(id) => {
           void removeMemory(id);
           setMemoryModal(false);
+        }}
+      />
+
+      <MemoryModal
+        visible={editingMemory !== null}
+        memory={editingMemory}
+        onClose={() => setEditingMemory(null)}
+        onSave={(input) => void handleSaveMemory(input)}
+        onDelete={(id) => {
+          void removeMemory(id);
           setEditingMemory(null);
         }}
       />
@@ -438,22 +456,27 @@ const styles = themedStyles((c) => ({
     marginBottom: 6,
     marginTop: 6,
   },
-  bookRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  bookPill: {
     alignSelf: 'flex-start',
-    gap: 8,
     paddingHorizontal: 14,
-    height: 38,
+    paddingVertical: 9,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: c.border,
     backgroundColor: c.surface,
   },
+  bookRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   bookLabel: {
+    // One line, beside the icon: a wrapped label was pushing the icon above
+    // the text inside the pill.
+    flexShrink: 1,
     fontFamily: fonts.medium,
     fontSize: 12,
-    lineHeight: 20,
+    lineHeight: 18,
     color: c.primary,
     writingDirection: 'rtl',
   },

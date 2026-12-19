@@ -14,7 +14,7 @@
  * which would stop SQLite using the index on (memorial_id, created_at).
  */
 export const MEMORY_COLUMNS =
-  'id, memorial_id, title, body, tag, image_uri, favorite, created_at';
+  'id, memorial_id, title, body, tag, image_uri, favorite, audio_uri, audio_ms, created_at';
 
 export const SELECT_MEMORY_BY_ID = `SELECT ${MEMORY_COLUMNS} FROM memories WHERE id = ?`;
 
@@ -38,16 +38,16 @@ export const SELECT_MEMORY_ID_BY_NATURAL_KEY = `SELECT id FROM memories
   WHERE memorial_id = ? AND created_at = ? AND title = ?`;
 
 export const INSERT_MEMORY = `INSERT INTO memories
-  (id, memorial_id, title, body, tag, image_uri, favorite, created_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+  (id, memorial_id, title, body, tag, image_uri, favorite, audio_uri, audio_ms, created_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 /** The same insert, but a row that already exists is left alone. */
 export const INSERT_MEMORY_IF_ABSENT = `INSERT OR IGNORE INTO memories
-  (id, memorial_id, title, body, tag, image_uri, favorite, created_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+  (id, memorial_id, title, body, tag, image_uri, favorite, audio_uri, audio_ms, created_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 export const UPDATE_MEMORY = `UPDATE memories
-  SET title = ?, body = ?, tag = ?, image_uri = ?, favorite = ?
+  SET title = ?, body = ?, tag = ?, image_uri = ?, favorite = ?, audio_uri = ?, audio_ms = ?
   WHERE id = ?`;
 
 export const UPDATE_MEMORY_FAVORITE = `UPDATE memories SET favorite = ? WHERE id = ?`;

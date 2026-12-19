@@ -37,6 +37,8 @@ export type MemoryRow = {
   tag: string;
   image_uri: string | null;
   favorite: number;
+  audio_uri: string | null;
+  audio_ms: number | null;
   created_at: string;
 };
 
@@ -56,6 +58,8 @@ export function rowToMemory(row: MemoryRow): Memory {
     imageUri: row.image_uri,
     favorite: row.favorite === 1,
     customTags: [],
+    audioUri: row.audio_uri,
+    audioMs: row.audio_ms,
     createdAt: row.created_at,
   };
 }
@@ -85,7 +89,7 @@ function createMemoryId(): string {
 
 function bindMemory(
   memory: Memory,
-): [string, string, string, string, string, string | null, number, string] {
+): [string, string, string, string, string, string | null, number, string | null, number | null, string] {
   return [
     memory.id,
     memory.memorialId,
@@ -94,6 +98,8 @@ function bindMemory(
     memory.tag,
     memory.imageUri ?? null,
     memory.favorite ? 1 : 0,
+    memory.audioUri ?? null,
+    memory.audioMs ?? null,
     memory.createdAt,
   ];
 }
@@ -174,6 +180,8 @@ export async function addMemory(
     imageUri?: string | null;
     favorite?: boolean;
     customTags?: string[];
+    audioUri?: string | null;
+    audioMs?: number | null;
   },
 ): Promise<Memory> {
   const memory: Memory = {
@@ -185,6 +193,8 @@ export async function addMemory(
     imageUri: input.imageUri ?? null,
     favorite: input.favorite === true,
     customTags: input.customTags ?? [],
+    audioUri: input.audioUri ?? null,
+    audioMs: input.audioMs ?? null,
     createdAt: new Date().toISOString(),
   };
   await db.withTransactionAsync(async () => {
@@ -199,7 +209,12 @@ export async function addMemory(
 export async function updateMemory(
   db: SQLiteDatabase,
   id: string,
-  patch: Partial<Pick<Memory, 'title' | 'body' | 'tag' | 'imageUri' | 'favorite' | 'customTags'>>,
+  patch: Partial<
+    Pick<
+      Memory,
+      'title' | 'body' | 'tag' | 'imageUri' | 'favorite' | 'customTags' | 'audioUri' | 'audioMs'
+    >
+  >,
 ): Promise<void> {
   const current = await getMemory(db, id);
   if (!current) return;
@@ -216,6 +231,8 @@ export async function updateMemory(
     next.tag,
     next.imageUri ?? null,
     next.favorite ? 1 : 0,
+    next.audioUri ?? null,
+    next.audioMs ?? null,
     next.id,
   );
   // The tags are their own rows: only touched when the caller sent them.

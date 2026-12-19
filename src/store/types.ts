@@ -29,6 +29,9 @@ export interface Memory {
   favorite?: boolean;
   /** The user's own words for this memory, on top of the fixed category. */
   customTags?: string[];
+  /** A voice note kept with the memory: the file on this device, and its length. */
+  audioUri?: string | null;
+  audioMs?: number | null;
 }
 
 export interface Letter {

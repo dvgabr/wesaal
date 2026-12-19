@@ -113,6 +113,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="settings" />
             <Stack.Screen name="memorials" />
+            <Stack.Screen name="memory/[id]" />
             <Stack.Screen name="backup" />
             <Stack.Screen name="about" />
             <Stack.Screen name="help" />

@@ -1,6 +1,6 @@
 import { format, parseISO } from 'date-fns';
 import { ar } from 'date-fns/locale';
-import { Heart } from 'lucide-react-native';
+import { Heart, Pencil } from 'lucide-react-native';
 import {Image, Pressable, Text, View} from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
@@ -9,12 +9,15 @@ import {themedStyles, colors, fonts} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { Card } from './Card';
 import { PressableScale } from './PressableScale';
+import { VoicePlayback } from './VoicePlayback';
 
 interface MemoryCardProps {
   memory: Memory;
   onPress: () => void;
   /** Marks the memory from the list, without opening it. */
   onToggleFavorite?: (next: boolean) => void;
+  /** Opens the edit sheet from the list, without opening the memory. */
+  onEdit?: () => void;
 }
 
 function formatMemoryDate(iso: string): string {
@@ -23,7 +26,7 @@ function formatMemoryDate(iso: string): string {
   return format(parsed, 'd MMMM yyyy', { locale: ar });
 }
 
-export function MemoryCard({ memory, onPress, onToggleFavorite }: MemoryCardProps) {
+export function MemoryCard({ memory, onPress, onToggleFavorite, onEdit }: MemoryCardProps) {
   const format = useDigits();
   const favorite = memory.favorite === true;
   const tags = memory.customTags ?? [];
@@ -35,11 +38,10 @@ export function MemoryCard({ memory, onPress, onToggleFavorite }: MemoryCardProp
       accessibilityLabel={memory.title || 'ذكرى'}
     >
       <Card style={styles.card}>
-        <View style={styles.header}>
-          <Text style={styles.title} numberOfLines={2}>
-            {memory.title || 'ذكرى'}
-          </Text>
-          <View style={styles.headerSide}>
+        <View style={styles.topRow}>
+          {/* The two actions sit at the top right, on the title's own line,
+              icons only; the card itself still opens the memory. */}
+          <View style={styles.actions}>
             {onToggleFavorite ? (
               <Pressable
                 onPress={() => {
@@ -59,8 +61,26 @@ export function MemoryCard({ memory, onPress, onToggleFavorite }: MemoryCardProp
                 />
               </Pressable>
             ) : null}
-            <Text style={styles.date}>{format(formatMemoryDate(memory.createdAt))}</Text>
+            {onEdit ? (
+              <Pressable
+                onPress={() => {
+                  tapFeedback();
+                  onEdit();
+                }}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="تعديل الذكرى"
+              >
+                <Pencil size={16} color={colors.textMuted} strokeWidth={1.9} />
+              </Pressable>
+            ) : null}
           </View>
+
+          <Text style={styles.title} numberOfLines={2}>
+            {memory.title || 'ذكرى'}
+          </Text>
+
+          <Text style={styles.date}>{format(formatMemoryDate(memory.createdAt))}</Text>
         </View>
 
         {memory.tag && memory.tag !== 'other' ? (
@@ -86,6 +106,10 @@ export function MemoryCard({ memory, onPress, onToggleFavorite }: MemoryCardProp
         <Text style={styles.body} numberOfLines={4}>
           {memory.body}
         </Text>
+
+        {memory.audioUri ? (
+          <VoicePlayback uri={memory.audioUri} durationMs={memory.audioMs ?? null} />
+        ) : null}
       </Card>
     </PressableScale>
   );
@@ -95,16 +119,15 @@ const styles = themedStyles((c) => ({
   card: {
     gap: 10,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  headerSide: {
+  topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
   title: {
     flex: 1,

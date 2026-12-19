@@ -20,9 +20,24 @@ const check = (name: string, condition: boolean, detail = '') => {
 };
 
 const layout = readFileSync('app/_layout.tsx', 'utf8');
-const screens = readdirSync('app')
-  .filter((file) => file.endsWith('.tsx') && file !== '_layout.tsx')
-  .map((file) => file.replace(/\.tsx$/, ''));
+
+/** Every screen file under app/, at any depth, as the name the layout uses. */
+function routeFiles(dir = 'app', prefix = ''): string[] {
+  const routes: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      // A group like (tabs) is declared once, as the group itself.
+      if (/^\(.+\)$/.test(entry.name)) continue;
+      routes.push(...routeFiles(`${dir}/${entry.name}`, `${prefix}${entry.name}/`));
+      continue;
+    }
+    if (!entry.name.endsWith('.tsx') || entry.name === '_layout.tsx') continue;
+    routes.push(`${prefix}${entry.name.replace(/\.tsx$/, '')}`);
+  }
+  return routes;
+}
+
+const screens = routeFiles();
 
 const declared = new Set(
   [...(layout.match(/<Stack\.Screen name="([^"]+)"/g) ?? [])].map((line) => line.split('"')[1]),

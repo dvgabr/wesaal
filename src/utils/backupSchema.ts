@@ -205,6 +205,10 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
           // Photos are never part of a backup; a stale local path is dropped.
           imageUri: null,
           favorite: entry.favorite === true,
+          // A recording is a file on the device, like a photo: a path from
+          // another phone would point at nothing.
+          audioUri: null,
+          audioMs: null,
           // The user's own tags travel with the words; a file from before them
           // restores with none rather than with a broken list.
           customTags: Array.isArray(entry.customTags)

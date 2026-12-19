@@ -238,6 +238,9 @@ async function run(): Promise<void> {
       null,
       // favorite: not marked; the row is only here for its date.
       0,
+      // and no voice note.
+      null,
+      null,
       createdAt,
     );
   }

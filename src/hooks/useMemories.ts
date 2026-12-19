@@ -6,10 +6,12 @@ import {
   addMemory as addMemoryRow,
   deleteMemory as deleteMemoryRow,
   listMemoriesForMemorial,
+  getMemory,
   setMemoryFavorite,
   setMemoryTags,
   updateMemory as updateMemoryRow,
 } from '../db/repositories';
+import { removeAudioFile } from '../utils/audio';
 import { useMemorialStore } from '../store/useMemorialStore';
 import type { Memory, MemoryTag } from '../store/types';
 
@@ -25,10 +27,17 @@ export interface UseMemoriesResult {
     imageUri?: string | null;
     favorite?: boolean;
     customTags?: string[];
+    audioUri?: string | null;
+    audioMs?: number | null;
   }) => Promise<void>;
   update: (
     id: string,
-    patch: Partial<Pick<Memory, 'title' | 'body' | 'tag' | 'imageUri' | 'favorite' | 'customTags'>>,
+    patch: Partial<
+      Pick<
+        Memory,
+        'title' | 'body' | 'tag' | 'imageUri' | 'favorite' | 'customTags' | 'audioUri' | 'audioMs'
+      >
+    >,
   ) => Promise<void>;
   remove: (id: string) => Promise<void>;
   /** One tap from the list: a heart on the card, without opening the memory. */
@@ -133,7 +142,11 @@ export function useMemories(memorialId: string | null): UseMemoriesResult {
   const remove = useCallback<UseMemoriesResult['remove']>(
     async (id) => {
       await ensureMemoriesReady();
-      await deleteMemoryRow(await getDb(), id);
+      const db = await getDb();
+      // The recording is a file of its own; the row is only a pointer to it.
+      const existing = await getMemory(db, id);
+      await deleteMemoryRow(db, id);
+      await removeAudioFile(existing?.audioUri);
       await load();
     },
     [load],

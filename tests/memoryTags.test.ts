@@ -19,6 +19,7 @@ import {
 import { validateBackupPayload } from '../src/utils/backupSchema';
 import { MAX_BOOK_PHOTOS, buildMemoryBookHtml } from '../src/utils/memoryBookHtml';
 import { filterByYear, sortByDate, yearsOf } from '../src/utils/memoryTimeline';
+import { MAX_AUDIO_MS, formatDuration } from '../src/utils/audio';
 import type { Memory } from '../src/store/types';
 
 let passed = 0;
@@ -173,6 +174,14 @@ check('a photo goes in when there is one', book.includes('data:image/jpeg;base64
 check('and the person and the date are on the cover', book.includes('دفتر ذكريات فاطمة') && book.includes('19/12/2026'));
 check('the count of memories is written', book.includes('2 ذكريات'));
 check('the book caps how many photos it carries', MAX_BOOK_PHOTOS === 12);
+
+// ── how long a voice note is ─────────────────────────────────────────────
+check('a short note reads m:ss', formatDuration(9_000) === '0:09');
+check('a minute and a quarter reads 1:15', formatDuration(75_000) === '1:15');
+check('the seconds are padded', formatDuration(65_000) === '1:05');
+check('a note never reads a negative time', formatDuration(-5_000) === '0:00');
+check('the digits go through the formatter', formatDuration(75_000, (v) => `[${v}]`) === '[1]:[15]');
+check('the cap is five minutes', MAX_AUDIO_MS === 300_000);
 
 run();
 function run() {
