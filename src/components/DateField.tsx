@@ -5,7 +5,7 @@ import { CalendarDays } from 'lucide-react-native';
 import { createElement, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import {themedStyles, colors, fonts, radii} from '../theme';
+import {themedStyles, colors, fonts, radii, activeTextDirection} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { toDateKey } from '../utils/time';
 
@@ -106,7 +106,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   trigger: {
     minHeight: 52,
@@ -127,7 +127,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     flex: 1,
   },
   placeholder: {

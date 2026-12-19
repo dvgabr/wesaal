@@ -14,10 +14,11 @@ import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { UnsentLetterCard } from '../../src/components/UnsentLetterCard';
 import { useMemories } from '../../src/hooks/useMemories';
+import { useTranslation } from '../../src/i18n/useTranslation';
 import { useActiveMemorial } from '../../src/store/useMemorialStore';
 import { useMemorialStore } from '../../src/store/useMemorialStore';
 import type { Letter, Memory, MemoryTag } from '../../src/store/types';
-import {themedStyles, colors, fonts, radii} from '../../src/theme';
+import {themedStyles, colors, fonts, radii, activeTextDirection} from '../../src/theme';
 import { confirmScreenUnlock } from '../../src/utils/biometrics';
 import { tapFeedback } from '../../src/utils/haptics';
 import { useDigits } from '../../src/hooks/useDigits';
@@ -33,14 +34,15 @@ import { filterByYear, sortByDate, yearsOf } from '../../src/utils/memoryTimelin
 
 type Mode = 'memories' | 'letters';
 
-const MODES: { key: Mode; label: string }[] = [
-  { key: 'memories', label: 'الذكريات' },
-  { key: 'letters', label: 'رسائل لم تُرسَل' },
-];
-
 export default function MemoriesScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
+  const { t } = useTranslation();
+  const MODES: { key: Mode; label: string }[] = [
+    { key: 'memories', label: t('memories.modeMemories') },
+    { key: 'letters', label: t('memories.modeLetters') },
+  ];
+  const language = useMemorialStore((state) => state.language);
   const allLetters = useMemorialStore((state) => state.letters);
   const activeMemorialId = useMemorialStore((state) => state.activeMemorialId);
   const addLetter = useMemorialStore((state) => state.addLetter);
@@ -79,7 +81,7 @@ export default function MemoriesScreen() {
     const ok = await confirmScreenUnlock();
     setChecking(false);
     if (ok) setUnlocked(true);
-    else setLockError('لم يكتمل التحقق. تبقى الذكريات والرسائل مقفلة.');
+    else setLockError(t('memories.lockFailed'));
   };
 
   // Memories come from the database now; letters are still in the store.
@@ -184,29 +186,26 @@ export default function MemoriesScreen() {
   const subtitle =
     mode === 'memories'
       ? memories.length === 0
-        ? 'احفظ ما لا تريد أن تنساه'
-        : `${memories.length} ${memories.length === 1 ? 'ذكرى محفوظة' : 'ذكريات محفوظة'}`
+        ? t('memories.subtitleMemories')
+        : `${memories.length} ${memories.length === 1 ? t('memories.countMemoryOne') : t('memories.countMemoryMany')}`
       : letters.length === 0
-        ? 'ما لم تقله يبقى هنا'
-        : `${letters.length} ${letters.length === 1 ? 'رسالة محفوظة' : 'رسائل محفوظة'}`;
+        ? t('memories.subtitleLetters')
+        : `${letters.length} ${letters.length === 1 ? t('memories.countLetterOne') : t('memories.countLetterMany')}`;
 
   if (locked) {
     return (
       <Screen>
         <View style={styles.lockScreen}>
-          <ScreenHeader title="الذكريات" subtitle="مقفلة على هذا الجهاز" />
+          <ScreenHeader title={t('memories.title')} subtitle={t('memories.lockedSubtitle')} />
           <View style={styles.lockWrap}>
           <Card style={styles.lockCard}>
             <View style={styles.lockIcon}>
               <Lock size={20} color={colors.primary} strokeWidth={1.8} />
             </View>
-            <Text style={styles.lockTitle}>الذكريات والرسائل مقفلة</Text>
-            <Text style={styles.lockBody}>
-              فتحها يحتاج بصمة الجهاز. القفل يحمي الشاشة على هذا الجهاز فقط، ولا يغيّر النسخة
-              الاحتياطية.
-            </Text>
+            <Text style={styles.lockTitle}>{t('memories.lockTitle')}</Text>
+            <Text style={styles.lockBody}>{t('memories.lockBody')}</Text>
             <PrimaryButton
-              label={checking ? 'جارٍ التحقق…' : 'افتح بالبصمة'}
+              label={checking ? t('memories.lockChecking') : t('memories.unlock')}
               onPress={attemptUnlock}
               disabled={checking}
             />
@@ -229,7 +228,7 @@ export default function MemoriesScreen() {
               <View>
                 {monthKey((item as Memory).createdAt) !==
                 (index > 0 ? monthKey((visibleMemories[index - 1] as Memory).createdAt) : '') ? (
-                  <Text style={styles.monthHeader}>{format(monthLabel((item as Memory).createdAt))}</Text>
+                  <Text style={styles.monthHeader}>{format(monthLabel((item as Memory).createdAt, language))}</Text>
                 ) : null}
                 <MemoryCard
                   memory={item as Memory}
@@ -258,7 +257,7 @@ export default function MemoriesScreen() {
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View style={styles.header}>
-              <ScreenHeader title="الذكريات" subtitle={subtitle} />
+              <ScreenHeader title={t('memories.title')} subtitle={subtitle} />
               <View style={styles.modes}>
                 {MODES.map((item) => (
                   <Chip
@@ -273,7 +272,7 @@ export default function MemoriesScreen() {
               {mode === 'memories' && memories.length > 0 ? (
                 <View style={styles.filters}>
                   <Chip
-                    label="الكل"
+                    label={t('memories.all')}
                     compact
                     selected={!filtering}
                     onPress={() => {
@@ -283,7 +282,7 @@ export default function MemoriesScreen() {
                     }}
                   />
                   <Chip
-                    label="المفضلة"
+                    label={t('memories.favorites')}
                     compact
                     selected={favoritesOnly}
                     onPress={() => setFavoritesOnly((current) => !current)}
@@ -298,7 +297,7 @@ export default function MemoriesScreen() {
                     />
                   ))}
                   <Chip
-                    label={oldestFirst ? 'الأقدم أولاً' : 'الأحدث أولاً'}
+                    label={oldestFirst ? t('memories.oldestFirst') : t('memories.newestFirst')}
                     compact
                     selected={oldestFirst}
                     onPress={() => setOldestFirst((current) => !current)}
@@ -320,13 +319,13 @@ export default function MemoriesScreen() {
                     onPress={() => void handleExportBook()}
                     haptic
                     accessibilityRole="button"
-                    accessibilityLabel="صدّر دفتر الذكريات PDF"
+                    accessibilityLabel={t('memories.exportA11y')}
                     style={styles.bookPill}
                   >
                     <View style={styles.bookRow}>
                       <BookOpen size={15} color={colors.primary} strokeWidth={1.9} />
                       <Text style={styles.bookLabel} numberOfLines={1}>
-                        {exporting ? 'جارٍ تجهيز الدفتر…' : 'صدّر دفتر الذكريات PDF'}
+                        {exporting ? t('memories.exporting') : t('memories.export')}
                       </Text>
                     </View>
                   </PressableScale>
@@ -339,7 +338,7 @@ export default function MemoriesScreen() {
                   <TextInput
                     value={query}
                     onChangeText={setQuery}
-                    placeholder="دوّر في الذكريات"
+                    placeholder={t('memories.search')}
                     placeholderTextColor={colors.textMuted}
                     textAlign="right"
                     style={[styles.searchInput, Platform.OS === 'web' ? styles.webInput : null]}
@@ -361,7 +360,7 @@ export default function MemoriesScreen() {
                 <View style={styles.emptyIcon}>
                   <NotebookPen size={20} color={colors.danger} strokeWidth={1.8} />
                 </View>
-                <Text style={styles.emptyTitle}>تعذّر فتح الذكريات</Text>
+                <Text style={styles.emptyTitle}>{t('memories.errorTitle')}</Text>
                 <Text style={styles.emptyHint}>{memoriesError}</Text>
               </Card>
             ) : (
@@ -373,17 +372,17 @@ export default function MemoriesScreen() {
                 {mode === 'memories'
                   ? memories.length > 0 && filtering
                     ? favoritesOnly
-                      ? 'لا شيء في المفضلة بعد'
-                      : 'لا توجد ذكرى بهذا الوسم'
-                    : 'لا توجد ذكريات بعد'
-                  : 'لا توجد رسائل بعد'}
+                      ? t('memories.emptyFavorites')
+                      : t('memories.emptyTag')
+                    : t('memories.emptyMemories')
+                  : t('memories.emptyLetters')}
               </Text>
               <Text style={styles.emptyHint}>
                 {mode === 'memories'
                   ? memories.length > 0 && filtering
-                    ? 'اضغط «الكل» لعرض كل الذكريات من تاني.'
-                    : 'اكتب موقفاً، أو صفة، أو دعاءً تحب أن يبقى. اضغط زر الإضافة للبدء.'
-                  : 'اكتب ما لم تستطع قوله. الرسالة تبقى على جهازك، ولا تُرسَل إلى أحد.'}
+                    ? t('memories.emptyFavoritesHint')
+                    : t('memories.emptyMemoriesHint')
+                  : t('memories.emptyLettersHint')}
               </Text>
             </Card>
             )
@@ -397,7 +396,7 @@ export default function MemoriesScreen() {
           scaleTo={0.94}
           style={styles.fabWrap}
           accessibilityRole="button"
-          accessibilityLabel={mode === 'memories' ? 'إضافة ذكرى' : 'إضافة رسالة'}
+          accessibilityLabel={mode === 'memories' ? t('memories.addMemory') : t('memories.addLetter')}
         >
           <View style={styles.fab}>
             <Plus size={24} color={colors.white} strokeWidth={2.2} />
@@ -452,7 +451,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     marginBottom: 6,
     marginTop: 6,
   },
@@ -478,7 +477,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 18,
     color: c.primary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   bookNote: {
     marginTop: 6,
@@ -487,7 +486,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   filters: {
     flexDirection: 'row',
@@ -510,7 +509,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.regular,
     fontSize: 13,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   webInput: {
     outlineStyle: 'none',
@@ -521,7 +520,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   lockScreen: { flex: 1, paddingHorizontal: 20, paddingTop: 18 },
   lockWrap: { flex: 1, justifyContent: 'center' },
@@ -540,7 +539,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 26,
     color: c.text,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   lockBody: {
     fontFamily: fonts.regular,
@@ -548,7 +547,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 21,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   lockError: {
     fontFamily: fonts.medium,
@@ -556,7 +555,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 19,
     color: c.danger,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   body: { flex: 1 },
   content: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 100 },
@@ -579,7 +578,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   emptyHint: {
     fontFamily: fonts.regular,
@@ -587,7 +586,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 21,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     paddingHorizontal: 16,
   },
   // The floating button sits on the end side of an RTL layout, which is the

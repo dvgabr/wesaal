@@ -12,7 +12,7 @@ import {
   dailyReminderTimes,
   dailyTimesLine,
 } from '../../utils/reminderSchedule';
-import { colors, fonts, themedStyles } from '../../theme';
+import { colors, fonts, themedStyles, activeTextDirection} from '../../theme';
 import {
   getPermissionState,
   getScheduledReminderCount,
@@ -376,7 +376,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   blockHint: {
     textAlign: 'right',
@@ -384,7 +384,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   previewBlock: { gap: 6, backgroundColor: c.tile, borderRadius: 14, padding: 12 },
@@ -394,7 +394,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   timesText: {
     textAlign: 'right',
@@ -402,7 +402,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 24,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   previewText: {
     textAlign: 'right',
@@ -410,7 +410,7 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 28,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   permissionRow: {
     flexDirection: 'row',
@@ -436,7 +436,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   permissionHint: {
     textAlign: 'right',
@@ -444,7 +444,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10,
     lineHeight: 16,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   permissionDot: { width: 8, height: 8, borderRadius: 4 },
   testMessage: {
@@ -453,7 +453,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.primary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   testMessageWarning: { color: c.danger },
   testMessageMuted: { color: c.textMuted },

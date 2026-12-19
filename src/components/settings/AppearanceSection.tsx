@@ -11,8 +11,7 @@ import {
   lightColors,
   nightColors,
   themedStyles,
-  type Palette,
-} from '../../theme';
+  type Palette, activeTextDirection} from '../../theme';
 
 interface ThemeOption {
   key: 'light' | 'night';
@@ -235,7 +234,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 19,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   optionLabelActive: { color: c.primary },
   optionHint: {
@@ -244,7 +243,7 @@ const styles = themedStyles((c) => ({
     fontSize: 9.5,
     lineHeight: 15,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   selectedCheck: {
     width: 20,

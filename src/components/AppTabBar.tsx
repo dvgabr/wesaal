@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { StringKey } from '../i18n/strings';
 import { useTranslation } from '../i18n/useTranslation';
-import {themedStyles, colors, fonts, rtl} from '../theme';
+import {themedStyles, colors, fonts, rtl, activeTextDirection} from '../theme';
 import { PressableScale } from './PressableScale';
 
 const TABS: Record<string, { key: StringKey; icon: LucideIcon; href: string }> = {
@@ -97,7 +97,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 16,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   labelActive: {
     fontFamily: fonts.semibold,

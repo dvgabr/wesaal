@@ -21,7 +21,7 @@ import {
   sadaqahTotals,
   sadaqahTotalsForMonth,
 } from '../utils/sadaqah';
-import {themedStyles, colors, fonts} from '../theme';
+import {themedStyles, colors, fonts, activeTextDirection} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { Card } from './Card';
 import { Field } from './Field';
@@ -287,7 +287,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   summaryRow: { flexDirection: 'row', gap: 8 },
   summaryCell: {
@@ -300,7 +300,7 @@ const styles = themedStyles((c) => ({
   },
   summaryValue: {
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     fontFamily: fonts.bold,
     fontSize: 17,
     lineHeight: 26,
@@ -313,7 +313,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10,
     lineHeight: 16,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   juz: {
     fontFamily: fonts.regular,
@@ -321,7 +321,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   summaryDivider: {
     height: StyleSheet.hairlineWidth,
@@ -334,7 +334,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 19,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   addCard: { gap: 10 },
   addTitle: {
@@ -343,7 +343,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   kinds: { flexDirection: 'row', gap: 8 },
   kindPressable: { flex: 1 },
@@ -363,7 +363,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.primary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   kindLabelIdle: { fontFamily: fonts.medium, color: c.textSecondary },
   detail: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -374,7 +374,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.text,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   detailHint: {
     fontFamily: fonts.regular,
@@ -382,7 +382,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   stepButton: {
@@ -403,7 +403,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 26,
     color: c.primary,
     fontVariant: ['tabular-nums'],
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   saved: {
     fontFamily: fonts.semibold,
@@ -411,7 +411,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 19,
     color: c.primary,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   entry: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
   entryIcon: {
@@ -429,7 +429,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.text,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   entryDate: {
     fontFamily: fonts.regular,
@@ -437,7 +437,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 16,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   entryNote: {
     fontFamily: fonts.regular,
@@ -445,7 +445,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 19,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     marginTop: 2,
   },
   empty: { alignItems: 'center', gap: 6, paddingVertical: 24 },
@@ -455,7 +455,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   emptyHint: {
     fontFamily: fonts.regular,
@@ -463,7 +463,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 21,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     paddingHorizontal: 14,
   },
 }));

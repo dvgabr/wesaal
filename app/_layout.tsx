@@ -21,7 +21,7 @@ import { hydrateStore, useMemorialStore } from '../src/store/useMemorialStore';
 import { colors, rtl, setActiveTheme, themedStyles } from '../src/theme';
 import { setActiveCurrency } from '../src/utils/currency';
 import { configureNotifications } from '../src/utils/notifications';
-import { applyRTL } from '../src/utils/rtl';
+import { applyDirection, applyRTL } from '../src/utils/rtl';
 
 applyRTL();
 configureNotifications();
@@ -42,12 +42,18 @@ export default function RootLayout() {
   const onboardingCompleted = useMemorialStore((state) => state.onboardingCompleted);
   const theme = useMemorialStore((state) => state.theme);
   const currency = useMemorialStore((state) => state.currency);
+  const language = useMemorialStore((state) => state.language);
 
   // The palette is chosen before anything below draws, so a theme change is a
   // re-render of this tree rather than a second source of truth.
   setActiveTheme(theme);
   // Amounts are printed through `formatAmount`, which reads this.
   setActiveCurrency(currency);
+  // Arabic reads right to left and English left to right; the whole tree
+  // follows the document direction, so this is the only place it is set.
+  useEffect(() => {
+    applyDirection(language);
+  }, [language]);
 
   useReminders();
 

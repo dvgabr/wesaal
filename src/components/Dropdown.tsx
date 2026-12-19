@@ -2,7 +2,7 @@ import { Check, ChevronDown } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import {themedStyles, colors, fonts, radii, rtl} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl, activeTextDirection} from '../theme';
 
 export interface DropdownOption {
   value: string;
@@ -104,7 +104,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   field: {
     flexDirection: 'row',
@@ -126,13 +126,13 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   placeholder: {
     fontFamily: fonts.regular,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   chevronOpen: { transform: [{ rotate: '180deg' }] },
   list: {
@@ -160,7 +160,7 @@ const styles = themedStyles((c) => ({
     fontSize: 14,
     lineHeight: 22,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   optionLabelSelected: { fontFamily: fonts.semibold, color: c.primary },
   hint: {
@@ -169,6 +169,6 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

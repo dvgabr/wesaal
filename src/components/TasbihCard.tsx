@@ -2,7 +2,7 @@ import { RotateCcw } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { TASBIH_SHORT } from '../data/duas';
-import {themedStyles, colors, fonts} from '../theme';
+import {themedStyles, colors, fonts, activeTextDirection} from '../theme';
 import { useDigits } from '../hooks/useDigits';
 import { formatNumber } from '../utils/text';
 import { Card } from './Card';
@@ -84,7 +84,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   circleWrap: {
     alignItems: 'center',
@@ -115,7 +115,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   count: {
     fontFamily: fonts.bold,
@@ -124,7 +124,7 @@ const styles = themedStyles((c) => ({
     color: c.primary,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   tapHint: {
     fontFamily: fonts.regular,
@@ -132,7 +132,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 16,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   stats: {
     flexDirection: 'row',
@@ -153,7 +153,7 @@ const styles = themedStyles((c) => ({
   },
   statValue: {
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     fontFamily: fonts.bold,
     fontSize: 18,
     lineHeight: 28,
@@ -166,6 +166,6 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
-import { colors, fonts, themedStyles } from '../theme';
+import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
 import { MAX_AUDIO_MS, formatDuration, removeAudioFile } from '../utils/audio';
 import { tapFeedback } from '../utils/haptics';
 import { VoicePlayback } from './VoicePlayback';
@@ -150,7 +150,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   recordButton: {
@@ -168,21 +168,21 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 18,
     color: c.white,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   elapsed: {
     fontFamily: fonts.medium,
     fontSize: 12,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   hint: {
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   error: {
     textAlign: 'right',
@@ -190,6 +190,6 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 18,
     color: c.danger,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

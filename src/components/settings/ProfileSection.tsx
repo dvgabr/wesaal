@@ -3,7 +3,7 @@ import { UserRound } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
 import { useMemorialStore } from '../../store/useMemorialStore';
-import { fonts, themedStyles } from '../../theme';
+import { fonts, themedStyles, activeTextDirection} from '../../theme';
 import type { Gender } from '../../utils/text';
 import { Field } from '../Field';
 import { SegmentedControl } from '../SegmentedControl';
@@ -55,7 +55,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   blockHint: {
     textAlign: 'right',
@@ -63,6 +63,6 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

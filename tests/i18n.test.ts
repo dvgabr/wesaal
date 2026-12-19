@@ -10,10 +10,13 @@
  */
 import { DEFAULT_SCALARS, withScalarDefaults } from '../src/store/defaults';
 import {
+  ISOLATE_END,
+  ISOLATE_START,
   LANGUAGES,
   STRINGS,
   STRING_KEYS,
   direction,
+  isolate,
   translate,
   type Language,
 } from '../src/i18n/strings';
@@ -59,8 +62,20 @@ check(
 );
 
 // ── the sentence ─────────────────────────────────────────────────────────
-check('a placeholder is filled', translate('ar', 'home.greeting', { name: 'أحمد' }) === 'أهلاً، أحمد');
-check('and in English too', translate('en', 'home.greeting', { name: 'Ahmed' }) === 'Welcome, Ahmed');
+const plain = (value: string) => value.split(ISOLATE_START).join('').split(ISOLATE_END).join('');
+check(
+  'a placeholder is filled',
+  plain(translate('ar', 'home.greeting', { name: 'أحمد' })) === 'أهلاً، أحمد',
+);
+check(
+  'and in English too',
+  plain(translate('en', 'home.greeting', { name: 'Ahmed' })) === 'Welcome, Ahmed',
+);
+check(
+  'the value is isolated, so the sentence keeps its punctuation',
+  translate('en', 'home.inMemory', { name: 'فاطمة' }) === `In memory of: ${isolate('فاطمة')}`,
+);
+check('isolation wraps the value in RLI and PDI', isolate('أحمد') === `${ISOLATE_START}أحمد${ISOLATE_END}`);
 check('a placeholder with nothing to fill stays visible', translate('en', 'home.greeting').includes('{name}'));
 check('a number can be a placeholder value', translate('en', 'home.inMemory', { name: 3 }).includes('3'));
 check('a plain sentence is returned as it is', translate('ar', 'tab.home') === 'الرئيسية');

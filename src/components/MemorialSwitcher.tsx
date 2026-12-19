@@ -2,8 +2,9 @@ import { Pencil, Plus, Users } from 'lucide-react-native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { Memorial } from '../store/types';
-import {themedStyles, colors, fonts, radii} from '../theme';
+import {themedStyles, colors, fonts, radii, activeTextDirection} from '../theme';
 import { PressableScale } from './PressableScale';
+import { useTranslation } from '../i18n/useTranslation';
 
 interface MemorialSwitcherProps {
   memorials: Memorial[];
@@ -27,6 +28,7 @@ export function MemorialSwitcher({
   onEdit,
   onSeeAll,
 }: MemorialSwitcherProps) {
+  const { t } = useTranslation();
   if (memorials.length === 0) return null;
   const active = memorials.find((memorial) => memorial.id === activeId) ?? memorials[0];
 
@@ -57,10 +59,10 @@ export function MemorialSwitcher({
           );
         })}
 
-        <PressableScale onPress={onAdd} haptic accessibilityRole="button" accessibilityLabel="إضافة سجل">
+        <PressableScale onPress={onAdd} haptic accessibilityRole="button" accessibilityLabel={t('switcher.addRecord')}>
           <View style={styles.addChip}>
             <Plus size={14} color={colors.primary} strokeWidth={2.1} />
-            <Text style={styles.addLabel}>إضافة</Text>
+            <Text style={styles.addLabel}>{t('switcher.add')}</Text>
           </View>
         </PressableScale>
 
@@ -69,11 +71,11 @@ export function MemorialSwitcher({
             onPress={onSeeAll}
             haptic
             accessibilityRole="button"
-            accessibilityLabel="كل الرفاق"
+            accessibilityLabel={t('switcher.seeAll')}
           >
             <View style={styles.seeAll}>
               <Users size={13} color={colors.textSecondary} strokeWidth={1.9} />
-              <Text style={styles.seeAllLabel}>كل الرفاق</Text>
+              <Text style={styles.seeAllLabel}>{t('switcher.seeAll')}</Text>
             </View>
           </PressableScale>
         ) : null}
@@ -114,7 +116,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   labelActive: { fontFamily: fonts.semibold, color: c.white },
   seeAll: {
@@ -134,7 +136,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   addChip: {
     flexDirection: 'row',
@@ -153,7 +155,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.primary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   editButton: {
     width: 32,

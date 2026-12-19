@@ -76,8 +76,25 @@ export const nightColors: Palette = {
 
 let activePalette: Palette = lightColors;
 
+/**
+ * The direction the app is reading in, set from the chosen language.
+ *
+ * Text styles are built from it, so a sentence in English is left aligned with
+ * its full stop at the end of the line, and the same sentence in Arabic is
+ * right aligned. Nothing else in the theme depends on it.
+ */
+let activeDirection: 'rtl' | 'ltr' = 'rtl';
+
 export function setActiveTheme(theme: 'light' | 'night'): void {
   activePalette = theme === 'night' ? nightColors : lightColors;
+}
+
+export function setActiveDirection(dir: 'rtl' | 'ltr'): void {
+  activeDirection = dir;
+}
+
+export function activeTextDirection(): 'rtl' | 'ltr' {
+  return activeDirection;
 }
 
 export function activeColors(): Palette {
@@ -170,61 +187,62 @@ export const cardShadow: ViewStyle = Platform.select<ViewStyle>({
 }) ?? {};
 
 function buildTypography(c: Palette): Record<string, TextStyle> {
+  const align: TextStyle['textAlign'] = activeDirection === 'rtl' ? 'right' : 'left';
   return {
   screenTitle: {
     fontFamily: fonts.bold,
     fontSize: 24,
     lineHeight: 34,
     color: c.text,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    textAlign: align,
+    writingDirection: activeDirection,
   },
   screenSubtitle: {
     fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 22,
     color: c.textSecondary,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    textAlign: align,
+    writingDirection: activeDirection,
   },
   sectionLabel: {
     fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    textAlign: align,
+    writingDirection: activeDirection,
   },
   body: {
     fontFamily: fonts.regular,
     fontSize: 15,
     lineHeight: 26,
     color: c.text,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    textAlign: align,
+    writingDirection: activeDirection,
   },
   caption: {
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    textAlign: align,
+    writingDirection: activeDirection,
   },
   dua: {
     fontFamily: fonts.dua,
     fontSize: 21,
     lineHeight: 38,
     color: c.text,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    textAlign: align,
+    writingDirection: activeDirection,
   },
   numeric: {
     fontFamily: fonts.bold,
     color: c.text,
     fontVariant: ['tabular-nums'] as TextStyle['fontVariant'],
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeDirection,
   },
 };
 }
@@ -235,6 +253,23 @@ function buildTypography(c: Palette): Record<string, TextStyle> {
  */
 type Typography = ReturnType<typeof buildTypography>;
 
+let typographyBuiltFor: Palette | null = null;
+let typographyBuiltForDirection: 'rtl' | 'ltr' | null = null;
+let typographyBuilt: Record<string, TextStyle> | null = null;
+
+function activeTypography(): Record<string, TextStyle> {
+  if (
+    typographyBuilt === null ||
+    typographyBuiltFor !== activePalette ||
+    typographyBuiltForDirection !== activeDirection
+  ) {
+    typographyBuilt = buildTypography(activePalette);
+    typographyBuiltFor = activePalette;
+    typographyBuiltForDirection = activeDirection;
+  }
+  return typographyBuilt;
+}
+
 export const typography: Typography = new Proxy({} as Typography, {
-  get: (_target, key) => buildTypography(activePalette)[key as keyof Typography],
+  get: (_target, key) => activeTypography()[key as keyof Typography],
 });

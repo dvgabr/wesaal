@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
 
-import {themedStyles, fonts, radii} from '../theme';
+import {themedStyles, fonts, radii, activeTextDirection} from '../theme';
 import { dayCountPhrase } from '../utils/remembrance';
 import { Card } from './Card';
 
@@ -53,7 +53,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   value: {
     fontFamily: fonts.semibold,
@@ -61,7 +61,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   counter: {
     minWidth: 44,
@@ -76,7 +76,7 @@ const styles = themedStyles((c) => ({
   counterEmpty: { backgroundColor: c.tile, borderColor: c.border },
   count: {
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     fontFamily: fonts.bold,
     fontSize: 17,
     lineHeight: 26,
@@ -90,6 +90,6 @@ const styles = themedStyles((c) => ({
     lineHeight: 17,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

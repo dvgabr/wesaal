@@ -7,7 +7,7 @@ import { PressableScale } from '../src/components/PressableScale';
 import { SettingsPage } from '../src/components/SettingsPage';
 import { SUPPORT_CONTACTS, SUPPORT_LINKS } from '../src/data/contacts';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import { colors, fonts, radii, themedStyles } from '../src/theme';
+import { colors, fonts, radii, themedStyles, activeTextDirection} from '../src/theme';
 import { tapFeedback } from '../src/utils/haptics';
 
 interface Question {
@@ -161,7 +161,7 @@ const styles = themedStyles((c) => ({
     fontSize: 14,
     lineHeight: 24,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   answer: {
     textAlign: 'right',
@@ -169,7 +169,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 24,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   rows: { gap: 8, marginTop: 6 },
   rowPressable: { width: '100%' },
@@ -197,7 +197,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   rowValue: {
     textAlign: 'right',
@@ -205,6 +205,6 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

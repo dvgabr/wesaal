@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, themedStyles } from '../theme';
+import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
 import { Screen } from './Screen';
 
 interface SettingsPageProps {
@@ -57,7 +57,7 @@ const styles = themedStyles((c) => ({
     fontSize: 19,
     lineHeight: 30,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   subtitle: {
     textAlign: 'right',
@@ -65,7 +65,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   content: { paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
 }));

@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
 import type { Khatma } from '../store/types';
-import { colors, fonts, themedStyles } from '../theme';
+import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { khatmaProgress, khatmaTitle } from '../utils/khatma';
 import { Card } from './Card';
@@ -128,7 +128,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   hint: {
     fontFamily: fonts.regular,
@@ -136,7 +136,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   khatma: { gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
@@ -146,14 +146,14 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   value: {
     fontFamily: fonts.medium,
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   done: { color: c.accentText },
   track: { height: 6, borderRadius: 3, backgroundColor: c.tile, overflow: 'hidden' },
@@ -191,6 +191,6 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 18,
     color: c.primary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

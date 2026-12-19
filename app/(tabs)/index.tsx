@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { ar } from 'date-fns/locale';
+import { ar, enUS } from 'date-fns/locale';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { Image as ImageIcon, Settings, Share2 } from 'lucide-react-native';
@@ -24,7 +24,7 @@ import { TasbihCard } from '../../src/components/TasbihCard';
 import { ROTATING_DUAS, formatDua } from '../../src/data/duas';
 import { useDuaRotation } from '../../src/hooks/useDuaRotation';
 import { useActiveMemorial, useActiveTasbih, useMemorialStore } from '../../src/store/useMemorialStore';
-import {themedStyles, colors, fonts} from '../../src/theme';
+import {themedStyles, colors, fonts, activeTextDirection} from '../../src/theme';
 import { useTranslation } from '../../src/i18n/useTranslation';
 import { successFeedback } from '../../src/utils/haptics';
 import { hajjDayLabel, hajjKindLabel, hajjSummary, sortHajjRecords } from '../../src/utils/hajj';
@@ -40,7 +40,7 @@ export default function HomeScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const user = useMemorialStore((state) => state.user);
   const duaState = useMemorialStore((state) => state.dua);
   const rotateDua = useMemorialStore((state) => state.rotateDua);
@@ -80,8 +80,12 @@ export default function HomeScreen() {
   const digits = (value: string | number) => formatDigits(value, arabicDigits);
 
   const passingDate = parseDeathDate(memorial?.dateOfDeath);
-  const passingLabel = digits(passingDate ? format(passingDate, 'd MMMM yyyy', { locale: ar }) : '');
-  const hijriLabel = digits(passingDate ? `${formatHijri(passingDate)} هـ` : '');
+  const passingLabel = digits(
+    passingDate ? format(passingDate, 'd MMMM yyyy', { locale: language === 'en' ? enUS : ar }) : '',
+  );
+  const hijriLabel = digits(
+    passingDate ? `${formatHijri(passingDate, language)}${language === 'en' ? ' AH' : ' هـ'}` : '',
+  );
   const anniversary = passingDate ? getNextHijriAnniversary(passingDate) : null;
   const nearAnniversary = anniversary !== null && anniversary.daysAway <= 7;
   const rememberedThisMonth = memorial
@@ -206,15 +210,12 @@ export default function HomeScreen() {
         <View style={styles.emptyScreen}>
           <ScreenHeader
             title={t('home.greeting', { name: user?.name ?? '' })}
-            subtitle="لم يبدأ شيء بعد"
+            subtitle={t('home.emptySubtitle')}
           />
           <Card style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>من تحب أن تتذكّره؟</Text>
-            <Text style={styles.emptyBody}>
-              أضف اسمًا واحدًا لتبدأ: عدّاد الوقت، والأدعية، وسبحة الاستغفار، والذكريات كلها تُبنى
-              حوله.
-            </Text>
-            <PrimaryButton label="إضافة سجل" onPress={openAdd} />
+            <Text style={styles.emptyTitle}>{t('home.emptyTitle')}</Text>
+            <Text style={styles.emptyBody}>{t('home.emptyBody')}</Text>
+            <PrimaryButton label={t('home.addMemorial')} onPress={openAdd} />
           </Card>
         </View>
 
@@ -237,7 +238,7 @@ export default function HomeScreen() {
           subtitle={t('home.inMemory', { name: memorial?.name ?? '' })}
           action={
             <IconButton
-              accessibilityLabel="الإعدادات"
+              accessibilityLabel={t('home.settings')}
               tone="surface"
               size={40}
               onPress={() => router.push('/settings')}
@@ -259,18 +260,18 @@ export default function HomeScreen() {
 
         <Card style={styles.gridCard}>
           <View style={styles.cardHeader}>
-            <Text style={styles.cardLabel}>الوقت منذ الرحيل</Text>
+            <Text style={styles.cardLabel}>{t('home.elapsedCard')}</Text>
             <View style={styles.cardHeaderEnd}>
               <Text style={styles.cardHint}>{passingLabel}</Text>
               <IconButton
-                accessibilityLabel="كارت الذكرى"
+                accessibilityLabel={t('home.memorialCard')}
                 tone="tile"
                 size={32}
                 onPress={() => setMemorialCardOpen(true)}
                 icon={<ImageIcon size={15} color={colors.primary} strokeWidth={1.8} />}
               />
               <IconButton
-                accessibilityLabel="مشاركة الذكرى"
+                accessibilityLabel={t('home.shareMemorial')}
                 tone="tile"
                 size={32}
                 onPress={() => setMemorialShareOpen(true)}
@@ -312,7 +313,7 @@ export default function HomeScreen() {
         {hajjRecords.length > 0 ? (
           <Card style={styles.hajjCard}>
             <View style={styles.cardHeader}>
-              <Text style={styles.cardLabel}>حج وعمرة</Text>
+              <Text style={styles.cardLabel}>{t('home.hajjCard')}</Text>
               <Text style={styles.cardHint}>{hajjSummary(hajjRecords, digits)}</Text>
             </View>
             {sortHajjRecords(hajjRecords).map((record) => (
@@ -402,7 +403,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   emptyScreen: { flex: 1, paddingHorizontal: 20, paddingTop: 10, gap: 14 },
   emptyCard: { gap: 10 },
@@ -412,7 +413,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 28,
     color: colors.text,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   emptyBody: {
     fontFamily: fonts.regular,
@@ -420,7 +421,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 22,
     color: colors.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   dateRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   hijriLine: {
@@ -429,7 +430,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   badge: {
     paddingHorizontal: 10,
@@ -444,7 +445,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.warning,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   badgeTextToday: { color: c.white },
   cardHeaderEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -456,7 +457,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   hajjDate: {
     textAlign: 'right',
@@ -464,7 +465,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   cardHint: {
     textAlign: 'right',
@@ -472,6 +473,6 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

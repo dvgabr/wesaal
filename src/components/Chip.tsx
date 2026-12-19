@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 
-import {themedStyles, fonts, radii} from '../theme';
+import {themedStyles, fonts, radii, activeTextDirection} from '../theme';
 import { PressableScale } from './PressableScale';
 
 interface ChipProps {
@@ -42,7 +42,7 @@ const styles = themedStyles((c) => ({
     borderRadius: radii.pill,
     overflow: 'hidden',
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     borderWidth: StyleSheet.hairlineWidth,
   },
   compact: {

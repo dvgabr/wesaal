@@ -4,7 +4,7 @@ import { Card } from '../src/components/Card';
 import { SettingsPage } from '../src/components/SettingsPage';
 import { DEDICATION } from '../src/data/contacts';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import { fonts, themedStyles } from '../src/theme';
+import { fonts, themedStyles, activeTextDirection} from '../src/theme';
 
 /**
  * من نحن — why the app exists, in the words of the person who built it for
@@ -57,7 +57,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.accentText,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   rule: { height: 1, backgroundColor: c.accent, opacity: 0.5, width: 46, alignSelf: 'flex-end' },
   dedication: {
@@ -66,7 +66,7 @@ const styles = themedStyles((c) => ({
     fontSize: 19,
     lineHeight: 34,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   section: { gap: 8 },
   title: {
@@ -75,7 +75,7 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   body: {
     textAlign: 'right',
@@ -83,7 +83,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 24,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   bullet: {
     textAlign: 'right',
@@ -91,7 +91,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 24,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   footer: {
     textAlign: 'center',
@@ -99,7 +99,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     marginTop: 4,
   },
 }));

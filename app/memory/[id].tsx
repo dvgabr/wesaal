@@ -13,7 +13,7 @@ import { useDigits } from '../../src/hooks/useDigits';
 import { useMemory } from '../../src/hooks/useMemory';
 import { VoicePlayback } from '../../src/components/VoicePlayback';
 import { MEMORY_TAGS } from '../../src/store/types';
-import { colors, fonts, themedStyles } from '../../src/theme';
+import { colors, fonts, themedStyles, activeTextDirection} from '../../src/theme';
 
 /**
  * One memory, read on its own.
@@ -127,7 +127,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   card: { gap: 12 },
   meta: {
@@ -141,7 +141,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tag: {
@@ -154,7 +154,7 @@ const styles = themedStyles((c) => ({
     paddingHorizontal: 10,
     paddingVertical: 2,
     overflow: 'hidden',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   customTag: {
     fontFamily: fonts.medium,
@@ -166,7 +166,7 @@ const styles = themedStyles((c) => ({
     paddingHorizontal: 9,
     paddingVertical: 2,
     overflow: 'hidden',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   image: {
     width: '100%',
@@ -180,7 +180,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 28,
     color: c.text,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   bodyEmpty: {
     fontFamily: fonts.regular,
@@ -188,6 +188,6 @@ const styles = themedStyles((c) => ({
     lineHeight: 22,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

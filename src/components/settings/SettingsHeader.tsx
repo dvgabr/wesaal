@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { ArrowRight, Check } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts, themedStyles } from '../../theme';
+import { colors, fonts, themedStyles, activeTextDirection} from '../../theme';
 
 /** Top bar of the settings screen: back, title, and the autosave note. */
 export function SettingsHeader() {
@@ -50,7 +50,7 @@ const styles = themedStyles((c) => ({
     fontSize: 19,
     lineHeight: 30,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   subtitle: {
     textAlign: 'right',
@@ -58,7 +58,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 19,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   savedPill: {
     flexDirection: 'row',
@@ -78,6 +78,6 @@ const styles = themedStyles((c) => ({
     fontSize: 10.5,
     lineHeight: 16,
     color: c.primary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

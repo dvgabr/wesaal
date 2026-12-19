@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import { Card } from '../src/components/Card';
 import { SettingsPage } from '../src/components/SettingsPage';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import { fonts, themedStyles } from '../src/theme';
+import { fonts, themedStyles, activeTextDirection} from '../src/theme';
 
 /**
  * الخصوصية — written from what this app actually does, not from a template.
@@ -92,7 +92,7 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   body: {
     textAlign: 'right',
@@ -100,7 +100,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 24,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   bullet: {
     textAlign: 'right',
@@ -108,6 +108,6 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 24,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

@@ -16,6 +16,22 @@ export interface HijriParts {
 
 export type HijriCalendar = 'umalqura' | 'arithmetic';
 
+/** The same twelve months, named for a reader in English. */
+export const HIJRI_MONTHS_EN = [
+  'Muharram',
+  'Safar',
+  "Rabi' al-Awwal",
+  "Rabi' al-Thani",
+  'Jumada al-Ula',
+  'Jumada al-Akhirah',
+  'Rajab',
+  "Sha'ban",
+  'Ramadan',
+  'Shawwal',
+  "Dhu al-Qi'dah",
+  'Dhu al-Hijjah',
+];
+
 export const HIJRI_MONTHS = [
   'محرم',
   'صفر',
@@ -100,9 +116,10 @@ export function toHijriParts(date: Date): HijriParts {
   return intlHijri(date) ?? arithmeticHijri(date);
 }
 
-export function formatHijri(date: Date): string {
+export function formatHijri(date: Date, language: 'ar' | 'en' = 'ar'): string {
   const parts = toHijriParts(date);
-  const monthName = HIJRI_MONTHS[parts.month - 1] ?? '';
+  const months = language === 'en' ? HIJRI_MONTHS_EN : HIJRI_MONTHS;
+  const monthName = months[parts.month - 1] ?? '';
   return `${parts.day} ${monthName} ${parts.year}`;
 }
 

@@ -6,7 +6,7 @@ import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 import { eraseUserTables } from '../../db/backup';
 import { getDb } from '../../db/index';
 import { useMemorialStore } from '../../store/useMemorialStore';
-import { colors, fonts, themedStyles } from '../../theme';
+import { colors, fonts, themedStyles, activeTextDirection} from '../../theme';
 import { SettingsNote, SettingsSection } from './SettingsUI';
 
 export function AboutSection() {
@@ -111,7 +111,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 21,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   linkHint: {
     textAlign: 'right',
@@ -119,7 +119,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   aboutRow: { gap: 2 },
   aboutLine: {
@@ -128,7 +128,7 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   aboutHint: {
     textAlign: 'right',
@@ -136,7 +136,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   resetRow: {
     flexDirection: 'row',
@@ -154,6 +154,6 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.danger,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

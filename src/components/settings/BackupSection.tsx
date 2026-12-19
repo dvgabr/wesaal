@@ -3,7 +3,7 @@ import { ShieldCheck } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
 import { useMemorialStore } from '../../store/useMemorialStore';
-import { colors, fonts, themedStyles } from '../../theme';
+import { colors, fonts, themedStyles, activeTextDirection} from '../../theme';
 import { BACKUP_CADENCES, isBackupDue } from '../../utils/backupSchedule';
 import { backupAgeLabel, backupNudgeLine } from '../../utils/photoBackup';
 import { PressableScale } from '../PressableScale';
@@ -116,7 +116,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   ageNudge: { color: c.warning },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -134,6 +134,6 @@ const styles = themedStyles((c) => ({
     fontSize: 10.5,
     lineHeight: 17,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

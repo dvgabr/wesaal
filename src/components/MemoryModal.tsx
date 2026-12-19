@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 
 import { MEMORY_TAGS, type Memory, type MemoryTag } from '../store/types';
-import {themedStyles, colors, fonts, radii, rtl} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl, activeTextDirection} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { MAX_TAGS_PER_MEMORY, normalizeTag, normalizeTags } from '../utils/memoryTags';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -357,7 +357,7 @@ const styles = themedStyles((c) => ({
     fontSize: 19,
     lineHeight: 30,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   form: {
     gap: 14,
@@ -370,7 +370,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   tagChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   imageWrap: {
@@ -411,7 +411,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.primary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   deleteRow: {
     flexDirection: 'row',
@@ -426,7 +426,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.danger,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   tagHint: {
     textAlign: 'right',
@@ -434,7 +434,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   tagPill: {
     backgroundColor: c.tile,
@@ -452,7 +452,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   tagEditor: {
     flexDirection: 'row',
@@ -470,7 +470,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.regular,
     fontSize: 13.5,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   tagAdd: {
     width: 40,
@@ -493,6 +493,6 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

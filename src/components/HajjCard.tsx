@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
 import type { HajjKind, HajjRecord } from '../store/types';
-import { colors, fonts, themedStyles } from '../theme';
+import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { HAJJ_KINDS, hajjDayLabel, hajjKindLabel, sortHajjRecords } from '../utils/hajj';
 import { toDateKey } from '../utils/time';
@@ -138,7 +138,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   hint: {
     fontFamily: fonts.regular,
@@ -146,7 +146,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   record: { gap: 4 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
@@ -157,14 +157,14 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   date: {
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   notes: {
     fontFamily: fonts.regular,
@@ -172,7 +172,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 19,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   composer: { gap: 10 },
   label: {
@@ -181,7 +181,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   addButton: {
@@ -197,6 +197,6 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 18,
     color: c.primary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

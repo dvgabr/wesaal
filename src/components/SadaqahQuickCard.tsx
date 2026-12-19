@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahKind } from '../store/types';
-import { themedStyles, colors, fonts, radii } from '../theme';
+import { themedStyles, colors, fonts, radii, activeTextDirection} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { useDigits } from '../hooks/useDigits';
 import { sadaqahTotals, formatAmount } from '../utils/sadaqah';
@@ -148,7 +148,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   logLink: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   logLabel: {
@@ -157,7 +157,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.primary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   totals: { flexDirection: 'row', gap: 8 },
   totalCell: {
@@ -175,7 +175,7 @@ const styles = themedStyles((c) => ({
     color: c.primary,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   totalLabel: {
     fontFamily: fonts.regular,
@@ -183,7 +183,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 16,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   juz: {
     fontFamily: fonts.regular,
@@ -191,7 +191,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   quickRow: { flexDirection: 'row', gap: 8 },
   quickPressable: { flex: 1 },
@@ -213,7 +213,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.primary,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   note: {
     fontFamily: fonts.regular,
@@ -221,7 +221,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   noteDone: {
     fontFamily: fonts.semibold,
@@ -229,6 +229,6 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.primary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

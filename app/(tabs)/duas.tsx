@@ -17,7 +17,8 @@ import {
   useDuaFavorites,
   useMemorialStore,
 } from '../../src/store/useMemorialStore';
-import { themedStyles, colors, fonts, radii } from '../../src/theme';
+import { useTranslation } from '../../src/i18n/useTranslation';
+import { themedStyles, colors, fonts, radii, activeTextDirection} from '../../src/theme';
 import { successFeedback } from '../../src/utils/haptics';
 
 /**
@@ -40,6 +41,7 @@ export default function DuasScreen() {
   const toggleFavorite = useMemorialStore((state) => state.toggleFavorite);
   const markDuaRead = useMemorialStore((state) => state.markDuaRead);
   const memorial = useActiveMemorial();
+  const { t } = useTranslation();
 
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -78,7 +80,7 @@ export default function DuasScreen() {
 
         <View style={styles.actions}>
           <IconButton
-            accessibilityLabel="نسخ"
+            accessibilityLabel={t('duas.copy')}
             onPress={() => void handleCopy(item)}
             icon={
               copiedId === item.id ? (
@@ -89,12 +91,12 @@ export default function DuasScreen() {
             }
           />
           <IconButton
-            accessibilityLabel="مشاركة كبطاقة"
+            accessibilityLabel={t('duas.shareAsCard')}
             onPress={() => setCardDua(item)}
             icon={<Share2 size={15} color={colors.primary} strokeWidth={1.9} />}
           />
           <IconButton
-            accessibilityLabel={isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+            accessibilityLabel={t(isFavorite ? 'duas.removeFavorite' : 'duas.addFavorite')}
             onPress={() => toggleFavorite(item.id)}
             icon={
               <Heart
@@ -113,7 +115,7 @@ export default function DuasScreen() {
             }}
             haptic
             accessibilityRole="button"
-            accessibilityLabel="قرأته"
+            accessibilityLabel={t('duas.readIt')}
           >
             <View style={[styles.readPill, readCount > 0 && styles.readPillActive]}>
               <Check size={13} color={readCount > 0 ? colors.white : colors.primary} strokeWidth={2.2} />
@@ -144,41 +146,41 @@ export default function DuasScreen() {
                 </View>
                 <View style={styles.heroTag}>
                   <Sparkles size={12} color={colors.accent} strokeWidth={1.9} />
-                  <Text style={styles.heroTagLabel}>دعوات تُهدى</Text>
+                  <Text style={styles.heroTagLabel}>{t('duas.heroTag')}</Text>
                 </View>
               </View>
 
-              <Text style={styles.heroTitle}>الأدعية</Text>
-              <Text style={styles.heroSubtitle}>دعوات جامعة لمن رحل، تُقرأ بهدوء وتُشارك بالخير.</Text>
+              <Text style={styles.heroTitle}>{t('duas.title')}</Text>
+              <Text style={styles.heroSubtitle}>{t('duas.subtitle')}</Text>
               <Ornament width={32} />
 
               <View style={styles.stats}>
                 <View style={styles.stat}>
                   <Text style={styles.statValue}>{DUAS.length}</Text>
-                  <Text style={styles.statLabel}>دعاء</Text>
+                  <Text style={styles.statLabel}>{t('duas.statDuas')}</Text>
                 </View>
                 <View style={styles.statDivider} />
                 <View style={styles.stat}>
                   <Text style={styles.statValue}>{favorites.length}</Text>
-                  <Text style={styles.statLabel}>مفضلة</Text>
+                  <Text style={styles.statLabel}>{t('duas.statFavorites')}</Text>
                 </View>
                 <View style={styles.statDivider} />
                 <View style={styles.stat}>
                   <Text style={styles.statValue}>{readTotal}</Text>
-                  <Text style={styles.statLabel}>قراءة</Text>
+                  <Text style={styles.statLabel}>{t('duas.statReads')}</Text>
                 </View>
               </View>
             </Card>
 
             <View style={styles.filters}>
               <Chip
-                label="كل الأدعية"
+                label={t('duas.all')}
                 compact
                 selected={!onlyFavorites}
                 onPress={() => setOnlyFavorites(false)}
               />
               <Chip
-                label="المفضلة"
+                label={t('duas.favorites')}
                 compact
                 selected={onlyFavorites}
                 onPress={() => setOnlyFavorites(true)}
@@ -194,20 +196,20 @@ export default function DuasScreen() {
               <Heart size={20} color={colors.accent} strokeWidth={1.8} />
             </View>
             <Text style={styles.emptyTitle}>
-              {onlyFavorites ? 'لا شيء في المفضلة بعد' : 'لا توجد أدعية هنا بعد'}
+              {t(onlyFavorites ? 'duas.emptyFavorites' : 'duas.emptyTitle')}
             </Text>
             <Text style={styles.emptyHint}>
               {onlyFavorites
-                ? `اضغط القلب بجانب أي دعاء ليظهر في ${
-                    memorial ? `مفضلة ${memorial.name}` : 'المفضلة'
-                  }.`
-                : 'جرّب إعادة فتح التطبيق.'}
+                ? memorial
+                  ? t('duas.emptyFavoritesHint', { name: memorial.name })
+                  : t('duas.emptyFavoritesHintPlain')
+                : t('duas.emptyHint')}
             </Text>
           </Card>
         }
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListFooterComponent={
-          <Text style={styles.footerNote}>اللهم تقبّل منا ومنكم صالح الأعمال.</Text>
+          <Text style={styles.footerNote}>{t('duas.footer')}</Text>
         }
         />
 
@@ -219,7 +221,7 @@ export default function DuasScreen() {
           haptic
           scaleTo={0.94}
           accessibilityRole="button"
-          accessibilityLabel="كارت من نص"
+          accessibilityLabel={t('duas.textCard')}
           style={styles.fabWrap}
         >
           <View style={styles.fab}>
@@ -308,7 +310,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10.5,
     lineHeight: 16,
     color: c.accentText,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   heroTitle: {
     textAlign: 'center',
@@ -316,7 +318,7 @@ const styles = themedStyles((c) => ({
     fontSize: 25,
     lineHeight: 38,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   heroSubtitle: {
     textAlign: 'center',
@@ -324,7 +326,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 22,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     paddingHorizontal: 8,
   },
   stats: {
@@ -349,7 +351,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 26,
     color: c.primary,
     fontVariant: ['tabular-nums'],
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   statLabel: {
     textAlign: 'center',
@@ -357,7 +359,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10,
     lineHeight: 16,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   filters: {
     flexDirection: 'row',
@@ -385,7 +387,7 @@ const styles = themedStyles((c) => ({
     paddingHorizontal: 9,
     paddingVertical: 1,
     overflow: 'hidden',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   duaText: {
     fontFamily: fonts.dua,
@@ -393,7 +395,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 36,
     color: c.text,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     paddingHorizontal: 2,
   },
   actions: {
@@ -425,14 +427,14 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.primary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   readLabelActive: {
     color: c.white,
   },
   readCount: {
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     fontFamily: fonts.bold,
     fontSize: 11,
     lineHeight: 18,
@@ -461,7 +463,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   emptyHint: {
     fontFamily: fonts.regular,
@@ -469,7 +471,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 21,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   footerNote: {
     fontFamily: fonts.dua,
@@ -477,7 +479,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     paddingTop: 18,
     paddingBottom: 4,
   },

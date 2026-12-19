@@ -71,10 +71,26 @@ const AR_MONTHS = [
 ];
 
 /** «ديسمبر 2026», the heading a month's memories sit under. */
-export function monthLabel(createdAt: string): string {
+const EN_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+export function monthLabel(createdAt: string, language: 'ar' | 'en' = 'ar'): string {
   const date = new Date(createdAt);
   if (Number.isNaN(date.getTime())) return '';
-  return `${AR_MONTHS[date.getMonth()] ?? ''} ${date.getFullYear()}`;
+  const months = language === 'en' ? EN_MONTHS : AR_MONTHS;
+  return `${months[date.getMonth()] ?? ''} ${date.getFullYear()}`;
 }
 
 /** «3 ذكريات فيها «عيد»» / «مفيش ذكرى فيها «كذا»». */

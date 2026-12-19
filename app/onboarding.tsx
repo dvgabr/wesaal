@@ -8,7 +8,7 @@ import { PrimaryButton } from '../src/components/PrimaryButton';
 import { Screen } from '../src/components/Screen';
 import { genderForRelationship } from '../src/data/relationships';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import {themedStyles, colors, fonts} from '../src/theme';
+import {themedStyles, colors, fonts, activeTextDirection} from '../src/theme';
 import type { Gender } from '../src/utils/text';
 
 export default function OnboardingScreen() {
@@ -135,7 +135,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 26,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   topRow: {
     flexDirection: 'row',
@@ -149,7 +149,7 @@ const styles = themedStyles((c) => ({
     fontSize: 20,
     lineHeight: 30,
     color: c.accentText,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   backRow: {
     flexDirection: 'row',
@@ -162,7 +162,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   footer: {
     paddingHorizontal: 22,
@@ -177,6 +177,6 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

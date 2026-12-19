@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahGoal, type SadaqahKind, type SadaqahPeriod } from '../store/types';
-import { colors, fonts, themedStyles } from '../theme';
+import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { goalLine, goalProgress, periodLabel } from '../utils/sadaqah';
 import { Card } from './Card';
@@ -168,7 +168,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   hint: {
     fontFamily: fonts.regular,
@@ -176,7 +176,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   goal: { gap: 6 },
   goalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
@@ -186,14 +186,14 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   goalValue: {
     fontFamily: fonts.medium,
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   goalDone: { color: c.accentText },
   track: {
@@ -211,7 +211,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   addButton: {
@@ -227,6 +227,6 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 18,
     color: c.primary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

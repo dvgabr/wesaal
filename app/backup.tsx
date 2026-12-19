@@ -11,7 +11,7 @@ import { Card } from '../src/components/Card';
 import { PrimaryButton } from '../src/components/PrimaryButton';
 import { Screen } from '../src/components/Screen';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import {themedStyles, colors, fonts, radii} from '../src/theme';
+import {themedStyles, colors, fonts, radii, activeTextDirection} from '../src/theme';
 import { BackupError, decryptBackup, encryptBackup } from '../src/utils/backupCrypto';
 import { partialFileName } from '../src/utils/backupName';
 import { validateBackupPayload } from '../src/utils/backupSchema';
@@ -368,7 +368,7 @@ const styles = themedStyles((c) => ({
     fontSize: 19,
     lineHeight: 30,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   content: { paddingHorizontal: 20, paddingBottom: 30, gap: 12 },
   section: { gap: 12 },
@@ -379,7 +379,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     flex: 1,
   },
   body: {
@@ -388,7 +388,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 23,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   note: {
@@ -398,7 +398,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   warning: {
     flexDirection: 'row',
@@ -416,7 +416,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.warning,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   webInput: {
     // The browser ring is replaced by our own accent border on focus, so the
@@ -439,7 +439,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.medium,
     fontSize: 14,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   error: {
     fontFamily: fonts.medium,
@@ -447,7 +447,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 19,
     color: c.danger,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   status: { borderRadius: 14, padding: 14 },
   statusOk: { backgroundColor: c.primaryFaint },
@@ -457,7 +457,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 22,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   statusOkText: { color: c.primary },
   statusErrorText: { color: c.danger },

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {Platform, Text, TextInput, View, type KeyboardTypeOptions, type TextStyle} from 'react-native';
 
-import {themedStyles, colors, fonts, radii, rtl} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl, activeTextDirection} from '../theme';
 
 interface FieldProps {
   label: string;
@@ -67,7 +67,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 20,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   input: {
     textAlign: 'right',
@@ -82,7 +82,7 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   multiline: {
     minHeight: 128,
@@ -102,6 +102,6 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

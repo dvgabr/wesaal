@@ -5,7 +5,7 @@ import {Image, Pressable, Text, View} from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
 import { MEMORY_TAGS, type Memory } from '../store/types';
-import {themedStyles, colors, fonts} from '../theme';
+import {themedStyles, colors, fonts, activeTextDirection} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { Card } from './Card';
 import { PressableScale } from './PressableScale';
@@ -136,7 +136,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 26,
     color: c.text,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   date: {
     textAlign: 'right',
@@ -144,7 +144,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   tag: {
     textAlign: 'right',
@@ -158,7 +158,7 @@ const styles = themedStyles((c) => ({
     paddingHorizontal: 10,
     paddingVertical: 2,
     overflow: 'hidden',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   tags: {
     flexDirection: 'row',
@@ -176,7 +176,7 @@ const styles = themedStyles((c) => ({
     paddingHorizontal: 9,
     paddingVertical: 2,
     overflow: 'hidden',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   image: {
     width: '100%',
@@ -190,6 +190,6 @@ const styles = themedStyles((c) => ({
     lineHeight: 25,
     color: c.textSecondary,
     textAlign: 'right',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

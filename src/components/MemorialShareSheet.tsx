@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, radii, rtl, themedStyles } from '../theme';
+import { colors, fonts, radii, rtl, themedStyles, activeTextDirection} from '../theme';
 import { successFeedback } from '../utils/haptics';
 import { whatsappDeepLink, whatsappWebUrl } from '../utils/memorialShare';
 import { shareText } from '../utils/share';
@@ -214,7 +214,7 @@ const styles = themedStyles((c) => ({
     fontSize: 19,
     lineHeight: 30,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   subtitle: {
     textAlign: 'right',
@@ -222,7 +222,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   previewCard: {
     backgroundColor: c.surface,
@@ -238,7 +238,7 @@ const styles = themedStyles((c) => ({
     fontSize: 14,
     lineHeight: 26,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   actions: { flexDirection: 'row', gap: 10 },
   actionPressable: { flex: 1 },
@@ -258,7 +258,7 @@ const styles = themedStyles((c) => ({
     fontSize: 14,
     lineHeight: 22,
     color: c.primary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   status: {
     textAlign: 'center',
@@ -266,6 +266,6 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

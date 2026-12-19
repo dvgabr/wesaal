@@ -9,7 +9,7 @@ import {
   useActiveMemorial,
   useMemorialStore,
 } from '../../store/useMemorialStore';
-import { colors, fonts, radii, themedStyles } from '../../theme';
+import { colors, fonts, radii, themedStyles, activeTextDirection} from '../../theme';
 import { formatHijri } from '../../utils/hijri';
 import { deletionMessage } from '../../utils/memorialCopy';
 import { countMemoriesOf, deleteMemoriesOf } from '../../utils/memorialDeletion';
@@ -250,7 +250,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   blockHint: {
     textAlign: 'right',
@@ -258,7 +258,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   memorialRow: {
     flexDirection: 'row',
@@ -288,7 +288,7 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 22,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   memorialAvatarTextActive: { color: c.white },
   memorialText: { flex: 1, gap: 1 },
@@ -298,7 +298,7 @@ const styles = themedStyles((c) => ({
     fontSize: 14,
     lineHeight: 22,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   memorialMeta: {
     textAlign: 'right',
@@ -306,7 +306,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   activePill: {
     flexDirection: 'row',
@@ -323,7 +323,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10,
     lineHeight: 16,
     color: c.white,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   memorialEdit: {
     width: 30,
@@ -351,6 +351,6 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.primary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

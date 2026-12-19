@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import {Text, View} from 'react-native';
 
+import { useTranslation } from '../i18n/useTranslation';
 import { useDigits } from '../hooks/useDigits';
-import {themedStyles, fonts} from '../theme';
+import {themedStyles, fonts, activeTextDirection} from '../theme';
 import { getElapsedBreakdown } from '../utils/time';
 
 interface ElapsedGridProps {
@@ -34,6 +35,7 @@ function valueFontSize(value: number): number {
 
 export function ElapsedGrid({ dateOfDeath }: ElapsedGridProps) {
   const format = useDigits();
+  const { t } = useTranslation();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -44,12 +46,12 @@ export function ElapsedGrid({ dateOfDeath }: ElapsedGridProps) {
   const elapsed = getElapsedBreakdown(dateOfDeath, now);
 
   const cells: Cell[] = [
-    { label: 'سنة', value: elapsed.years },
-    { label: 'شهر', value: elapsed.months },
-    { label: 'يوم', value: elapsed.days },
-    { label: 'ساعة', value: elapsed.hours },
-    { label: 'دقيقة', value: elapsed.minutes },
-    { label: 'ثانية', value: elapsed.seconds },
+    { label: t('elapsed.years'), value: elapsed.years },
+    { label: t('elapsed.months'), value: elapsed.months },
+    { label: t('elapsed.days'), value: elapsed.days },
+    { label: t('elapsed.hours'), value: elapsed.hours },
+    { label: t('elapsed.minutes'), value: elapsed.minutes },
+    { label: t('elapsed.seconds'), value: elapsed.seconds },
   ];
 
   const rows = [cells.slice(0, 3), cells.slice(3, 6)];
@@ -74,9 +76,7 @@ export function ElapsedGrid({ dateOfDeath }: ElapsedGridProps) {
         </View>
       ))}
       <Text style={styles.caption}>
-        {elapsed.isFuture
-          ? 'التاريخ المختار بعد اليوم.'
-          : 'مدة واحدة متصلة من تاريخ الوفاة. الساعات والدقائق والثواني من بداية اليوم الجاري.'}
+        {elapsed.isFuture ? t('elapsed.future') : t('elapsed.note')}
       </Text>
     </View>
   );
@@ -105,7 +105,7 @@ const styles = themedStyles((c) => ({
     color: c.primary,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   label: {
     fontFamily: fonts.medium,
@@ -113,7 +113,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   caption: {
     fontFamily: fonts.regular,
@@ -121,7 +121,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 16,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
     marginTop: 2,
   },
 }));
