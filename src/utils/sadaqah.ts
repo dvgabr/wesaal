@@ -1,4 +1,5 @@
 import type { SadaqahEntry, SadaqahKind } from '../store/types';
+import { currencyLabel } from './currency';
 
 export interface SadaqahTotals {
   /** How many entries of each kind, so a kind nobody used still reads 0. */
@@ -38,9 +39,8 @@ export function sadaqahTotals(entries: SadaqahEntry[]): SadaqahTotals {
 }
 
 /**
- * The currency printed after an amount. Ahmed asked for the Egyptian pound,
- * written the way Egyptians write it: «ج.م» after the number, never before it.
- * The number itself is still stored plain, so a total stays a number.
+ * The label for the Egyptian pound, which is the default choice. What is
+ * actually printed comes from `currencyLabel()` — the user's own currency.
  */
 export const CURRENCY_LABEL = 'ج.م';
 
@@ -48,7 +48,7 @@ export const CURRENCY_LABEL = 'ج.م';
 export function formatAmount(amount: number): string {
   const rounded = Math.round(amount * 100) / 100;
   const number = Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(2);
-  return `${number} ${CURRENCY_LABEL}`;
+  return `${number} ${currencyLabel()}`;
 }
 
 /** A guard against a mistyped amount, not a limit on generosity. */

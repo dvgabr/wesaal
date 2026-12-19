@@ -460,9 +460,9 @@ npm test            # content + crypto + migration + import validation
 npm run typecheck   # app types and test types
 ```
 
-Eight suites, run in this order: `content` (607), `store` (93), `defaults`
-(22), `rtl` (7), `routes` (15), `time` (71), `state` (43) and `db` (46) — 904
-checks, none of them needing a device.
+Ten suites, run in this order: `content` (607), `store` (93), `defaults` (22),
+`rtl` (7), `routes` (15), `time` (71), `currency` (17), `a11y` (7), `state` (43)
+and `db` (46) — 928 checks, none of them needing a device.
 
 Covers: backup encryption (round trip, wrong password, tampered payload,
 swapped nonce, unknown version, foreign file, short password, fresh salt and
@@ -536,9 +536,25 @@ sets from their own mosque timetable.
   react-dom are pinned to the same 19.3.0 the SDK expects; a 19.3.1 mismatch
   breaks the web render with React error #527).
 
+## Accessibility
+
+Text follows the system font size everywhere except the share card, which is a
+fixed-size picture and opts out deliberately. Every touchable either says what
+it is (`accessibilityRole`) or what it does (`accessibilityLabel`); the modal
+backdrops are hidden from assistive tech instead of announcing a second,
+invisible «إغلاق» over the whole screen, and each sheet keeps its own labelled
+close button. The lock cover reads as one card with one labelled button. The
+settings switches, the theme cards and the currency chips carry a role and a
+selected state, so VoiceOver and TalkBack read them as controls rather than
+plain text.
+
+What is not done: the app has not been walked through with VoiceOver or
+TalkBack on a device, and no screen has been looked at under a large-text
+setting. The type is sized in points rather than capped, so it should grow, but
+"should" is not "checked" — that needs his phone.
+
 ## Still to build
 
-- The currency is fixed to «ج.م»; it is printed, not chosen.
 - Type follows the system font size only where React Native does it by
   default; nothing here has been reviewed against a large-text setting or a
   screen reader yet.

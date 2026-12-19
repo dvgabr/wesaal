@@ -12,6 +12,7 @@ import type {
   UserProfile,
 } from '../store/types';
 import { readSetting, writeSetting } from './settings';
+import type { CurrencyCode } from '../utils/currency';
 
 /**
  * The user's own state, stored in the database.
@@ -42,6 +43,7 @@ export interface PersistedAppState {
   dua: { index: number; rotatedAt: number };
   notifications: NotificationSettings;
   theme: ThemeName;
+  currency: CurrencyCode;
   biometrics: BiometricSettings;
   recentMessageIds: string[];
   lastOpenedAt: string | null;
@@ -128,6 +130,7 @@ export async function loadAppState(db: SQLiteDatabase): Promise<PersistedAppStat
 
   return {
     ...scalars,
+    currency: scalars.currency ?? 'EGP',
     memorials: memorialRows.map((row) => ({
       id: row.id,
       name: row.name,
@@ -179,6 +182,7 @@ export async function saveAppState(
     dua: state.dua,
     notifications: state.notifications,
     theme: state.theme,
+    currency: state.currency,
     biometrics: state.biometrics,
     recentMessageIds: state.recentMessageIds,
     lastOpenedAt: state.lastOpenedAt,

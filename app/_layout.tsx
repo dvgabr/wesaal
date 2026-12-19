@@ -20,6 +20,7 @@ import { useReminders } from '../src/hooks/useReminders';
 import { useWidgetSync } from '../src/hooks/useWidgetSync';
 import { hydrateStore, useMemorialStore } from '../src/store/useMemorialStore';
 import { colors, rtl, setActiveTheme, themedStyles } from '../src/theme';
+import { setActiveCurrency } from '../src/utils/currency';
 import { configureNotifications } from '../src/utils/notifications';
 import { applyRTL } from '../src/utils/rtl';
 
@@ -44,10 +45,13 @@ export default function RootLayout() {
   const hasHydrated = useMemorialStore((state) => state.hasHydrated);
   const onboardingCompleted = useMemorialStore((state) => state.onboardingCompleted);
   const theme = useMemorialStore((state) => state.theme);
+  const currency = useMemorialStore((state) => state.currency);
 
   // The palette is chosen before anything below draws, so a theme change is a
   // re-render of this tree rather than a second source of truth.
   setActiveTheme(theme);
+  // Amounts are printed through `formatAmount`, which reads this.
+  setActiveCurrency(currency);
 
   useReminders();
 

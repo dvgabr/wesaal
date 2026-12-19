@@ -18,6 +18,7 @@ import {
 import { importLegacyMemories } from '../db/legacy-import';
 import { ROTATING_DUAS } from '../data/duas';
 import { genderForRelationship } from '../data/relationships';
+import { DEFAULT_CURRENCY, isCurrencyCode, type CurrencyCode } from '../utils/currency';
 import { validateBackupPayload, type BackupPayload } from '../utils/backupSchema';
 import { withToday } from '../utils/remembrance';
 import { LEGACY_STORAGE_KEY, STORAGE_KEY, migrateLegacyState } from './migrate';
@@ -63,6 +64,8 @@ export interface MemorialState {
   dua: { index: number; rotatedAt: number };
   notifications: NotificationSettings;
   theme: ThemeName;
+  /** The money amounts are printed in; the amounts themselves stay plain numbers. */
+  currency: CurrencyCode;
   biometrics: BiometricSettings;
   recentMessageIds: string[];
   lastOpenedAt: string | null;
@@ -89,6 +92,7 @@ export interface MemorialState {
   markDuaRead: (duaId: string) => void;
   rotateDua: (force?: boolean) => void;
   setTheme: (theme: ThemeName) => void;
+  setCurrency: (currency: CurrencyCode) => void;
   setNotifications: (patch: Partial<NotificationSettings>) => void;
   setBiometrics: (patch: Partial<BiometricSettings>) => void;
   rememberMessage: (id: string) => void;
@@ -125,6 +129,7 @@ const emptyState = {
   dua: { index: 0, rotatedAt: 0 },
   notifications: initialNotifications,
   theme: 'light' as ThemeName,
+  currency: DEFAULT_CURRENCY,
   biometrics: initialBiometrics,
   recentMessageIds: [] as string[],
   lastOpenedAt: null as string | null,
@@ -331,6 +336,8 @@ export const useMemorialStore = create<MemorialState>()(
           notifications: withNotificationDefaults({ ...state.notifications, ...patch }),
         })),
 
+      setCurrency: (currency) => set({ currency: isCurrencyCode(currency) ? currency : DEFAULT_CURRENCY }),
+
       setBiometrics: (patch) =>
         set((state) => ({ biometrics: withBiometricDefaults({ ...state.biometrics, ...patch }) })),
 
@@ -389,6 +396,7 @@ export const useMemorialStore = create<MemorialState>()(
             photos,
             lastBackupAt: state.lastBackupAt,
             arabicDigits: state.arabicDigits,
+            currency: state.currency,
           },
         } as BackupPayload;
       },
@@ -429,6 +437,7 @@ export const useMemorialStore = create<MemorialState>()(
           lastOpenedAt: result.value.state.lastOpenedAt,
           lastBackupAt: result.value.state.lastBackupAt ?? null,
           arabicDigits: result.value.state.arabicDigits ?? false,
+          currency: (result.value.state.currency as CurrencyCode | undefined) ?? DEFAULT_CURRENCY,
           remembranceDays: result.value.state.remembranceDays,
         });
         // A restore is the one write that must not wait for the debounce: the
@@ -520,6 +529,7 @@ const EMPTY_PERSISTED: PersistedAppState = {
   dua: { index: 0, rotatedAt: 0 },
   notifications: initialNotifications,
   theme: 'light',
+  currency: DEFAULT_CURRENCY,
   biometrics: initialBiometrics,
   recentMessageIds: [],
   lastOpenedAt: null,
@@ -544,6 +554,7 @@ function snapshotOf(state: MemorialState): PersistedAppState {
     dua: state.dua,
     notifications: state.notifications,
     theme: state.theme,
+    currency: state.currency,
     biometrics: state.biometrics,
     recentMessageIds: state.recentMessageIds,
     lastOpenedAt: state.lastOpenedAt,

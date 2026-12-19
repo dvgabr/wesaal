@@ -8,6 +8,7 @@
  */
 import { MAX_CUSTOM_LINE } from '../data/notificationCopy';
 import { MIN_DAILY_COUNT, clampDailyCount } from './reminderSchedule';
+import { readCurrency } from './currency';
 import type {
   Gender,
   Letter,
@@ -52,6 +53,8 @@ export interface BackupState {
   lastBackupAt?: string | null;
   /** Arabic-Indic digits on screen; absent from older files, where it was off. */
   arabicDigits?: boolean;
+  /** The currency amounts are printed in. Optional in older files. */
+  currency?: string;
   /** Memorial id -> local days (yyyy-mm-dd). Optional in older files. */
   remembranceDays: Record<string, string[]>;
 }
@@ -339,6 +342,7 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
         photos: readPhotos(state.photos),
         lastBackupAt: isString(state.lastBackupAt) ? state.lastBackupAt : null,
         arabicDigits: state.arabicDigits === true,
+        currency: readCurrency(state.currency),
       },
     },
   };

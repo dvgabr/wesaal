@@ -87,7 +87,16 @@ export function MemorialShareSheet({ visible, text, name, onClose }: MemorialSha
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="إغلاق" />
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          // A dismiss target for a finger, not a control: a screen reader
+          // reaches the sheet's own close button instead of a second,
+          // invisible «إغلاق» that covers the whole screen.
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+        />
         <View
           style={[
             styles.sheet,

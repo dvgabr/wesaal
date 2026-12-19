@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { PressableScale } from '../PressableScale';
 import { SettingsSection, SettingsSwitchRow } from './SettingsUI';
 import { useMemorialStore } from '../../store/useMemorialStore';
+import { CURRENCIES, currencyLabel } from '../../utils/currency';
 import {
   colors,
   fonts,
@@ -46,6 +47,8 @@ export function AppearanceSection() {
   const setTheme = useMemorialStore((state) => state.setTheme);
   const arabicDigits = useMemorialStore((state) => state.arabicDigits);
   const setArabicDigits = useMemorialStore((state) => state.setArabicDigits);
+  const currency = useMemorialStore((state) => state.currency);
+  const setCurrency = useMemorialStore((state) => state.setCurrency);
 
   return (
     <SettingsSection
@@ -60,6 +63,33 @@ export function AppearanceSection() {
         onValueChange={setArabicDigits}
         accessibilityLabel="أرقام عربية"
       />
+
+      <View style={styles.currencyBlock}>
+        <Text style={styles.currencyTitle}>العملة</Text>
+        <Text style={styles.currencyHint}>
+          المبالغ محفوظة كأرقام، وتظهر بعملتك: {currencyLabel(currency)} بعد الرقم. الافتراضي الجنيه المصري.
+        </Text>
+        <View style={styles.currencyChips}>
+          {CURRENCIES.map((option) => {
+            const active = currency === option.code;
+            return (
+              <PressableScale
+                key={option.code}
+                onPress={() => setCurrency(option.code)}
+                haptic
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={option.name}
+                style={[styles.currencyChip, active && styles.currencyChipActive]}
+              >
+                <Text style={[styles.currencyChipText, active && styles.currencyChipTextActive]}>
+                  {option.label}
+                </Text>
+              </PressableScale>
+            );
+          })}
+        </View>
+      </View>
 
       <View style={styles.options}>
         {OPTIONS.map((option) => {
@@ -134,6 +164,21 @@ export function AppearanceSection() {
 }
 
 const styles = themedStyles((c) => ({
+  currencyBlock: { gap: 6, paddingTop: 2 },
+  currencyTitle: { fontSize: 14, color: c.text, textAlign: 'right' },
+  currencyHint: { fontSize: 12, color: c.textSecondary, textAlign: 'right', lineHeight: 20 },
+  currencyChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  currencyChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+  },
+  currencyChipActive: { backgroundColor: c.primary, borderColor: c.primary },
+  currencyChipText: { fontSize: 13, color: c.textSecondary },
+  currencyChipTextActive: { color: c.white },
   options: { flexDirection: 'row', gap: 10 },
   optionWrap: { flex: 1 },
   option: {
