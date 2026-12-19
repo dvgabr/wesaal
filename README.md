@@ -24,13 +24,16 @@ the store persists to AsyncStorage under `memorial-app-storage-v2`. A
 AsyncStorage under `memorial-app-storage-v2`:
 
 - `memorials[]` + `activeMemorialId` + `useActiveMemorial()`
-- per-memorial tasbih (`tasbihByMemorial`), memories, letters, sadaqah entries
+- per-memorial tasbih (`tasbihByMemorial`), letters, sadaqah entries
+- `memories[]` only as the **legacy import input**: the journal itself lives in
+  SQLite now (see "The memories database" below), and the one-time import empties
+  this array once it has run
 - `remembranceDays` per memorial: the local days on which something was done for
   that person, counted once per day and never reset with a warning
 - `hasHydrated` guard for the router
 - `addMemorial`, `updateMemorial`, `deleteMemorial`, `setActiveMemorial`,
-  `incrementTasbih`, `resetSessionTasbih`, `addMemory`, `deleteMemory`, and the
-  letters / sadaqah / theme / notification actions
+  `incrementTasbih`, `resetSessionTasbih`, and the letters / sadaqah / theme /
+  notification actions
 
 A giving entry carries the detail that belongs to its kind: `juz` on a Qur'an
 entry (always at least one, so «أجزاء مقروءة» can count), `amount` on a money
@@ -70,6 +73,71 @@ timestamp subtraction, so they only move forward: on the 25-hour day the hours
 cell reads 24 during the repeated hour rather than restarting at 23.
 `tests/time.test.ts` pins the carries, the month-end clamps, the leap-day anchor
 and the DST cases.
+
+## The memories database
+
+The journal is not in the Zustand store any more. It lives in SQLite, in the
+same shape Werd uses: `expo-sqlite`, raw SQL, no ORM and no migration framework.
+
+```
+src/db/
+  index.ts        one promise-cached connection (getDb), PRAGMAs, openWithRetry
+  migrate.ts      walks MIGRATIONS above PRAGMA user_version, one transaction each
+  schema.ts       the MIGRATIONS array; never edit a shipped migration, append one
+  tables.ts       USER_TABLES in dependency order, read by backup, restore and erase
+  queries.ts      every statement, so the tests run the exact SQL the app runs
+  repositories.ts one async function per operation
+  settings.ts     a (key, value) table, read as a partial object
+  natural-keys.ts the key that identifies a memory across devices
+  backup.ts       export/import over USER_TABLES, and "erase everything"
+  legacy-import.ts the one-time import from the old AsyncStorage journal
+  bootstrap.ts    ensureMemoriesReady(): open, migrate, import, once
+```
+
+- `getDb()` opens `wesaal.db`, sets `journal_mode = WAL` (best effort: a file
+  system that refuses it still gets a working database) and `foreign_keys = ON`,
+  then migrates. Every caller shares the same promise, so a screen and the
+  startup import can never race into two half-migrated files.
+- `migrate()` applies only versions above the stored `user_version`, each inside
+  `withTransactionAsync` **together with** the version bump, and tolerates
+  "duplicate column name" / "already exists" so an interrupted migration re-runs
+  safely. `tests/db.test.ts` covers an empty file, a file with history, and a
+  file whose migration was interrupted after its statements.
+- Memories are keyed to a memorial by `memorial_id`, without a foreign key: the
+  memorials themselves are still in the store, so there is nothing to point at
+  yet. The migration that moves memorials into SQL adds the constraint.
+- Lists are newest-first with `rowid` as the tiebreaker, so two memories written
+  in the same millisecond keep the order they were written in. Date ranges are
+  filtered inside the statement (`created_at >= ? AND created_at < ?`), never by
+  wrapping the column, so the `(memorial_id, created_at)` index is used.
+- On the web the same code runs against wa-sqlite in a worker, over the origin
+  private file system. `metro.config.js` adds `wasm` to the asset list because
+  that worker imports `wa-sqlite.wasm`; without it the web bundle does not build.
+  `expo-sqlite`'s config plugin is in `app.json`.
+
+### The one-time import
+
+Before the database existed the journal was an array in the Zustand store. An
+install that has been in use for months has real memories there, so the first
+launch that opens the database carries them over:
+
+1. `ensureMemoriesReady()` opens and migrates, then reads `state.memories` from
+   the hydrated store.
+2. `importLegacyMemories()` returns early if the `legacy_memories_imported` row
+   exists in `settings`; otherwise it inserts what is missing and writes the row.
+3. `importMemoriesIfAbsent()` skips a memory that already exists — by primary
+   key, or by its natural key (memorial, time written, title) when a restore gave
+   it a different id.
+4. On success the store's `memories` array is cleared, so the same rows are never
+   imported, backed up or counted twice.
+
+Safe to run twice: the marker short-circuits every later run, every insert is
+`INSERT OR IGNORE`, and the natural-key check catches the copy that survived
+under another id. A crash between the inserts and the marker costs one extra
+no-op pass, never a duplicate. An install with no memories writes the marker too,
+so from then on the check is a single row read. If the database cannot be opened
+at all, nothing is cleared: the old journal stays where it is and the memories
+screen says it could not open rather than showing an empty journal.
 
 ## Themes
 
@@ -114,7 +182,9 @@ src/
                        GentleStreakBanner, ShareableDuaCard, WesaalLogo, UI kit
   data/                duas.ts (supplications + share cards), notificationCopy.ts
                        (the Egyptian reminder pool), relationships.ts
-  hooks/               useDuaRotation, useReminders
+  db/                  the memories database (schema, migrations, repositories,
+                       queries, backup, the one-time import)
+  hooks/               useDuaRotation, useReminders, useMemories
   store/               Zustand store persisted to AsyncStorage
   theme/               colours, typography, spacing, radii, elevation
   utils/               time.ts, text.ts (gender tokens), hijri.ts, remembrance.ts,
@@ -236,8 +306,11 @@ fresh 16-byte salt and 12-byte nonce per export, in a versioned file. Decryption
 authenticates the ciphertext, so a wrong password and a modified file both fail
 loudly. Nothing leaves the device.
 
-Photos attached to memories are **not** in the backup: a memory stores a local
-file URI, and the image bytes are not serialised. Restoring on another device
+The memories in the file come from the database now (`src/db/backup.ts`), and a
+restore replaces the table with the file's list in one transaction before the
+store is touched — a file the database refuses leaves the device exactly as it
+was. Photos attached to memories are **not** in the backup: a memory stores a
+local file URI, and the image bytes are not serialised. Restoring on another device
 brings back every text field, memorial, tasbih count, sadaqah entry and letter,
 and leaves those memories without their image. The app must say so at export
 time rather than implying a complete backup.
@@ -279,8 +352,8 @@ sets from their own mosque timetable.
 - Memory photos are not in the backup file (the backup screen says so), and
   nothing nudges the user to take a backup at all.
 - Memories are a flat list: no search, no grouping by month.
-- The memories journal is still Zustand + AsyncStorage; moving it to SQLite is
-  the next structural change.
+- Memorials, letters, sadaqah and tasbih are still in the Zustand store; only
+  the memories journal has moved to SQLite so far.
 - Everything in the "Not verified" list below, which only a real device can
   settle.
 
@@ -290,5 +363,8 @@ sets from their own mosque timetable.
   the queued reminders. The code paths are written and guarded, but nothing was
   observed on iOS or Android.
 - Native date picker, haptics, and image picker.
+- SQLite on iOS and Android. The database layer was exercised in the web build
+  (import, add, delete, reload, backup and restore); the native `expo-sqlite`
+  module itself was not run on a device here.
 - The native build itself (`eas build` / `expo run:ios` / `expo run:android`)
   was not run in this environment.

@@ -58,7 +58,8 @@
           "photosPermission": "نحتاج الوصول إلى صورك لإضافة صورة إلى ذكرى تحب حفظها."
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": false

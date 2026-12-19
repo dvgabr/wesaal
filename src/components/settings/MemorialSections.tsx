@@ -12,6 +12,7 @@ import {
 import { colors, fonts, radii, themedStyles } from '../../theme';
 import { formatHijri } from '../../utils/hijri';
 import { deletionMessage } from '../../utils/memorialCopy';
+import { countMemoriesOf, deleteMemoriesOf } from '../../utils/memorialDeletion';
 import type { Gender } from '../../utils/text';
 import { AddMemorialModal, type MemorialDraft } from '../AddMemorialModal';
 import { DateField } from '../DateField';
@@ -121,27 +122,31 @@ function MemorialListSection() {
     closeSwitcher();
   };
 
-  const handleDeleteMemorial = (id: string) => {
+  const handleDeleteMemorial = async (id: string) => {
     const target = memorials.find((item) => item.id === id);
     if (!target) return;
     const snapshot = useMemorialStore.getState();
+    // The memories live in the database now, so the count is a query, not a
+    // filter over the store.
+    const memories = await countMemoriesOf(id);
     const question = deletionMessage(target.name, {
-      memories: snapshot.memories.filter((item) => item.memorialId === id).length,
+      memories,
       letters: snapshot.letters.filter((item) => item.memorialId === id).length,
       sadaqah: snapshot.sadaqah.filter((item) => item.memorialId === id).length,
       tasbih: snapshot.tasbihByMemorial[id]?.overall ?? 0,
     });
-    const remove = () => {
+    const remove = async () => {
+      await deleteMemoriesOf(id);
       deleteMemorial(id);
       closeSwitcher();
     };
     if (Platform.OS === 'web') {
-      if (typeof window !== 'undefined' && window.confirm(question)) remove();
+      if (typeof window !== 'undefined' && window.confirm(question)) void remove();
       return;
     }
     Alert.alert('حذف السجل', question, [
       { text: 'إلغاء', style: 'cancel' },
-      { text: 'حذف', style: 'destructive', onPress: remove },
+      { text: 'حذف', style: 'destructive', onPress: () => void remove() },
     ]);
   };
 

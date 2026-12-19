@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import {View} from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ensureMemoriesReady } from '../src/db/bootstrap';
 import { useReminders } from '../src/hooks/useReminders';
 import { useMemorialStore } from '../src/store/useMemorialStore';
 import { colors, rtl, setActiveTheme, themedStyles } from '../src/theme';
@@ -51,6 +52,14 @@ export default function RootLayout() {
       void SplashScreen.hideAsync().catch(() => undefined);
     }
   }, [ready]);
+
+  // Open the memories database and carry over anything an older install still
+  // keeps in AsyncStorage. It runs once, after hydration, and never blocks the
+  // first screen: the memories tab waits for the same promise before it reads.
+  useEffect(() => {
+    if (!hasHydrated) return;
+    void ensureMemoriesReady().catch(() => undefined);
+  }, [hasHydrated]);
 
   if (!ready) {
     return <View style={[styles.boot, rtl]} />;

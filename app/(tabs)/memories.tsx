@@ -12,6 +12,7 @@ import { PrimaryButton } from '../../src/components/PrimaryButton';
 import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { UnsentLetterCard } from '../../src/components/UnsentLetterCard';
+import { useMemories } from '../../src/hooks/useMemories';
 import { useMemorialStore } from '../../src/store/useMemorialStore';
 import type { Letter, Memory, MemoryTag } from '../../src/store/types';
 import {themedStyles, colors, fonts, radii} from '../../src/theme';
@@ -28,12 +29,8 @@ const MODES: { key: Mode; label: string }[] = [
 export default function MemoriesScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
-  const allMemories = useMemorialStore((state) => state.memories);
   const allLetters = useMemorialStore((state) => state.letters);
   const activeMemorialId = useMemorialStore((state) => state.activeMemorialId);
-  const addMemory = useMemorialStore((state) => state.addMemory);
-  const updateMemory = useMemorialStore((state) => state.updateMemory);
-  const deleteMemory = useMemorialStore((state) => state.deleteMemory);
   const addLetter = useMemorialStore((state) => state.addLetter);
   const deleteLetter = useMemorialStore((state) => state.deleteLetter);
 
@@ -60,10 +57,15 @@ export default function MemoriesScreen() {
     else setLockError('لم يكتمل التحقق. تبقى الذكريات والرسائل مقفلة.');
   };
 
-  const memories = useMemo(
-    () => allMemories.filter((memory) => memory.memorialId === activeMemorialId),
-    [allMemories, activeMemorialId],
-  );
+  // Memories come from the database now; letters are still in the store.
+  const {
+    memories,
+    ready: memoriesReady,
+    error: memoriesError,
+    add: addMemory,
+    update: updateMemory,
+    remove: removeMemory,
+  } = useMemories(activeMemorialId);
   const letters = useMemo(
     () => allLetters.filter((letter) => letter.memorialId === activeMemorialId),
     [allLetters, activeMemorialId],
@@ -80,16 +82,21 @@ export default function MemoriesScreen() {
     }
   };
 
-  const handleSaveMemory = (input: {
+  const handleSaveMemory = async (input: {
     title: string;
     body: string;
     tag: MemoryTag;
     imageUri?: string | null;
   }) => {
-    if (editingMemory) updateMemory(editingMemory.id, input);
-    else addMemory(input);
-    setMemoryModal(false);
-    setEditingMemory(null);
+    try {
+      if (editingMemory) await updateMemory(editingMemory.id, input);
+      else await addMemory(input);
+      setMemoryModal(false);
+      setEditingMemory(null);
+    } catch {
+      // The write failed; the modal stays open with what was typed in it.
+      setMemoryModal(true);
+    }
   };
 
   const handleSaveLetter = (input: { title: string; body: string }) => {
@@ -183,6 +190,19 @@ export default function MemoriesScreen() {
             </View>
           }
           ListEmptyComponent={
+            mode === 'memories' && !memoriesReady ? (
+              // The first read has not landed yet: say nothing rather than
+              // "no memories", which would be a lie for a moment.
+              <View style={styles.loading} />
+            ) : mode === 'memories' && memoriesError ? (
+              <Card style={styles.empty}>
+                <View style={styles.emptyIcon}>
+                  <NotebookPen size={20} color={colors.danger} strokeWidth={1.8} />
+                </View>
+                <Text style={styles.emptyTitle}>تعذّر فتح الذكريات</Text>
+                <Text style={styles.emptyHint}>{memoriesError}</Text>
+              </Card>
+            ) : (
             <Card style={styles.empty}>
               <View style={styles.emptyIcon}>
                 <NotebookPen size={20} color={colors.primary} strokeWidth={1.8} />
@@ -196,6 +216,7 @@ export default function MemoriesScreen() {
                   : 'اكتب ما لم تستطع قوله. الرسالة تبقى على جهازك، ولا تُرسَل إلى أحد.'}
               </Text>
             </Card>
+            )
           }
           ItemSeparatorComponent={() => <View style={styles.separator} />}
         />
@@ -221,9 +242,9 @@ export default function MemoriesScreen() {
           setMemoryModal(false);
           setEditingMemory(null);
         }}
-        onSave={handleSaveMemory}
+        onSave={(input) => void handleSaveMemory(input)}
         onDelete={(id) => {
-          deleteMemory(id);
+          void removeMemory(id);
           setMemoryModal(false);
           setEditingMemory(null);
         }}
@@ -288,6 +309,7 @@ const styles = themedStyles((c) => ({
   header: { paddingBottom: 14, gap: 12 },
   modes: { flexDirection: 'row', gap: 8 },
   separator: { height: 10 },
+  loading: { height: 120 },
   empty: { alignItems: 'center', gap: 8, paddingVertical: 30 },
   emptyIcon: {
     width: 46,

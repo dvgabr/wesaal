@@ -3,6 +3,8 @@ import { useRouter } from 'expo-router';
 import { Info, Trash2 } from 'lucide-react-native';
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { eraseUserTables } from '../../db/backup';
+import { getDb } from '../../db/index';
 import { useMemorialStore } from '../../store/useMemorialStore';
 import { colors, fonts, themedStyles } from '../../theme';
 import { SettingsNote, SettingsSection } from './SettingsUI';
@@ -12,7 +14,14 @@ export function AboutSection() {
   const resetEverything = useMemorialStore((state) => state.resetEverything);
 
   const confirmReset = () => {
-    const run = () => {
+    const run = async () => {
+      // The memories live in the database, so "start over" empties it too.
+      try {
+        await eraseUserTables(await getDb());
+      } catch {
+        // A database that cannot be opened has nothing to erase from this
+        // screen's point of view; the store reset below still happens.
+      }
       resetEverything();
       router.replace('/onboarding');
     };
@@ -21,12 +30,12 @@ export function AboutSection() {
         typeof window === 'undefined'
           ? false
           : window.confirm('سيتم حذف كل البيانات من هذا الجهاز. متابعة؟');
-      if (confirmed) run();
+      if (confirmed) void run();
       return;
     }
     Alert.alert('بدء من جديد', 'سيتم حذف بياناتك وذكرياتك وأرقام التسبيح من هذا الجهاز.', [
       { text: 'إلغاء', style: 'cancel' },
-      { text: 'حذف', style: 'destructive', onPress: run },
+      { text: 'حذف', style: 'destructive', onPress: () => void run() },
     ]);
   };
 

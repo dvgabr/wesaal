@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { readMemoriesForBackup, writeMemoriesFromBackup } from '../db/backup';
+import { getDb } from '../db/index';
 import { ROTATING_DUAS } from '../data/duas';
 import { genderForRelationship } from '../data/relationships';
 import { validateBackupPayload, type BackupPayload } from '../utils/backupSchema';
@@ -12,7 +14,6 @@ import type {
   Letter,
   Memorial,
   Memory,
-  MemoryTag,
   NotificationSettings,
   SadaqahEntry,
   SadaqahKind,
@@ -30,6 +31,11 @@ export interface MemorialState {
   memorials: Memorial[];
   activeMemorialId: string | null;
   tasbihByMemorial: Record<string, TasbihCount>;
+  /**
+   * Legacy only: the memories a pre-SQL install still has in AsyncStorage.
+   * The database is the source of truth now (see src/db), and the one-time
+   * import in src/db/legacy-import.ts empties this array once it has run.
+   */
   memories: Memory[];
   letters: Letter[];
   sadaqah: SadaqahEntry[];
@@ -53,9 +59,6 @@ export interface MemorialState {
   setActiveMemorial: (id: string) => void;
   incrementTasbih: () => void;
   resetSessionTasbih: () => void;
-  addMemory: (input: { title: string; body: string; tag?: MemoryTag; imageUri?: string | null }) => void;
-  updateMemory: (id: string, patch: Partial<Pick<Memory, 'title' | 'body' | 'tag' | 'imageUri'>>) => void;
-  deleteMemory: (id: string) => void;
   addLetter: (input: { title: string; body: string }) => void;
   deleteLetter: (id: string) => void;
   addSadaqah: (input: { kind: SadaqahKind; note?: string; juz?: number; amount?: number }) => void;
@@ -69,8 +72,8 @@ export interface MemorialState {
   rememberMessage: (id: string) => void;
   noteRemembrance: () => void;
   markOpened: () => void;
-  restoreFromBackup: (payload: unknown) => { ok: boolean; errors: string[] };
-  exportPayload: () => BackupPayload;
+  restoreFromBackup: (payload: unknown) => Promise<{ ok: boolean; errors: string[] }>;
+  exportPayload: () => Promise<BackupPayload>;
   resetEverything: () => void;
 }
 
@@ -217,44 +220,6 @@ export const useMemorialStore = create<MemorialState>()(
           };
         }),
 
-      addMemory: ({ title, body, tag = 'other', imageUri = null }) =>
-        set((state) => {
-          const memorial = activeMemorialOf(state);
-          if (!memorial) return state;
-          return {
-            memories: [
-              {
-                id: createId('mem_item'),
-                memorialId: memorial.id,
-                title: title.trim(),
-                body: body.trim(),
-                tag,
-                imageUri,
-                createdAt: new Date().toISOString(),
-              },
-              ...state.memories,
-            ],
-            remembranceDays: rememberedToday(state, memorial.id),
-          };
-        }),
-
-      updateMemory: (id, patch) =>
-        set((state) => ({
-          memories: state.memories.map((memory) =>
-            memory.id === id
-              ? {
-                  ...memory,
-                  ...patch,
-                  title: patch.title?.trim() ?? memory.title,
-                  body: patch.body?.trim() ?? memory.body,
-                }
-              : memory,
-          ),
-        })),
-
-      deleteMemory: (id) =>
-        set((state) => ({ memories: state.memories.filter((memory) => memory.id !== id) })),
-
       addLetter: ({ title, body }) =>
         set((state) => {
           const memorial = activeMemorialOf(state);
@@ -362,8 +327,11 @@ export const useMemorialStore = create<MemorialState>()(
 
       markOpened: () => set({ lastOpenedAt: new Date().toISOString() }),
 
-      exportPayload: () => {
+      exportPayload: async () => {
         const state = get();
+        // Memories live in SQLite now, so the file is built from the database
+        // rather than from the store. Photos are still left out, as before.
+        const memories = await readMemoriesForBackup(await getDb());
         return {
           app: 'dhikra',
           schemaVersion: 1,
@@ -374,7 +342,7 @@ export const useMemorialStore = create<MemorialState>()(
             memorials: state.memorials,
             activeMemorialId: state.activeMemorialId,
             tasbihByMemorial: state.tasbihByMemorial,
-            memories: state.memories.map((memory) => ({ ...memory, imageUri: null })),
+            memories,
             letters: state.letters,
             sadaqah: state.sadaqah,
             favorites: state.favorites,
@@ -392,16 +360,25 @@ export const useMemorialStore = create<MemorialState>()(
         } as BackupPayload;
       },
 
-      restoreFromBackup: (payload) => {
+      restoreFromBackup: async (payload) => {
         const result = validateBackupPayload(payload);
         if (!result.ok) return { ok: false, errors: result.errors };
+
+        // The memories are written first: if the database refuses the file, the
+        // store is left exactly as it was instead of half-restored.
+        try {
+          await writeMemoriesFromBackup(await getDb(), result.value.state.memories);
+        } catch {
+          return { ok: false, errors: ['تعذّر حفظ الذكريات في قاعدة البيانات.'] };
+        }
+
         set({
           onboardingCompleted: result.value.state.onboardingCompleted,
           user: result.value.state.user,
           memorials: result.value.state.memorials,
           activeMemorialId: result.value.state.activeMemorialId,
           tasbihByMemorial: result.value.state.tasbihByMemorial,
-          memories: result.value.state.memories,
+          memories: [],
           letters: result.value.state.letters,
           sadaqah: result.value.state.sadaqah,
           favorites: result.value.state.favorites,

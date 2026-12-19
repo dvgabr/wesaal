@@ -74,7 +74,7 @@ export default function BackupScreen() {
     setBusy(true);
     setStatus(null);
     try {
-      const sealed = encryptBackup(exportPayload(), password, randomBytes);
+      const sealed = encryptBackup(await exportPayload(), password, randomBytes);
       const filename = `dhikra-backup-${new Date().toISOString().slice(0, 10)}.dhikra.json`;
 
       if (Platform.OS === 'web') {
@@ -140,8 +140,8 @@ export default function BackupScreen() {
     const current = useMemorialStore.getState().memorials.length;
     const question = `سيتم استبدال البيانات الحالية (${current} سجل) ببيانات النسخة (${incoming} سجل). لا يمكن التراجع بعد الاستعادة.`;
 
-    const apply = () => {
-      const result = restoreFromBackup(payload);
+    const apply = async () => {
+      const result = await restoreFromBackup(payload);
       if (result.ok) {
         setStatus({ tone: 'ok', message: 'تمت الاستعادة. بياناتك الآن كما كانت في النسخة.' });
         setRestorePassword('');
@@ -152,7 +152,7 @@ export default function BackupScreen() {
 
     if (Platform.OS === 'web') {
       const agreed = typeof window === 'undefined' ? false : window.confirm(question);
-      if (agreed) apply();
+      if (agreed) void apply();
       else setStatus({ tone: 'ok', message: 'أُلغيت الاستعادة. لم يتغيّر أي شيء.' });
       return;
     }
@@ -163,7 +163,7 @@ export default function BackupScreen() {
         style: 'cancel',
         onPress: () => setStatus({ tone: 'ok', message: 'أُلغيت الاستعادة. لم يتغيّر شيء.' }),
       },
-      { text: 'استعادة', style: 'destructive', onPress: apply },
+      { text: 'استعادة', style: 'destructive', onPress: () => void apply() },
     ]);
   };
 
