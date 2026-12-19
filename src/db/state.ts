@@ -1,18 +1,14 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { withScalarDefaults, type PersistedScalars } from '../store/defaults';
 import type {
-  BiometricSettings,
   Letter,
   Memorial,
-  NotificationSettings,
   SadaqahEntry,
   SadaqahKind,
   TasbihCount,
-  ThemeName,
-  UserProfile,
 } from '../store/types';
 import { readSetting, writeSetting } from './settings';
-import type { CurrencyCode } from '../utils/currency';
 
 /**
  * The user's own state, stored in the database.
@@ -29,41 +25,15 @@ import type { CurrencyCode } from '../utils/currency';
 
 export const LEGACY_STATE_MARKER = 'legacy_state_imported';
 
-export interface PersistedAppState {
-  onboardingCompleted: boolean;
-  user: UserProfile | null;
+export interface PersistedAppState extends PersistedScalars {
   memorials: Memorial[];
-  activeMemorialId: string | null;
-  tasbihByMemorial: Record<string, TasbihCount>;
   letters: Letter[];
   sadaqah: SadaqahEntry[];
+  tasbihByMemorial: Record<string, TasbihCount>;
+  remembranceDays: Record<string, string[]>;
   /** Memorial id -> the duas kept on that memorial's page. */
   duaFavorites: Record<string, string[]>;
-  readTotal: number;
-  readById: Record<string, number>;
-  dua: { index: number; rotatedAt: number };
-  notifications: NotificationSettings;
-  theme: ThemeName;
-  currency: CurrencyCode;
-  biometrics: BiometricSettings;
-  recentMessageIds: string[];
-  lastOpenedAt: string | null;
-  lastBackupAt: string | null;
-  arabicDigits: boolean;
-  remembranceDays: Record<string, string[]>;
 }
-
-/** The half of the state that lives in the JSON row rather than a table. */
-type ScalarState = Omit<
-  PersistedAppState,
-  'memorials' | 'letters' | 'sadaqah' | 'tasbihByMemorial' | 'remembranceDays' | 'duaFavorites'
->;
-
-/**
- * What a row written before v3 still holds: one global list of favourite duas,
- * because a dua used to be kept for the app rather than for a person.
- */
-type LegacyScalars = ScalarState & { favorites?: unknown };
 
 const SELECT_MEMORIALS = `SELECT id, name, relationship, gender, date_of_death, created_at
   FROM memorials ORDER BY position ASC, created_at ASC`;
@@ -98,9 +68,12 @@ export async function loadAppState(db: SQLiteDatabase): Promise<PersistedAppStat
   const json = await db.getFirstAsync<{ json: string }>(SELECT_APP_STATE);
   if (!json) return null;
 
-  const stored = JSON.parse(json.json) as LegacyScalars;
-  // The old key is read once and dropped, so it never travels on into a save.
-  const { favorites: legacyFavorites, ...scalars } = stored;
+  const stored = JSON.parse(json.json) as Record<string, unknown>;
+  // A row written before favourites were per memorial still carries one list
+  // here: it is read once, and the repaired object below leaves it out so it
+  // never travels on into a save.
+  const legacyFavorites = stored.favorites;
+  const scalars = withScalarDefaults(stored);
   const memorialRows = await db.getAllAsync<{
     id: string;
     name: string;
@@ -171,7 +144,6 @@ export async function loadAppState(db: SQLiteDatabase): Promise<PersistedAppStat
 
   return {
     ...scalars,
-    currency: scalars.currency ?? 'EGP',
     memorials,
     letters: letterRows.map((row) => ({
       id: row.id,
@@ -207,7 +179,7 @@ export async function saveAppState(
   db: SQLiteDatabase,
   state: PersistedAppState,
 ): Promise<void> {
-  const scalars: ScalarState = {
+  const scalars: PersistedScalars = {
     onboardingCompleted: state.onboardingCompleted,
     user: state.user,
     activeMemorialId: state.activeMemorialId,

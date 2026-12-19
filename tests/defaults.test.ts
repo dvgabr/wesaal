@@ -13,7 +13,7 @@ import {
   DEFAULT_NOTIFICATIONS,
   withBiometricDefaults,
   withNotificationDefaults,
-} from '../src/store/notificationDefaults';
+} from '../src/store/defaults';
 import { MAX_DAILY_COUNT, MIN_DAILY_COUNT } from '../src/utils/reminderSchedule';
 import type { NotificationSettings } from '../src/store/types';
 

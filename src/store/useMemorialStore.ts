@@ -23,11 +23,11 @@ import { validateBackupPayload, type BackupPayload } from '../utils/backupSchema
 import { withToday } from '../utils/remembrance';
 import { LEGACY_STORAGE_KEY, STORAGE_KEY, migrateLegacyState } from './migrate';
 import {
-  DEFAULT_BIOMETRICS,
-  DEFAULT_NOTIFICATIONS,
+  DEFAULT_SCALARS,
   withBiometricDefaults,
   withNotificationDefaults,
-} from './notificationDefaults';
+  withScalarDefaults,
+} from './defaults';
 import type {
   BiometricSettings,
   Letter,
@@ -134,33 +134,17 @@ function favoritesFor(memorials: Memorial[], legacy: string[]): Record<string, s
   return map;
 }
 
-// One copy of the defaults, in `notificationDefaults`, because the same values
-// are what repairs a saved object that predates a setting.
-const initialNotifications = DEFAULT_NOTIFICATIONS;
-const initialBiometrics = DEFAULT_BIOMETRICS;
-
+// Every scalar comes from the one defaults object, so a field added there is
+// a field a first launch has here too.
 const emptyState = {
   hasHydrated: false,
-  onboardingCompleted: false,
-  user: null,
+  ...DEFAULT_SCALARS,
   memorials: [] as Memorial[],
-  activeMemorialId: null,
-  tasbihByMemorial: {} as Record<string, TasbihCount>,
   memories: [] as Memory[],
   letters: [] as Letter[],
   sadaqah: [] as SadaqahEntry[],
+  tasbihByMemorial: {} as Record<string, TasbihCount>,
   duaFavorites: {} as Record<string, string[]>,
-  readTotal: 0,
-  readById: {} as Record<string, number>,
-  dua: { index: 0, rotatedAt: 0 },
-  notifications: initialNotifications,
-  theme: 'light' as ThemeName,
-  currency: DEFAULT_CURRENCY,
-  biometrics: initialBiometrics,
-  recentMessageIds: [] as string[],
-  lastOpenedAt: null as string | null,
-  lastBackupAt: null as string | null,
-  arabicDigits: false,
   remembranceDays: {} as Record<string, string[]>,
 };
 
@@ -450,9 +434,13 @@ export const useMemorialStore = create<MemorialState>()(
           return { ok: false, errors: ['تعذّر حفظ الذكريات في قاعدة البيانات.'] };
         }
 
+        // The file has already been validated; this fills in any group it
+        // predates, so the screens get the same complete object they get from
+        // a normal launch.
+        const restored = withScalarDefaults(result.value.state);
         set({
-          onboardingCompleted: result.value.state.onboardingCompleted,
-          user: result.value.state.user,
+          onboardingCompleted: restored.onboardingCompleted,
+          user: restored.user,
           memorials: result.value.state.memorials,
           activeMemorialId: result.value.state.activeMemorialId,
           tasbihByMemorial: result.value.state.tasbihByMemorial,
@@ -460,17 +448,17 @@ export const useMemorialStore = create<MemorialState>()(
           letters: result.value.state.letters,
           sadaqah: result.value.state.sadaqah,
           duaFavorites: result.value.state.duaFavorites,
-          readTotal: result.value.state.readTotal,
-          readById: result.value.state.readById,
+          readTotal: restored.readTotal,
+          readById: restored.readById,
           notifications: withNotificationDefaults({
             ...get().notifications,
             ...result.value.state.notifications,
           }),
-          theme: result.value.state.theme,
-          lastOpenedAt: result.value.state.lastOpenedAt,
-          lastBackupAt: result.value.state.lastBackupAt ?? null,
-          arabicDigits: result.value.state.arabicDigits ?? false,
-          currency: (result.value.state.currency as CurrencyCode | undefined) ?? DEFAULT_CURRENCY,
+          theme: restored.theme,
+          lastOpenedAt: restored.lastOpenedAt,
+          lastBackupAt: restored.lastBackupAt,
+          arabicDigits: restored.arabicDigits,
+          currency: restored.currency,
           remembranceDays: result.value.state.remembranceDays,
         });
         // A restore is the one write that must not wait for the debounce: the
@@ -569,29 +557,6 @@ export function genderFromRelationship(relationship: string, fallback: 'male' | 
  * The state in memory is a copy that screens read, never a second source.
  */
 
-const EMPTY_PERSISTED: PersistedAppState = {
-  onboardingCompleted: false,
-  user: null,
-  memorials: [],
-  activeMemorialId: null,
-  tasbihByMemorial: {},
-  letters: [],
-  sadaqah: [],
-  duaFavorites: {},
-  readTotal: 0,
-  readById: {},
-  dua: { index: 0, rotatedAt: 0 },
-  notifications: initialNotifications,
-  theme: 'light',
-  currency: DEFAULT_CURRENCY,
-  biometrics: initialBiometrics,
-  recentMessageIds: [],
-  lastOpenedAt: null,
-  lastBackupAt: null,
-  arabicDigits: false,
-  remembranceDays: {},
-};
-
 /** The part of the store the database holds, and nothing else. */
 function snapshotOf(state: MemorialState): PersistedAppState {
   return {
@@ -640,15 +605,17 @@ async function readLegacySnapshot(): Promise<{
       // `favorites` is what the blob held before favourites were per memorial.
       const { memories, favorites, ...rest } = saved;
       return {
-        // A saved blob can predate a setting; the same repair the persist
-        // merge used to do is applied here, where the blob is now read.
+        // A saved blob can predate any setting; the one normaliser fills in
+        // every group it is missing, so the imported state is complete.
         state: {
-          ...EMPTY_PERSISTED,
-          ...rest,
+          ...withScalarDefaults(rest),
+          memorials: rest.memorials ?? [],
+          letters: rest.letters ?? [],
+          sadaqah: rest.sadaqah ?? [],
+          tasbihByMemorial: rest.tasbihByMemorial ?? {},
+          remembranceDays: rest.remembranceDays ?? {},
           duaFavorites:
             rest.duaFavorites ?? favoritesFor(rest.memorials ?? [], favoriteIds(favorites)),
-          notifications: withNotificationDefaults(rest.notifications),
-          biometrics: withBiometricDefaults(rest.biometrics),
         },
         memories: memories ?? [],
       };
@@ -660,18 +627,22 @@ async function readLegacySnapshot(): Promise<{
     if (!migrated) return null;
     return {
       state: {
-        ...EMPTY_PERSISTED,
-        onboardingCompleted: migrated.onboardingCompleted,
-        user: migrated.user,
+        ...withScalarDefaults({
+          onboardingCompleted: migrated.onboardingCompleted,
+          user: migrated.user,
+          activeMemorialId: migrated.activeMemorialId,
+          readTotal: migrated.readTotal,
+          readById: migrated.readById,
+          dua: migrated.dua,
+          notifications: migrated.notifications,
+          lastOpenedAt: migrated.lastOpenedAt,
+        }),
         memorials: migrated.memorials,
-        activeMemorialId: migrated.activeMemorialId,
+        letters: [],
+        sadaqah: [],
         tasbihByMemorial: migrated.tasbihByMemorial,
+        remembranceDays: {},
         duaFavorites: favoritesFor(migrated.memorials, migrated.favorites),
-        readTotal: migrated.readTotal,
-        readById: migrated.readById,
-        dua: migrated.dua,
-        notifications: withNotificationDefaults(migrated.notifications),
-        lastOpenedAt: migrated.lastOpenedAt,
       },
       memories: migrated.memories,
     };

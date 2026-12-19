@@ -57,7 +57,7 @@
     "web": "expo start --web",
     "export:web": "expo export --platform web --output-dir dist",
     "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json",
-    "test": "tsx tests/content.test.ts && tsx tests/store.test.ts && tsx tests/defaults.test.ts && tsx tests/rtl.test.ts && tsx tests/routes.test.ts && tsx tests/time.test.ts && tsx tests/currency.test.ts && tsx tests/anniversary.test.ts && tsx tests/backupSchedule.test.ts && tsx tests/a11y.test.ts && tsx tests/state.test.ts && tsx tests/db.test.ts"
+    "test": "tsx tests/content.test.ts && tsx tests/store.test.ts && tsx tests/defaults.test.ts && tsx tests/rtl.test.ts && tsx tests/routes.test.ts && tsx tests/time.test.ts && tsx tests/currency.test.ts && tsx tests/anniversary.test.ts && tsx tests/backupSchedule.test.ts && tsx tests/a11y.test.ts && tsx tests/state.test.ts && tsx tests/db.test.ts && tsx tests/settingsFields.test.ts"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
