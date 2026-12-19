@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
-import { MIN_DAILY_COUNT } from '../utils/reminderSchedule';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import {
@@ -16,6 +15,12 @@ import { genderForRelationship } from '../data/relationships';
 import { validateBackupPayload, type BackupPayload } from '../utils/backupSchema';
 import { withToday } from '../utils/remembrance';
 import { LEGACY_STORAGE_KEY, STORAGE_KEY, migrateLegacyState } from './migrate';
+import {
+  DEFAULT_BIOMETRICS,
+  DEFAULT_NOTIFICATIONS,
+  withBiometricDefaults,
+  withNotificationDefaults,
+} from './notificationDefaults';
 import type {
   BiometricSettings,
   Letter,
@@ -93,20 +98,10 @@ export interface MemorialState {
 const createId = (prefix: string) =>
   `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
-const initialNotifications: NotificationSettings = {
-  enabled: true,
-  thresholdDays: 2,
-  permission: 'unknown',
-  quietHours: { enabled: true, fromHour: 22, toHour: 8 },
-  fridayReminder: { enabled: false, hour: 16, minute: 30 },
-  anniversaryEnabled: true,
-  // Off by default: a daily reminder is a promise the app keeps every day, and
-  // the user turns it on deliberately.
-  dailyReminder: { enabled: false, count: MIN_DAILY_COUNT },
-  customLine: '',
-};
-
-const initialBiometrics: BiometricSettings = { enabled: false, unavailable: false };
+// One copy of the defaults, in `notificationDefaults`, because the same values
+// are what repairs a saved object that predates a setting.
+const initialNotifications = DEFAULT_NOTIFICATIONS;
+const initialBiometrics = DEFAULT_BIOMETRICS;
 
 const emptyState = {
   hasHydrated: false,
@@ -327,10 +322,12 @@ export const useMemorialStore = create<MemorialState>()(
       setTheme: (theme) => set({ theme }),
 
       setNotifications: (patch) =>
-        set((state) => ({ notifications: { ...state.notifications, ...patch } })),
+        set((state) => ({
+          notifications: withNotificationDefaults({ ...state.notifications, ...patch }),
+        })),
 
       setBiometrics: (patch) =>
-        set((state) => ({ biometrics: { ...state.biometrics, ...patch } })),
+        set((state) => ({ biometrics: withBiometricDefaults({ ...state.biometrics, ...patch }) })),
 
       rememberMessage: (id) =>
         set((state) => ({
@@ -419,7 +416,10 @@ export const useMemorialStore = create<MemorialState>()(
           favorites: result.value.state.favorites,
           readTotal: result.value.state.readTotal,
           readById: result.value.state.readById,
-          notifications: { ...get().notifications, ...result.value.state.notifications },
+          notifications: withNotificationDefaults({
+            ...get().notifications,
+            ...result.value.state.notifications,
+          }),
           theme: result.value.state.theme,
           lastOpenedAt: result.value.state.lastOpenedAt,
           lastBackupAt: result.value.state.lastBackupAt ?? null,
@@ -435,6 +435,26 @@ export const useMemorialStore = create<MemorialState>()(
       name: STORAGE_KEY,
       version: 2,
       storage: createJSONStorage(() => AsyncStorage),
+      /**
+       * Zustand's default merge is one shallow spread: a saved `notifications`
+       * object replaces the default one whole. A store written before the daily
+       * reminder existed therefore rehydrated with no `dailyReminder` at all,
+       * and the settings screen threw on `notifications.dailyReminder.count`.
+       * Merging group by group keeps a setting the user never touched at its
+       * default instead of deleting it.
+       */
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<MemorialState>;
+        return {
+          ...current,
+          ...saved,
+          notifications: withNotificationDefaults(saved.notifications),
+          biometrics: withBiometricDefaults(saved.biometrics),
+          dua: { ...current.dua, ...(saved.dua ?? {}) },
+          // Hydration finishes after the merge, and only then does the app draw.
+          hasHydrated: current.hasHydrated,
+        };
+      },
       partialize: (state) => {
         const { hasHydrated, ...rest } = state;
         void hasHydrated;
@@ -487,7 +507,10 @@ export async function importLegacyState(): Promise<boolean> {
       readTotal: migrated.readTotal,
       readById: migrated.readById,
       dua: migrated.dua,
-      notifications: { ...useMemorialStore.getState().notifications, ...migrated.notifications },
+      notifications: withNotificationDefaults({
+        ...useMemorialStore.getState().notifications,
+        ...migrated.notifications,
+      }),
       lastOpenedAt: migrated.lastOpenedAt,
       remembranceDays: {},
       hasHydrated: true,

@@ -7,3 +7,9 @@ web-build/
 .env
 
 android/
+# The widget's own Android sources are hand-written, not a generated native
+# project: the `android/` rule above would otherwise drop them from every
+# commit, which is why the prebuild plugin pointed at a folder that was never
+# in the repo.
+!plugins/widget/android/
+!plugins/widget/android/**

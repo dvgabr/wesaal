@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget card. Every string is set from the snapshot, never from here. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/wesaal_widget_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:padding="2dp"
+  android:orientation="vertical">
+
+  <LinearLayout
+    android:id="@+id/wesaal_widget_card"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+      android:id="@+id/wesaal_widget_name"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="right"
+      android:maxLines="1"
+      android:ellipsize="end"
+      android:textSize="16sp"
+      android:textStyle="bold"
+      android:text="" />
+
+    <TextView
+      android:id="@+id/wesaal_widget_days"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="right"
+      android:maxLines="1"
+      android:textSize="34sp"
+      android:textStyle="bold"
+      android:layout_marginTop="6dp"
+      android:text="" />
+
+    <TextView
+      android:id="@+id/wesaal_widget_days_label"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="right"
+      android:maxLines="1"
+      android:textSize="13sp"
+      android:text="" />
+
+    <TextView
+      android:id="@+id/wesaal_widget_remembered"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="right"
+      android:maxLines="1"
+      android:ellipsize="end"
+      android:textSize="13sp"
+      android:layout_marginTop="8dp"
+      android:text="" />
+
+    <TextView
+      android:id="@+id/wesaal_widget_dates"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="right"
+      android:maxLines="1"
+      android:ellipsize="end"
+      android:textSize="11sp"
+      android:layout_marginTop="4dp"
+      android:text="" />
+  </LinearLayout>
+</LinearLayout>

@@ -116,8 +116,18 @@ export function themedStyles<T extends Record<string, ViewStyle | TextStyle>>(
  * only reaches the native layer on the next cold start, so applying
  * `direction: 'rtl'` to every root outside `Screen` too keeps rows, `start`/`end`
  * and text aligned from the right from the very first frame.
+ *
+ * `direction` is a native View style. react-native-web does not accept it: its
+ * style validator prints `Invalid style property of "direction"` and drops the
+ * property. The web build does not need it either, because the document root
+ * already carries `dir="rtl"` and `direction: rtl` (see `src/utils/rtl`), which
+ * every element inherits. So the token carries the property on a device and is
+ * empty on the web: same layout on both, and no property either platform
+ * rejects. Text needs no token of its own — on a device it inherits the
+ * direction from the View around it, and on the web from the root — and its
+ * alignment is set explicitly wherever it matters.
  */
-export const rtl: ViewStyle = { direction: 'rtl' };
+export const rtl: ViewStyle = Platform.OS === 'web' ? {} : { direction: 'rtl' };
 
 export const spacing = {
   xxs: 2,

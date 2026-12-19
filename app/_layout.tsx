@@ -83,10 +83,19 @@ export default function RootLayout() {
           <Stack.Protected guard={!onboardingCompleted}>
             <Stack.Screen name="onboarding" />
           </Stack.Protected>
+          {/*
+            Every screen the app has belongs to one of the two groups. A route
+            left outside them is still reachable when it should not be: with the
+            info screens unlisted, a first launch sent the router to the first
+            route it could find and opened Help instead of onboarding.
+          */}
           <Stack.Protected guard={onboardingCompleted}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="settings" />
             <Stack.Screen name="backup" />
+            <Stack.Screen name="about" />
+            <Stack.Screen name="help" />
+            <Stack.Screen name="privacy" />
           </Stack.Protected>
         </Stack>
       </View>

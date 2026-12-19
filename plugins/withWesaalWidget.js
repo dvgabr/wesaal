@@ -54,8 +54,12 @@ function withIosWidget(config) {
     project.addBuildPhase([], 'PBXFrameworksBuildPhase', 'Frameworks', target.uuid);
     project.addBuildPhase([], 'PBXResourcesBuildPhase', 'Resources', target.uuid);
 
+    // A group of its own first: `addSourceFile` looks the group up by id, and a
+    // name that is not in the project makes the xcode library fall through to a
+    // variant-group lookup that does not exist yet.
+    const group = project.addPbxGroup([], WIDGET_NAME, WIDGET_NAME);
     for (const file of ['WesaalWidget.swift', 'WidgetSnapshot.swift']) {
-      project.addSourceFile(`${WIDGET_NAME}/${file}`, { target: target.uuid }, WIDGET_NAME);
+      project.addSourceFile(`${WIDGET_NAME}/${file}`, { target: target.uuid }, group.uuid);
     }
 
     const settings = {
