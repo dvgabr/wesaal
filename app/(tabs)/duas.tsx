@@ -10,6 +10,7 @@ import { Ornament } from '../../src/components/Ornament';
 import { PressableScale } from '../../src/components/PressableScale';
 import { Screen } from '../../src/components/Screen';
 import { ShareableDuaCard } from '../../src/components/ShareableDuaCard';
+import { ShareableFreeTextCard } from '../../src/components/ShareableFreeTextCard';
 import { DUAS, formatDua, type Dua } from '../../src/data/duas';
 import {
   useActiveMemorial,
@@ -43,6 +44,7 @@ export default function DuasScreen() {
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [cardDua, setCardDua] = useState<Dua | null>(null);
+  const [textCardOpen, setTextCardOpen] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const data = useMemo(
@@ -126,7 +128,8 @@ export default function DuasScreen() {
 
   return (
     <Screen>
-      <FlatList
+      <View style={styles.fill}>
+        <FlatList
         data={data}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
@@ -181,6 +184,8 @@ export default function DuasScreen() {
                 onPress={() => setOnlyFavorites(true)}
               />
             </View>
+
+
           </View>
         }
         ListEmptyComponent={
@@ -204,7 +209,27 @@ export default function DuasScreen() {
         ListFooterComponent={
           <Text style={styles.footerNote}>اللهم تقبّل منا ومنكم صالح الأعمال.</Text>
         }
-      />
+        />
+
+        <PressableScale
+          onPress={() => {
+            successFeedback();
+            setTextCardOpen(true);
+          }}
+          haptic
+          scaleTo={0.94}
+          accessibilityRole="button"
+          accessibilityLabel="كارت من نص"
+          style={styles.fabWrap}
+        >
+          <View style={styles.fab}>
+            <Share2 size={22} color={colors.white} strokeWidth={2} />
+          </View>
+        </PressableScale>
+      </View>
+
+      <ShareableFreeTextCard visible={textCardOpen} onClose={() => setTextCardOpen(false)} />
+
       <ShareableDuaCard
         visible={cardDua !== null}
         text={cardDua ? formatDua(cardDua.text, gender, memorial?.name) : ''}
@@ -222,11 +247,30 @@ const styles = themedStyles((c) => ({
   content: {
     paddingHorizontal: 20,
     paddingTop: 10,
-    paddingBottom: 28,
+    // Room for the floating card button, so it never sits on the last prayer.
+    paddingBottom: 100,
   },
   header: {
     gap: 14,
     paddingBottom: 16,
+  },
+  fill: { flex: 1 },
+  // The floating button sits on the end side of an RTL layout, which is the
+  // left edge; `left` is physical on purpose, the same way the memories
+  // screen's own button is placed.
+  fabWrap: { position: 'absolute', left: 20, bottom: 20 },
+  fab: {
+    width: 56,
+    height: 56,
+    borderRadius: radii.lg + 8,
+    backgroundColor: c.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#1E2926',
+    shadowOpacity: 0.18,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
   hero: {
     alignItems: 'center',
