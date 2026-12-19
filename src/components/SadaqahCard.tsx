@@ -23,7 +23,7 @@ import {
   sadaqahTotals,
   sadaqahTotalsForMonth,
 } from '../utils/sadaqah';
-import {themedStyles, colors, fonts, activeTextDirection} from '../theme';
+import {themedStyles, colors, fonts, activeTextDirection, activeTextAlign} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { Card } from './Card';
 import { Field } from './Field';
@@ -291,7 +291,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   summaryRow: { flexDirection: 'row', gap: 8 },
@@ -325,7 +325,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   summaryDivider: {
@@ -338,7 +338,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 19,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   addCard: { gap: 10 },
@@ -347,7 +347,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   kinds: { flexDirection: 'row', gap: 8 },
@@ -378,7 +378,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.text,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   detailHint: {
@@ -386,7 +386,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10.5,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -433,7 +433,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.text,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   entryDate: {
@@ -441,7 +441,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10.5,
     lineHeight: 16,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   entryNote: {
@@ -449,7 +449,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 19,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
     marginTop: 2,
   },

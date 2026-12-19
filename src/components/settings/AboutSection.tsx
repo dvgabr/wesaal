@@ -6,7 +6,7 @@ import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 import { eraseUserTables } from '../../db/backup';
 import { getDb } from '../../db/index';
 import { useMemorialStore } from '../../store/useMemorialStore';
-import { colors, fonts, themedStyles, activeTextDirection} from '../../theme';
+import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
 import { SettingsNote, SettingsSection } from './SettingsUI';
 
 export function AboutSection() {
@@ -106,7 +106,7 @@ const styles = themedStyles((c) => ({
   },
   linkText: { flex: 1, gap: 1 },
   linkLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 21,
@@ -114,7 +114,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   linkHint: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
@@ -123,7 +123,7 @@ const styles = themedStyles((c) => ({
   },
   aboutRow: { gap: 2 },
   aboutLine: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.bold,
     fontSize: 15,
     lineHeight: 24,
@@ -131,7 +131,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   aboutHint: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 20,
@@ -149,7 +149,7 @@ const styles = themedStyles((c) => ({
     borderTopColor: c.divider,
   },
   resetLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,

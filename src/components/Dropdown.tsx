@@ -2,7 +2,7 @@ import { Check, ChevronDown } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import {themedStyles, colors, fonts, radii, rtl, activeTextDirection} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl, activeTextDirection, activeTextAlign} from '../theme';
 import { useTranslation } from '../i18n/useTranslation';
 
 export interface DropdownOption {
@@ -105,7 +105,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   field: {
@@ -127,13 +127,13 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   placeholder: {
     fontFamily: fonts.regular,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   chevronOpen: { transform: [{ rotate: '180deg' }] },
@@ -157,7 +157,7 @@ const styles = themedStyles((c) => ({
   optionSelected: { backgroundColor: c.primaryFaint },
   optionPressed: { backgroundColor: c.tile },
   optionLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 14,
     lineHeight: 22,
@@ -170,7 +170,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
 }));

@@ -9,8 +9,24 @@ export interface MemorialDataCounts {
   tasbih: number;
 }
 
-export function deletionMessage(name: string, counts: MemorialDataCounts): string {
+export function deletionMessage(
+  name: string,
+  counts: MemorialDataCounts,
+  language: 'ar' | 'en' = 'ar',
+): string {
   const parts: string[] = [];
+  if (language === 'en') {
+    if (counts.memories > 0) parts.push(`${counts.memories} ${counts.memories === 1 ? 'memory' : 'memories'}`);
+    if (counts.letters > 0) {
+      parts.push(`${counts.letters} ${counts.letters === 1 ? 'unsent letter' : 'unsent letters'}`);
+    }
+    if (counts.sadaqah > 0) parts.push(`${counts.sadaqah} ${counts.sadaqah === 1 ? 'act of giving' : 'acts of giving'}`);
+    if (counts.tasbih > 0) parts.push(`the dhikr counter (${counts.tasbih})`);
+    if (parts.length === 0) {
+      return `The record of “${name}” will be deleted. There are no memories, letters or giving recorded for it. This cannot be undone.`;
+    }
+    return `The record of “${name}” will be deleted with ${parts.join(', ')}. This cannot be undone.`;
+  }
   if (counts.memories > 0) parts.push(`${counts.memories} ${counts.memories === 1 ? 'ذكرى' : 'ذكريات'}`);
   if (counts.letters > 0) {
     parts.push(

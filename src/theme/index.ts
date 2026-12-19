@@ -97,6 +97,15 @@ export function activeTextDirection(): 'rtl' | 'ltr' {
   return activeDirection;
 }
 
+/**
+ * The alignment that goes with the direction. `textAlign` takes left and
+ * right, not ltr and rtl, so a style asks for the alignment rather than
+ * repeating the direction in another vocabulary.
+ */
+export function activeTextAlign(): 'left' | 'right' {
+  return activeDirection === 'rtl' ? 'right' : 'left';
+}
+
 export function activeColors(): Palette {
   return activePalette;
 }

@@ -13,7 +13,7 @@ import { useDigits } from '../../src/hooks/useDigits';
 import { useMemory } from '../../src/hooks/useMemory';
 import { VoicePlayback } from '../../src/components/VoicePlayback';
 import { MEMORY_TAGS } from '../../src/store/types';
-import { colors, fonts, themedStyles, activeTextDirection} from '../../src/theme';
+import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../src/theme';
 
 /**
  * One memory, read on its own.
@@ -126,7 +126,7 @@ const styles = themedStyles((c) => ({
     fontSize: 14,
     lineHeight: 24,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   card: { gap: 12 },
@@ -179,7 +179,7 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 28,
     color: c.text,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   bodyEmpty: {
@@ -187,7 +187,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 22,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
 }));

@@ -2,7 +2,7 @@ import { ChevronLeft, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import {colors, fonts, themedStyles, activeTextDirection} from '../../theme';
+import {colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
 import { Card } from '../Card';
 import { PressableScale } from '../PressableScale';
 import { Toggle } from '../Toggle';
@@ -175,7 +175,7 @@ const styles = themedStyles((c) => ({
   },
   sectionHeaderText: { flex: 1, gap: 1 },
   sectionTitle: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 15,
     lineHeight: 24,
@@ -183,7 +183,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   sectionHint: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 21,
@@ -239,7 +239,7 @@ const styles = themedStyles((c) => ({
   },
   switchText: { flex: 1, gap: 2 },
   rowTitle: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 20,
@@ -247,7 +247,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   rowHint: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 19,
@@ -267,7 +267,7 @@ const styles = themedStyles((c) => ({
   linkIconDanger: { backgroundColor: c.tile },
   linkText: { flex: 1, gap: 1 },
   linkTitle: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 14.5,
     lineHeight: 23,
@@ -276,7 +276,7 @@ const styles = themedStyles((c) => ({
   },
   linkTitleDanger: { color: c.danger },
   linkHint: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 19,
@@ -294,7 +294,7 @@ const styles = themedStyles((c) => ({
   },
   noteText: {
     flex: 1,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,

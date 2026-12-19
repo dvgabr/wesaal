@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 
 import { MEMORY_TAGS, type Memory, type MemoryTag } from '../store/types';
-import {themedStyles, colors, fonts, radii, rtl, activeTextDirection} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl, activeTextDirection, activeTextAlign} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { MAX_TAGS_PER_MEMORY, normalizeTag, normalizeTags } from '../utils/memoryTags';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -195,7 +195,7 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                       placeholder="وسم جديد"
                       placeholderTextColor={colors.textMuted}
                       maxLength={24}
-                      textAlign="right"
+                      textAlign={activeTextAlign()}
                       onSubmitEditing={addTag}
                       style={styles.tagInput}
                       accessibilityLabel="وسم جديد"
@@ -352,7 +352,7 @@ const styles = themedStyles((c) => ({
     marginBottom: 14,
   },
   title: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
@@ -369,7 +369,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   tagChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -406,7 +406,7 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.surface,
   },
   imagePickerLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,
@@ -421,7 +421,7 @@ const styles = themedStyles((c) => ({
     paddingVertical: 10,
   },
   deleteLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,
@@ -429,7 +429,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   tagHint: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 20,

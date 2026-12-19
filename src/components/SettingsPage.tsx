@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
+import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../theme';
 import { Screen } from './Screen';
 
 interface SettingsPageProps {
@@ -52,7 +52,7 @@ const styles = themedStyles((c) => ({
   header: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 10, gap: 4 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   backLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
@@ -60,7 +60,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   subtitle: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 20,

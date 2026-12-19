@@ -2,10 +2,12 @@ import { useRouter } from 'expo-router';
 import { ArrowRight, Check } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts, themedStyles, activeTextDirection} from '../../theme';
+import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
+import { useTranslation } from '../../i18n/useTranslation';
 
 /** Top bar of the settings screen: back, title, and the autosave note. */
 export function SettingsHeader() {
+  const { t } = useTranslation();
   const router = useRouter();
 
   return (
@@ -15,18 +17,18 @@ export function SettingsHeader() {
           onPress={() => router.back()}
           style={styles.backRow}
           accessibilityRole="button"
-          accessibilityLabel="رجوع"
+          accessibilityLabel={t('settings.back')}
           hitSlop={8}
         >
           <ArrowRight size={18} color={colors.text} strokeWidth={2} />
-          <Text style={styles.backLabel}>الإعدادات</Text>
+          <Text style={styles.backLabel}>{t('settings.title')}</Text>
         </Pressable>
-        <Text style={styles.subtitle}>كل شيء لك، على هذا الجهاز.</Text>
+        <Text style={styles.subtitle}>{t('settings.subtitle')}</Text>
       </View>
 
       <View style={styles.savedPill}>
         <Check size={11} color={colors.primary} strokeWidth={2.4} />
-        <Text style={styles.savedHint}>يُحفظ تلقائياً</Text>
+        <Text style={styles.savedHint}>{t('settings.autosaved')}</Text>
       </View>
     </View>
   );
@@ -45,7 +47,7 @@ const styles = themedStyles((c) => ({
   titleBlock: { flex: 1, gap: 2 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   backLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
@@ -53,7 +55,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   subtitle: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 19,
@@ -73,7 +75,7 @@ const styles = themedStyles((c) => ({
     marginTop: 4,
   },
   savedHint: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 10.5,
     lineHeight: 16,

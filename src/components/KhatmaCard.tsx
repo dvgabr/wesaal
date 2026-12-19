@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { useDigits } from '../hooks/useDigits';
 import { useTranslation } from '../i18n/useTranslation';
 import type { Khatma } from '../store/types';
-import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
+import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { khatmaProgress, khatmaTitle } from '../utils/khatma';
 import { Card } from './Card';
@@ -135,7 +135,7 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   hint: {
@@ -143,7 +143,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   khatma: { gap: 8 },

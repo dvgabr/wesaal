@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Letter } from '../store/types';
-import {themedStyles, colors, fonts, radii, rtl, activeTextDirection} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl, activeTextDirection, activeTextAlign} from '../theme';
 import { Field } from './Field';
 import { IconButton } from './IconButton';
 import { PrimaryButton } from './PrimaryButton';
@@ -164,7 +164,7 @@ const styles = themedStyles((c) => ({
     marginBottom: 14,
   },
   title: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
@@ -177,12 +177,12 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 21,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   deleteRow: { alignItems: 'center', paddingVertical: 10 },
   deleteLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,

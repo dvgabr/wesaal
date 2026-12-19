@@ -11,7 +11,7 @@ import { Card } from '../src/components/Card';
 import { PrimaryButton } from '../src/components/PrimaryButton';
 import { Screen } from '../src/components/Screen';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import {themedStyles, colors, fonts, radii, activeTextDirection} from '../src/theme';
+import {themedStyles, colors, fonts, radii, activeTextDirection, activeTextAlign} from '../src/theme';
 import { BackupError, decryptBackup, encryptBackup } from '../src/utils/backupCrypto';
 import { partialFileName } from '../src/utils/backupName';
 import { validateBackupPayload } from '../src/utils/backupSchema';
@@ -34,7 +34,7 @@ function PasswordInput({ value, onChangeText, placeholder }: PasswordInputProps)
       placeholder={placeholder}
       placeholderTextColor={colors.textMuted}
       secureTextEntry
-      textAlign="right"
+      textAlign={activeTextAlign()}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       style={[
@@ -363,7 +363,7 @@ const styles = themedStyles((c) => ({
   header: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 10 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   backLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
@@ -378,7 +378,7 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
     flex: 1,
   },
@@ -387,7 +387,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 23,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
@@ -397,7 +397,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   warning: {
@@ -415,7 +415,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 20,
     color: c.warning,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   webInput: {
@@ -429,7 +429,7 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.surface,
   },
   input: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     minHeight: 50,
     borderRadius: radii.md,
     backgroundColor: c.tile,
@@ -446,7 +446,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 19,
     color: c.danger,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   status: { borderRadius: 14, padding: 14 },
@@ -456,7 +456,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.medium,
     fontSize: 12.5,
     lineHeight: 22,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   statusOkText: { color: c.primary },

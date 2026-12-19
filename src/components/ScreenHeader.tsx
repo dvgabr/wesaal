@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import {View} from 'react-native';
 
-import { useTranslation } from '../i18n/useTranslation';
 import {themedStyles} from '../theme';
 import { AppText } from './AppText';
 
@@ -12,19 +11,14 @@ interface ScreenHeaderProps {
 }
 
 export function ScreenHeader({ title, subtitle, action }: ScreenHeaderProps) {
-  // The header is the first thing on every screen, so it follows the language
-  // the app speaks: Arabic is right-aligned, English left-aligned.
-  const { dir } = useTranslation();
-  const alignment = dir === 'ltr' ? styles.ltr : undefined;
-
   return (
     <View style={styles.row}>
       <View style={styles.textBlock}>
-        <AppText variant="title" style={alignment}>
+        <AppText variant="title">
           {title}
         </AppText>
         {subtitle ? (
-          <AppText variant="subtitle" style={[styles.subtitle, alignment]}>
+          <AppText variant="subtitle" style={styles.subtitle}>
             {subtitle}
           </AppText>
         ) : null}
@@ -47,10 +41,6 @@ const styles = themedStyles((c) => ({
   },
   subtitle: {
     color: c.textSecondary,
-  },
-  ltr: {
-    textAlign: 'left',
-    writingDirection: 'ltr',
   },
   action: {
     alignItems: 'center',

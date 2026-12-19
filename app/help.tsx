@@ -7,7 +7,7 @@ import { PressableScale } from '../src/components/PressableScale';
 import { SettingsPage } from '../src/components/SettingsPage';
 import { SUPPORT_CONTACTS, SUPPORT_LINKS } from '../src/data/contacts';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import { colors, fonts, radii, themedStyles, activeTextDirection} from '../src/theme';
+import { colors, fonts, radii, themedStyles, activeTextDirection, activeTextAlign} from '../src/theme';
 import { tapFeedback } from '../src/utils/haptics';
 
 interface Question {
@@ -156,7 +156,7 @@ export default function HelpScreen() {
 const styles = themedStyles((c) => ({
   section: { gap: 6 },
   question: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 14,
     lineHeight: 24,
@@ -164,7 +164,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   answer: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 24,
@@ -192,7 +192,7 @@ const styles = themedStyles((c) => ({
   },
   rowText: { flex: 1, gap: 1 },
   rowLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 12.5,
     lineHeight: 20,
@@ -200,7 +200,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   rowValue: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 18,

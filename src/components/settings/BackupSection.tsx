@@ -3,17 +3,18 @@ import { ShieldCheck } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
 import { useMemorialStore } from '../../store/useMemorialStore';
-import { colors, fonts, themedStyles, activeTextDirection} from '../../theme';
+import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
 import { BACKUP_CADENCES, isBackupDue } from '../../utils/backupSchedule';
 import { backupAgeLabel, backupNudgeLine } from '../../utils/photoBackup';
 import { PressableScale } from '../PressableScale';
 import { PrimaryButton } from '../PrimaryButton';
 import { SettingsSection } from './SettingsUI';
-
-const FACTS = ['ملف واحد', 'كلمة مرور خاصة', 'مع الصور'];
+import { useTranslation } from '../../i18n/useTranslation';
 
 export function BackupSection() {
   const router = useRouter();
+  const { t } = useTranslation();
+  const FACTS = [t('backup.factOne'), t('backup.factPassword'), t('backup.factPhotos')];
   const lastBackupAt = useMemorialStore((state) => state.lastBackupAt);
   const notifications = useMemorialStore((state) => state.notifications);
   const setNotifications = useMemorialStore((state) => state.setNotifications);
@@ -24,9 +25,9 @@ export function BackupSection() {
   return (
     <SettingsSection
       icon={ShieldCheck}
-      title="النسخ الاحتياطي"
-      hint="نسخة مشفّرة بكلمة مرور تحمل سجلاتك وذكرياتك ورسائلك."
-      status="مشفّر"
+      title={t('backup.title')}
+      hint={t('backup.hint')}
+      status={t('backup.status')}
     >
       <View style={styles.facts}>
         {FACTS.map((fact) => (
@@ -41,7 +42,7 @@ export function BackupSection() {
       </Text>
 
       <View style={styles.cadenceBlock}>
-        <Text style={styles.cadenceLabel}>فكّرني كل قد إيه؟</Text>
+        <Text style={styles.cadenceLabel}>{t('backup.cadenceLabel')}</Text>
         <View style={styles.cadenceChips}>
           {BACKUP_CADENCES.map((option) => {
             const active = notifications.backupReminder.enabled && cadence === option.days;
@@ -70,7 +71,7 @@ export function BackupSection() {
             haptic
             accessibilityRole="button"
             accessibilityState={{ selected: !notifications.backupReminder.enabled }}
-            accessibilityLabel="من غير تذكير"
+            accessibilityLabel={t('backup.noReminder')}
             style={[styles.cadenceChip, !notifications.backupReminder.enabled && styles.cadenceChipActive]}
           >
             <Text
@@ -79,14 +80,14 @@ export function BackupSection() {
                 !notifications.backupReminder.enabled && styles.cadenceChipTextActive,
               ]}
             >
-              من غير تذكير
+              {t('backup.noReminder')}
             </Text>
           </PressableScale>
         </View>
       </View>
 
       <PrimaryButton
-        label="إدارة النسخة الاحتياطية"
+        label={t('backup.manage')}
         variant="quiet"
         onPress={() => router.push('/backup')}
         icon={<ShieldCheck size={16} color={colors.primary} strokeWidth={1.9} />}
@@ -97,7 +98,7 @@ export function BackupSection() {
 
 const styles = themedStyles((c) => ({
   cadenceBlock: { gap: 8, paddingTop: 2 },
-  cadenceLabel: { fontSize: 13, color: c.textSecondary, textAlign: 'right' },
+  cadenceLabel: { fontSize: 13, color: c.textSecondary, textAlign: activeTextAlign() },
   cadenceChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cadenceChip: {
     paddingHorizontal: 14,
@@ -111,7 +112,7 @@ const styles = themedStyles((c) => ({
   cadenceChipText: { fontSize: 13, color: c.textSecondary },
   cadenceChipTextActive: { color: c.white },
   age: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 11.5,
     lineHeight: 20,
@@ -129,7 +130,7 @@ const styles = themedStyles((c) => ({
     paddingVertical: 5,
   },
   factLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 10.5,
     lineHeight: 17,

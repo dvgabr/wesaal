@@ -18,7 +18,7 @@ import { useTranslation } from '../../src/i18n/useTranslation';
 import { useActiveMemorial } from '../../src/store/useMemorialStore';
 import { useMemorialStore } from '../../src/store/useMemorialStore';
 import type { Letter, Memory, MemoryTag } from '../../src/store/types';
-import {themedStyles, colors, fonts, radii, activeTextDirection} from '../../src/theme';
+import {themedStyles, colors, fonts, radii, activeTextDirection, activeTextAlign} from '../../src/theme';
 import { confirmScreenUnlock } from '../../src/utils/biometrics';
 import { tapFeedback } from '../../src/utils/haptics';
 import { useDigits } from '../../src/hooks/useDigits';
@@ -340,7 +340,7 @@ export default function MemoriesScreen() {
                     onChangeText={setQuery}
                     placeholder={t('memories.search')}
                     placeholderTextColor={colors.textMuted}
-                    textAlign="right"
+                    textAlign={activeTextAlign()}
                     style={[styles.searchInput, Platform.OS === 'web' ? styles.webInput : null]}
                   />
                 </View>
@@ -446,7 +446,7 @@ export default function MemoriesScreen() {
 
 const styles = themedStyles((c) => ({
   monthHeader: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,
@@ -485,7 +485,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   filters: {
@@ -515,7 +515,7 @@ const styles = themedStyles((c) => ({
     outlineStyle: 'none',
   } as unknown as TextStyle,
   searchLine: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 11.5,
     lineHeight: 18,

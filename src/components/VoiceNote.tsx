@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
-import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
+import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../theme';
 import { MAX_AUDIO_MS, formatDuration, removeAudioFile } from '../utils/audio';
 import { tapFeedback } from '../utils/haptics';
 import { VoicePlayback } from './VoicePlayback';
@@ -145,7 +145,7 @@ export function VoiceNote({ uri, durationMs, onChange }: VoiceNoteProps) {
 const styles = themedStyles((c) => ({
   block: { gap: 8 },
   label: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 12.5,
     lineHeight: 20,
@@ -185,7 +185,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   error: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 18,

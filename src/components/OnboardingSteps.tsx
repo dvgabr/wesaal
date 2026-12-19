@@ -1,7 +1,7 @@
 import {Text, View} from 'react-native';
 
 import { RELATIONSHIPS } from '../data/relationships';
-import {themedStyles, fonts, activeTextDirection} from '../theme';
+import {themedStyles, fonts, activeTextDirection, activeTextAlign} from '../theme';
 import type { Gender } from '../utils/text';
 import { DateField } from './DateField';
 import { Dropdown } from './Dropdown';
@@ -156,7 +156,7 @@ const styles = themedStyles((c) => ({
     fontSize: 25,
     lineHeight: 38,
     color: c.text,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   stepHint: {
@@ -164,7 +164,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 23,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   fieldBlock: {
@@ -175,7 +175,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   fieldHelper: {
@@ -183,7 +183,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 19,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   chips: {

@@ -2,7 +2,7 @@ import { Pencil, Plus, Users } from 'lucide-react-native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { Memorial } from '../store/types';
-import {themedStyles, colors, fonts, radii, activeTextDirection} from '../theme';
+import {themedStyles, colors, fonts, radii, activeTextDirection, activeTextAlign} from '../theme';
 import { PressableScale } from './PressableScale';
 import { useTranslation } from '../i18n/useTranslation';
 
@@ -111,7 +111,7 @@ const styles = themedStyles((c) => ({
   },
   chipActive: { backgroundColor: c.primary, borderColor: c.primary },
   label: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 12.5,
     lineHeight: 20,
@@ -135,7 +135,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   addChip: {
@@ -154,7 +154,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.primary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   editButton: {

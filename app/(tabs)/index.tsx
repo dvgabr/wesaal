@@ -24,7 +24,7 @@ import { TasbihCard } from '../../src/components/TasbihCard';
 import { ROTATING_DUAS, formatDua } from '../../src/data/duas';
 import { useDuaRotation } from '../../src/hooks/useDuaRotation';
 import { useActiveMemorial, useActiveTasbih, useMemorialStore } from '../../src/store/useMemorialStore';
-import {themedStyles, colors, fonts, activeTextDirection} from '../../src/theme';
+import {themedStyles, colors, fonts, activeTextDirection, activeTextAlign} from '../../src/theme';
 import { useTranslation } from '../../src/i18n/useTranslation';
 import { successFeedback } from '../../src/utils/haptics';
 import { hajjDayLabel, hajjKindLabel, hajjSummary, sortHajjRecords } from '../../src/utils/hajj';
@@ -398,7 +398,7 @@ const styles = themedStyles((c) => ({
     justifyContent: 'space-between',
   },
   cardLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,
@@ -412,7 +412,7 @@ const styles = themedStyles((c) => ({
     fontSize: 18,
     lineHeight: 28,
     color: colors.text,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   emptyBody: {
@@ -420,12 +420,12 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 22,
     color: colors.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   dateRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   hijriLine: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 12,
     lineHeight: 20,
@@ -440,7 +440,7 @@ const styles = themedStyles((c) => ({
   },
   badgeToday: { backgroundColor: c.primary },
   badgeText: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 11,
     lineHeight: 18,
@@ -452,7 +452,7 @@ const styles = themedStyles((c) => ({
   hajjCard: { gap: 10 },
   hajjRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   hajjKind: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 12.5,
     lineHeight: 20,
@@ -460,7 +460,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   hajjDate: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 18,
@@ -468,7 +468,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   cardHint: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,

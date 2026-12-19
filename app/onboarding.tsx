@@ -8,7 +8,7 @@ import { PrimaryButton } from '../src/components/PrimaryButton';
 import { Screen } from '../src/components/Screen';
 import { genderForRelationship } from '../src/data/relationships';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import {themedStyles, colors, fonts, activeTextDirection} from '../src/theme';
+import {themedStyles, colors, fonts, activeTextDirection, activeTextAlign} from '../src/theme';
 import type { Gender } from '../src/utils/text';
 
 export default function OnboardingScreen() {
@@ -144,7 +144,7 @@ const styles = themedStyles((c) => ({
     height: 30,
   },
   brand: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.duaBold,
     fontSize: 20,
     lineHeight: 30,
@@ -157,7 +157,7 @@ const styles = themedStyles((c) => ({
     gap: 4,
   },
   backLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,

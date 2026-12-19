@@ -3,7 +3,7 @@ import { ar } from 'date-fns/locale';
 import {Text, View} from 'react-native';
 
 import type { Letter } from '../store/types';
-import {themedStyles, fonts, activeTextDirection} from '../theme';
+import {themedStyles, fonts, activeTextDirection, activeTextAlign} from '../theme';
 import { Card } from './Card';
 import { PressableScale } from './PressableScale';
 import { useTranslation } from '../i18n/useTranslation';
@@ -61,11 +61,11 @@ const styles = themedStyles((c) => ({
     fontSize: 16,
     lineHeight: 26,
     color: c.text,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   date: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
@@ -73,7 +73,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   badge: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     alignSelf: 'flex-start',
     fontFamily: fonts.medium,
     fontSize: 10.5,
@@ -91,7 +91,7 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 28,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
 }));

@@ -2,7 +2,7 @@ import { RotateCcw } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { TASBIH_SHORT } from '../data/duas';
-import {themedStyles, colors, fonts, activeTextDirection} from '../theme';
+import {themedStyles, colors, fonts, activeTextDirection, activeTextAlign} from '../theme';
 import { useDigits } from '../hooks/useDigits';
 import { useTranslation } from '../i18n/useTranslation';
 import { formatNumber } from '../utils/text';
@@ -81,7 +81,7 @@ const styles = themedStyles((c) => ({
     justifyContent: 'space-between',
   },
   label: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,

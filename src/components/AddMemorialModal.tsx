@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RELATIONSHIPS } from '../data/relationships';
 import { genderFromRelationship } from '../store/useMemorialStore';
 import type { Gender, Memorial } from '../store/types';
-import {themedStyles, colors, fonts, radii, rtl, activeTextDirection} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl, activeTextDirection, activeTextAlign} from '../theme';
 import { formatHijri, hijriCalendar } from '../utils/hijri';
 import { DateField } from './DateField';
 import { Dropdown } from './Dropdown';
@@ -238,7 +238,7 @@ const styles = themedStyles((c) => ({
     marginBottom: 10,
   },
   title: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
@@ -252,7 +252,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   blockHint: {
@@ -260,12 +260,12 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   hijri: { gap: 1, backgroundColor: c.tile, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 },
   hijriLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 12,
     lineHeight: 22,
@@ -277,7 +277,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13.5,
     lineHeight: 22,
     color: c.primary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   hijriNote: {
@@ -285,7 +285,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10,
     lineHeight: 16,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
     marginTop: 2,
   },
@@ -306,7 +306,7 @@ const styles = themedStyles((c) => ({
     paddingVertical: 6,
   },
   deleteLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,

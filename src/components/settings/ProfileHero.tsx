@@ -6,9 +6,10 @@ import {
   useMemorialStore,
   useTotalFavorites,
 } from '../../store/useMemorialStore';
-import { colors, fonts, themedStyles, activeTextDirection} from '../../theme';
+import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
 import { Card } from '../Card';
 import { Ornament } from '../Ornament';
+import { useTranslation } from '../../i18n/useTranslation';
 
 /**
  * The summary at the top of settings: who the app greets, the memorial that
@@ -16,6 +17,7 @@ import { Ornament } from '../Ornament';
  * appearance and reminders choices.
  */
 export function ProfileHero() {
+  const { t } = useTranslation();
   const user = useMemorialStore((state) => state.user);
   const theme = useMemorialStore((state) => state.theme);
   const notifications = useMemorialStore((state) => state.notifications);
@@ -26,7 +28,7 @@ export function ProfileHero() {
   const readTotal = useMemorialStore((state) => state.readTotal);
   const memorial = useActiveMemorial();
 
-  const initial = (user?.name ?? '').trim().charAt(0) || 'و';
+  const initial = (user?.name ?? '').trim().charAt(0) || t('profile.initial');
   const ThemeIcon = theme === 'night' ? Moon : Sun;
 
   return (
@@ -37,10 +39,10 @@ export function ProfileHero() {
         </View>
         <View style={styles.heroText}>
           <Text style={styles.heroName} numberOfLines={1}>
-            {user?.name || 'بدون اسم'}
+            {user?.name || t('profile.noName')}
           </Text>
           <Text style={styles.heroMeta} numberOfLines={1}>
-            {memorial ? `في ذكرى ${memorial.name}` : 'لم تُضف سجلاً بعد'}
+            {memorial ? t('profile.inMemory', { name: memorial.name }) : t('profile.noRecord')}
           </Text>
         </View>
         <View style={styles.heroBadge}>
@@ -53,17 +55,17 @@ export function ProfileHero() {
       <View style={styles.stats}>
         <View style={styles.stat}>
           <Text style={styles.statValue}>{memorials.length}</Text>
-          <Text style={styles.statLabel}>سجل</Text>
+          <Text style={styles.statLabel}>{t('profile.statRecords')}</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.stat}>
           <Text style={styles.statValue}>{favorites}</Text>
-          <Text style={styles.statLabel}>مفضلة</Text>
+          <Text style={styles.statLabel}>{t('profile.statFavorites')}</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.stat}>
           <Text style={styles.statValue}>{readTotal}</Text>
-          <Text style={styles.statLabel}>قراءة</Text>
+          <Text style={styles.statLabel}>{t('profile.statReads')}</Text>
         </View>
       </View>
 
@@ -71,13 +73,13 @@ export function ProfileHero() {
         <View style={styles.statusPill}>
           <ThemeIcon size={13} color={colors.primary} strokeWidth={1.9} />
           <Text style={styles.statusText}>
-            {`المظهر ${theme === 'night' ? 'هادئ' : 'فاتح'}`}
+            {theme === 'night' ? t('profile.themeNight') : t('profile.themeLight')}
           </Text>
         </View>
         <View style={styles.statusPill}>
           <BellRing size={13} color={colors.primary} strokeWidth={1.9} />
           <Text style={styles.statusText}>
-            {notifications.enabled ? 'التذكيرات مفعّلة' : 'التذكيرات متوقفة'}
+            {notifications.enabled ? t('profile.remindersOn') : t('profile.remindersOff')}
           </Text>
         </View>
       </View>
@@ -106,7 +108,7 @@ const styles = themedStyles((c) => ({
   },
   heroText: { flex: 1, gap: 2 },
   heroName: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 28,
@@ -114,7 +116,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   heroMeta: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 20,
@@ -172,7 +174,7 @@ const styles = themedStyles((c) => ({
     paddingVertical: 5,
   },
   statusText: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 10.5,
     lineHeight: 17,

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, radii, rtl, themedStyles, activeTextDirection} from '../theme';
+import { colors, fonts, radii, rtl, themedStyles, activeTextDirection, activeTextAlign} from '../theme';
 import { successFeedback } from '../utils/haptics';
 import { whatsappDeepLink, whatsappWebUrl } from '../utils/memorialShare';
 import { shareText } from '../utils/share';
@@ -211,7 +211,7 @@ const styles = themedStyles((c) => ({
   },
   headerText: { flexShrink: 1, gap: 2 },
   title: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
@@ -219,7 +219,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   subtitle: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 20,
@@ -235,7 +235,7 @@ const styles = themedStyles((c) => ({
     paddingVertical: 16,
   },
   previewText: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 14,
     lineHeight: 26,

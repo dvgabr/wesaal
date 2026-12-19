@@ -12,7 +12,7 @@ import {
   dailyReminderTimes,
   dailyTimesLine,
 } from '../../utils/reminderSchedule';
-import { colors, fonts, themedStyles, activeTextDirection} from '../../theme';
+import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
 import {
   getPermissionState,
   getScheduledReminderCount,
@@ -371,7 +371,7 @@ export function RemindersSection() {
 const styles = themedStyles((c) => ({
   block: { gap: 8 },
   blockLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 20,
@@ -379,7 +379,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   blockHint: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 20,
@@ -389,7 +389,7 @@ const styles = themedStyles((c) => ({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   previewBlock: { gap: 6, backgroundColor: c.tile, borderRadius: 14, padding: 12 },
   previewLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 11,
     lineHeight: 18,
@@ -397,7 +397,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   timesText: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 24,
@@ -405,7 +405,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   previewText: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.dua,
     fontSize: 15,
     lineHeight: 28,
@@ -431,7 +431,7 @@ const styles = themedStyles((c) => ({
   },
   permissionTextBlock: { flex: 1, gap: 1 },
   permissionText: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 11.5,
     lineHeight: 18,
@@ -439,7 +439,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   permissionHint: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 10,
     lineHeight: 16,
@@ -448,7 +448,7 @@ const styles = themedStyles((c) => ({
   },
   permissionDot: { width: 8, height: 8, borderRadius: 4 },
   testMessage: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 12,
     lineHeight: 20,

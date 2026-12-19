@@ -15,7 +15,7 @@ import { captureRef } from 'react-native-view-shot';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SHARE_CARDS, formatDua } from '../data/duas';
-import { colors, fonts, radii, rtl, themedStyles } from '../theme';
+import { colors, fonts, radii, rtl, themedStyles, activeTextDirection, activeTextAlign} from '../theme';
 import { successFeedback } from '../utils/haptics';
 import {
   SHARE_COPYRIGHT,
@@ -751,20 +751,20 @@ const styles = themedStyles((c) => ({
   },
   headerText: { flex: 1, gap: 2 },
   title: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.bold,
     fontSize: 17,
     lineHeight: 26,
     color: c.text,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   subtitle: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 19,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   close: {
     width: 34,
@@ -831,12 +831,12 @@ const styles = themedStyles((c) => ({
   },
   section: { width: '100%', gap: 8 },
   sectionLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   ratioRow: { flexDirection: 'row', gap: 8 },
   ratioPressable: { flex: 1 },
@@ -857,7 +857,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   ratioLabelActive: { color: c.primary },
   ratioHint: {
@@ -866,7 +866,7 @@ const styles = themedStyles((c) => ({
     fontSize: 9.5,
     lineHeight: 15,
     color: c.textMuted,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   themeRow: { flexDirection: 'row', gap: 6 },
   themePressable: { flex: 1 },
@@ -894,7 +894,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10.5,
     lineHeight: 16,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   themeLabelActive: { fontFamily: fonts.semibold, color: c.primary },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
@@ -908,12 +908,12 @@ const styles = themedStyles((c) => ({
   },
   optionActive: { backgroundColor: c.primary, borderColor: c.primary },
   optionLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   optionLabelActive: { fontFamily: fonts.semibold, color: c.white },
   actions: { flexDirection: 'row', gap: 8, width: '100%' },
@@ -931,12 +931,12 @@ const styles = themedStyles((c) => ({
     gap: 8,
   },
   quietLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 15,
     lineHeight: 24,
     color: c.primary,
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   status: {
     fontFamily: fonts.regular,
@@ -944,7 +944,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 19,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
   hint: {
     fontFamily: fonts.regular,
@@ -952,6 +952,6 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    writingDirection: activeTextDirection(),
   },
 }));

@@ -9,7 +9,7 @@ import {
   useActiveMemorial,
   useMemorialStore,
 } from '../../store/useMemorialStore';
-import { colors, fonts, radii, themedStyles, activeTextDirection} from '../../theme';
+import { colors, fonts, radii, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
 import { formatHijri } from '../../utils/hijri';
 import { deletionMessage } from '../../utils/memorialCopy';
 import { countMemoriesOf, deleteMemoriesOf } from '../../utils/memorialDeletion';
@@ -21,34 +21,35 @@ import { Field } from '../Field';
 import { PressableScale } from '../PressableScale';
 import { SegmentedControl } from '../SegmentedControl';
 import { SettingsSection } from './SettingsUI';
-
-const GENDER_SEGMENTS: { key: Gender; label: string }[] = [
-  { key: 'male', label: 'ذكر' },
-  { key: 'female', label: 'أنثى' },
-];
+import { useTranslation } from '../../i18n/useTranslation';
 
 function ActiveMemorialSection() {
+  const { t } = useTranslation();
   const memorial = useActiveMemorial();
   const updateMemorial = useMemorialStore((state) => state.updateMemorial);
+  const GENDER_SEGMENTS: { key: Gender; label: string }[] = [
+    { key: 'male', label: t('profile.male') },
+    { key: 'female', label: t('profile.female') },
+  ];
 
   if (!memorial) return null;
 
   return (
     <SettingsSection
       icon={HeartHandshake}
-      title="من أتذكّر"
-      hint="تفاصيل الشخص الذي تُهدي له الدعاء والصدقة."
+      title={t('memorials.activeTitle')}
+      hint={t('memorials.activeHint')}
     >
       <Field
-        label="الاسم"
+        label={t('memorials.name')}
         value={memorial.name}
         onChangeText={(name) => updateMemorial(memorial.id, { name })}
-        placeholder="الاسم"
+        placeholder={t('memorials.name')}
         maxLength={30}
       />
       <Dropdown
-        label="صلة القرابة"
-        accessibilityLabel="صلة القرابة"
+        label={t('memorials.relationship')}
+        accessibilityLabel={t('memorials.relationship')}
         value={memorial.relationship}
         options={RELATIONSHIPS.map((item) => ({ value: item.label, label: item.label }))}
         onChange={(label) =>
@@ -60,20 +61,20 @@ function ActiveMemorialSection() {
       />
 
       <View style={styles.block}>
-        <Text style={styles.blockLabel}>الصيغة المناسبة</Text>
+        <Text style={styles.blockLabel}>{t('memorials.form')}</Text>
         <SegmentedControl
           segments={GENDER_SEGMENTS}
           value={memorial.gender}
           onChange={(gender) => updateMemorial(memorial.id, { gender })}
-          accessibilityLabel="الصيغة المناسبة"
+          accessibilityLabel={t('memorials.form')}
         />
         <Text style={styles.blockHint}>
-          تتحدّد من صلة القرابة، ويمكنك تغييرها إن أردت صيغة أخرى.
+          {t('memorials.formHint')}
         </Text>
       </View>
 
       <DateField
-        label="تاريخ الوفاة"
+        label={t('memorials.deathDate')}
         value={memorial.dateOfDeath}
         onChange={(dateOfDeath) => updateMemorial(memorial.id, { dateOfDeath })}
         maximumDate={new Date()}
@@ -83,6 +84,7 @@ function ActiveMemorialSection() {
 }
 
 function MemorialListSection() {
+  const { t, language } = useTranslation();
   const memorials = useMemorialStore((state) => state.memorials);
   const addMemorial = useMemorialStore((state) => state.addMemorial);
   const updateMemorial = useMemorialStore((state) => state.updateMemorial);
@@ -134,7 +136,7 @@ function MemorialListSection() {
       letters: snapshot.letters.filter((item) => item.memorialId === id).length,
       sadaqah: snapshot.sadaqah.filter((item) => item.memorialId === id).length,
       tasbih: snapshot.tasbihByMemorial[id]?.overall ?? 0,
-    });
+    }, language);
     const remove = async () => {
       await deleteMemoriesOf(id);
       deleteMemorial(id);
@@ -144,22 +146,22 @@ function MemorialListSection() {
       if (typeof window !== 'undefined' && window.confirm(question)) void remove();
       return;
     }
-    Alert.alert('حذف السجل', question, [
-      { text: 'إلغاء', style: 'cancel' },
-      { text: 'حذف', style: 'destructive', onPress: () => void remove() },
+    Alert.alert(t('memorials.deleteTitle'), question, [
+      { text: t('memorials.cancel'), style: 'cancel' },
+      { text: t('memorials.delete'), style: 'destructive', onPress: () => void remove() },
     ]);
   };
 
   return (
     <SettingsSection
       icon={UsersRound}
-      title="سجلاتي"
-      hint="يمكنك أن تتذكّر أكثر من شخص، ولكل سجل ذكرياته وأدعيته وتسبيحه."
+      title={t('memorials.mine')}
+      hint={t('memorials.mineHint')}
       status={`${memorials.length}`}
     >
       {memorials.map((item) => {
         const active = item.id === memorial?.id;
-        const hijri = item.dateOfDeath ? formatHijri(parseISO(item.dateOfDeath)) : '';
+        const hijri = item.dateOfDeath ? formatHijri(parseISO(item.dateOfDeath), language) : '';
         const letter = item.name.trim().charAt(0) || '•';
         return (
           <View key={item.id} style={[styles.memorialRow, active && styles.memorialRowActive]}>
@@ -168,7 +170,7 @@ function MemorialListSection() {
               onPress={() => setActiveMemorial(item.id)}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
-              accessibilityLabel={`تفعيل سجل ${item.name}`}
+              accessibilityLabel={t('memorials.activateA11y', { name: item.name })}
             >
               <View style={[styles.memorialAvatar, active && styles.memorialAvatarActive]}>
                 <Text style={[styles.memorialAvatarText, active && styles.memorialAvatarTextActive]}>
@@ -181,13 +183,13 @@ function MemorialListSection() {
                 </Text>
                 <Text style={styles.memorialMeta} numberOfLines={1}>
                   {item.relationship}
-                  {hijri ? ` · ${hijri} هـ` : ''}
+                  {hijri ? ` · ${hijri} ${language === 'en' ? 'AH' : 'هـ'}` : ''}
                 </Text>
               </View>
               {active ? (
                 <View style={styles.activePill}>
                   <Check size={12} color={colors.white} strokeWidth={2.6} />
-                  <Text style={styles.activeLabel}>الحالي</Text>
+                  <Text style={styles.activeLabel}>{t('memorials.current')}</Text>
                 </View>
               ) : null}
             </Pressable>
@@ -198,7 +200,7 @@ function MemorialListSection() {
                 setSwitcherOpen(true);
               }}
               accessibilityRole="button"
-              accessibilityLabel={`تعديل سجل ${item.name}`}
+              accessibilityLabel={t('memorials.editA11y', { name: item.name })}
             >
               <Pencil size={14} color={colors.textSecondary} strokeWidth={1.9} />
             </Pressable>
@@ -213,11 +215,11 @@ function MemorialListSection() {
         }}
         haptic
         accessibilityRole="button"
-        accessibilityLabel="إضافة سجل جديد"
+        accessibilityLabel={t('memorials.addA11y')}
       >
         <View style={styles.addRow}>
           <Plus size={15} color={colors.primary} strokeWidth={2.1} />
-          <Text style={styles.addLabel}>إضافة سجل</Text>
+          <Text style={styles.addLabel}>{t('memorials.add')}</Text>
         </View>
       </PressableScale>
 
@@ -245,7 +247,7 @@ export function MemorialSections() {
 const styles = themedStyles((c) => ({
   block: { gap: 8 },
   blockLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 20,
@@ -253,7 +255,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   blockHint: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
@@ -293,7 +295,7 @@ const styles = themedStyles((c) => ({
   memorialAvatarTextActive: { color: c.white },
   memorialText: { flex: 1, gap: 1 },
   memorialName: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 14,
     lineHeight: 22,
@@ -301,7 +303,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   memorialMeta: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
@@ -318,7 +320,7 @@ const styles = themedStyles((c) => ({
     paddingVertical: 3,
   },
   activeLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 10,
     lineHeight: 16,
@@ -346,7 +348,7 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.primaryFaint,
   },
   addLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 20,

@@ -5,7 +5,7 @@ import {Image, Pressable, Text, View} from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
 import { MEMORY_TAGS, type Memory } from '../store/types';
-import {themedStyles, colors, fonts, activeTextDirection} from '../theme';
+import {themedStyles, colors, fonts, activeTextDirection, activeTextAlign} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { Card } from './Card';
 import { PressableScale } from './PressableScale';
@@ -137,11 +137,11 @@ const styles = themedStyles((c) => ({
     fontSize: 16,
     lineHeight: 26,
     color: c.text,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   date: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
@@ -149,7 +149,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   tag: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     alignSelf: 'flex-start',
     fontFamily: fonts.medium,
     fontSize: 10.5,
@@ -191,7 +191,7 @@ const styles = themedStyles((c) => ({
     fontSize: 14,
     lineHeight: 25,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
 }));

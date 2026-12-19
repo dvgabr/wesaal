@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { useDigits } from '../hooks/useDigits';
 import { useTranslation } from '../i18n/useTranslation';
 import type { HajjKind, HajjRecord } from '../store/types';
-import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
+import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { HAJJ_KINDS, hajjDayLabel, hajjKindLabel, sortHajjRecords } from '../utils/hajj';
 import { toDateKey } from '../utils/time';
@@ -139,7 +139,7 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   hint: {
@@ -147,7 +147,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   record: { gap: 4 },
@@ -173,7 +173,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 19,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   composer: { gap: 10 },
@@ -182,7 +182,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 18,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

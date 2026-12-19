@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahKind } from '../store/types';
-import { themedStyles, colors, fonts, radii, activeTextDirection} from '../theme';
+import { themedStyles, colors, fonts, radii, activeTextDirection, activeTextAlign} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { useDigits } from '../hooks/useDigits';
 import type { StringKey } from '../i18n/strings';
@@ -144,7 +144,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   logLink: { flexDirection: 'row', alignItems: 'center', gap: 2 },
@@ -153,7 +153,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.primary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   totals: { flexDirection: 'row', gap: 8 },
@@ -187,7 +187,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   quickRow: { flexDirection: 'row', gap: 8 },
@@ -217,7 +217,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10.5,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
   noteDone: {
@@ -225,7 +225,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10.5,
     lineHeight: 18,
     color: c.primary,
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
 }));

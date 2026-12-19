@@ -4,7 +4,7 @@ import { Card } from '../src/components/Card';
 import { SettingsPage } from '../src/components/SettingsPage';
 import { DEDICATION } from '../src/data/contacts';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import { fonts, themedStyles, activeTextDirection} from '../src/theme';
+import { fonts, themedStyles, activeTextDirection, activeTextAlign} from '../src/theme';
 
 /**
  * من نحن — why the app exists, in the words of the person who built it for
@@ -52,7 +52,7 @@ export default function AboutScreen() {
 const styles = themedStyles((c) => ({
   dedicationCard: { gap: 10 },
   dedicationLabel: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 11,
     lineHeight: 18,
@@ -61,7 +61,7 @@ const styles = themedStyles((c) => ({
   },
   rule: { height: 1, backgroundColor: c.accent, opacity: 0.5, width: 46, alignSelf: 'flex-end' },
   dedication: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.duaBold,
     fontSize: 19,
     lineHeight: 34,
@@ -70,7 +70,7 @@ const styles = themedStyles((c) => ({
   },
   section: { gap: 8 },
   title: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
     fontSize: 15,
     lineHeight: 24,
@@ -78,7 +78,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   body: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 24,
@@ -86,7 +86,7 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   bullet: {
-    textAlign: 'right',
+    textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 24,
