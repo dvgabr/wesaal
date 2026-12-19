@@ -28,7 +28,12 @@ export function khatmaProgress(khatma: Khatma): KhatmaProgress {
 }
 
 /** «ختمة فاطمة» or, when the user gave it no name, «ختمة ١٩ ديسمبر». */
-export function khatmaTitle(khatma: Khatma, fallbackDate: string): string {
+export function khatmaTitle(
+  khatma: Khatma,
+  fallbackDate: string,
+  language: 'ar' | 'en' = 'ar',
+): string {
   const title = khatma.title.trim();
-  return title.length > 0 ? title : `ختمة ${fallbackDate}`;
+  if (title.length > 0) return title;
+  return language === 'en' ? `Khatma ${fallbackDate}` : `ختمة ${fallbackDate}`;
 }

@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { BookOpen, Check, Copy, Heart, Share2, Sparkles } from 'lucide-react-native';
+import { BookOpen, Check, Copy, Heart, Share2, Sparkles, StickyNotePlus } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
@@ -225,7 +225,7 @@ export default function DuasScreen() {
           style={styles.fabWrap}
         >
           <View style={styles.fab}>
-            <Share2 size={22} color={colors.white} strokeWidth={2} />
+            <StickyNotePlus size={20} color={colors.white} strokeWidth={2} />
           </View>
         </PressableScale>
       </View>
@@ -260,10 +260,10 @@ const styles = themedStyles((c) => ({
   // The floating button sits on the end side of an RTL layout, which is the
   // left edge; `left` is physical on purpose, the same way the memories
   // screen's own button is placed.
-  fabWrap: { position: 'absolute', left: 20, bottom: 20 },
+  fabWrap: { position: 'absolute', left: 8, bottom: 4 },
   fab: {
-    width: 56,
-    height: 56,
+    width: 44,
+    height: 44,
     borderRadius: radii.lg + 8,
     backgroundColor: c.primary,
     alignItems: 'center',

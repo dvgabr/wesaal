@@ -97,7 +97,8 @@ export function sadaqahTotalsForMonth(
 }
 
 /** «صدقة واحدة»، «صدقتان»، «3 صدقات»، «12 صدقة». */
-export function countPhrase(count: number): string {
+export function countPhrase(count: number, language: 'ar' | 'en' = 'ar'): string {
+  if (language === 'en') return count === 1 ? 'one act of giving' : `${count} acts of giving`;
   if (count === 1) return 'صدقة واحدة';
   if (count === 2) return 'صدقتان';
   if (count >= 3 && count <= 10) return `${count} صدقات`;
@@ -105,7 +106,8 @@ export function countPhrase(count: number): string {
 }
 
 /** «جزء واحد»، «جزآن»، «3 أجزاء»، «12 جزءًا». */
-export function juzPhrase(juz: number): string {
+export function juzPhrase(juz: number, language: 'ar' | 'en' = 'ar'): string {
+  if (language === 'en') return juz === 1 ? 'one juz' : `${juz} juz`;
   if (juz === 1) return 'جزء واحد';
   if (juz === 2) return 'جزآن';
   if (juz >= 3 && juz <= 10) return `${juz} أجزاء`;
@@ -116,10 +118,10 @@ export function juzPhrase(juz: number): string {
  * One line of what a set of totals adds up to, with only the parts that exist:
  * «3 صدقات · جزآن · 150». An empty set gives an empty string.
  */
-export function givingSummary(totals: SadaqahTotals): string {
+export function givingSummary(totals: SadaqahTotals, language: 'ar' | 'en' = 'ar'): string {
   const parts: string[] = [];
-  if (totals.total > 0) parts.push(countPhrase(totals.total));
-  if (totals.juz > 0) parts.push(juzPhrase(totals.juz));
+  if (totals.total > 0) parts.push(countPhrase(totals.total, language));
+  if (totals.juz > 0) parts.push(juzPhrase(totals.juz, language));
   if (totals.amount > 0) parts.push(formatAmount(totals.amount));
   return parts.join(' · ');
 }
@@ -172,7 +174,8 @@ export function goalProgress(
 }
 
 /** «كل أسبوع» or «كل شهر». */
-export function periodLabel(goal: SadaqahGoal): string {
+export function periodLabel(goal: SadaqahGoal, language: 'ar' | 'en' = 'ar'): string {
+  if (language === 'en') return goal.period === 'month' ? 'every month' : 'every week';
   return goal.period === 'month' ? 'كل شهر' : 'كل أسبوع';
 }
 
@@ -181,8 +184,9 @@ export function goalLine(
   goal: SadaqahGoal,
   progress: GoalProgress,
   format: (value: number | string) => string = String,
+  language: 'ar' | 'en' = 'ar',
 ): string {
   const target = goal.kind === 'money' ? formatAmount(progress.target) : format(progress.target);
   const reached = goal.kind === 'money' ? formatAmount(progress.current) : format(progress.current);
-  return `${reached} من ${target}`;
+  return language === 'en' ? `${reached} of ${target}` : `${reached} من ${target}`;
 }

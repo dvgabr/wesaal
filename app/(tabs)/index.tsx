@@ -300,7 +300,7 @@ export default function HomeScreen() {
           <GentleStreakBanner
             name={memorial.name}
             days={rememberedThisMonth}
-            month={monthName()}
+            month={monthName(new Date(), language)}
           />
         ) : null}
 

@@ -6,6 +6,7 @@ import type { Letter } from '../store/types';
 import {themedStyles, fonts, activeTextDirection} from '../theme';
 import { Card } from './Card';
 import { PressableScale } from './PressableScale';
+import { useTranslation } from '../i18n/useTranslation';
 
 interface UnsentLetterCardProps {
   letter: Letter;
@@ -22,21 +23,22 @@ function formatDay(iso: string): string {
  * shareable: the point is that it stays here.
  */
 export function UnsentLetterCard({ letter, onPress }: UnsentLetterCardProps) {
+  const { t } = useTranslation();
   return (
     <PressableScale
       onPress={onPress}
       scaleTo={0.99}
       accessibilityRole="button"
-      accessibilityLabel={letter.title || 'رسالة'}
+      accessibilityLabel={letter.title || t('ui.letter')}
     >
       <Card style={styles.card}>
         <View style={styles.header}>
           <Text style={styles.title} numberOfLines={2}>
-            {letter.title || 'رسالة بلا عنوان'}
+            {letter.title || t('ui.letterUntitled')}
           </Text>
           <Text style={styles.date}>{formatDay(letter.createdAt)}</Text>
         </View>
-        <Text style={styles.badge}>لم تُرسَل</Text>
+        <Text style={styles.badge}>{t('ui.letterBadge')}</Text>
         <Text style={styles.body} numberOfLines={5}>
           {letter.body}
         </Text>

@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { TASBIH_SHORT } from '../data/duas';
 import {themedStyles, colors, fonts, activeTextDirection} from '../theme';
 import { useDigits } from '../hooks/useDigits';
+import { useTranslation } from '../i18n/useTranslation';
 import { formatNumber } from '../utils/text';
 import { Card } from './Card';
 import { IconButton } from './IconButton';
@@ -18,12 +19,13 @@ interface TasbihCardProps {
 
 export function TasbihCard({ session, overall, onTap, onReset }: TasbihCardProps) {
   const format = useDigits();
+  const { t } = useTranslation();
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
-        <Text style={styles.label}>سبحة الاستغفار</Text>
+        <Text style={styles.label}>{t('tasbih.title')}</Text>
         <IconButton
-          accessibilityLabel="تصفير الجلسة"
+          accessibilityLabel={t('tasbih.reset')}
           onPress={onReset}
           size={34}
           icon={<RotateCcw size={15} color={colors.textSecondary} strokeWidth={1.9} />}
@@ -44,7 +46,7 @@ export function TasbihCard({ session, overall, onTap, onReset }: TasbihCardProps
               <Text style={styles.count} numberOfLines={1} adjustsFontSizeToFit>
                 {format(formatNumber(session))}
               </Text>
-              <Text style={styles.tapHint}>اضغط للتسبيح</Text>
+              <Text style={styles.tapHint}>{t('tasbih.tap')}</Text>
             </View>
           </View>
         </PressableScale>
@@ -55,14 +57,14 @@ export function TasbihCard({ session, overall, onTap, onReset }: TasbihCardProps
           <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
             {format(formatNumber(session))}
           </Text>
-          <Text style={styles.statLabel}>هذه الجلسة</Text>
+          <Text style={styles.statLabel}>{t('tasbih.session')}</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.stat}>
           <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
             {format(formatNumber(overall))}
           </Text>
-          <Text style={styles.statLabel}>الإجمالي</Text>
+          <Text style={styles.statLabel}>{t('tasbih.total')}</Text>
         </View>
       </View>
     </Card>

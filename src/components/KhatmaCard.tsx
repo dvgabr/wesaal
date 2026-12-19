@@ -2,6 +2,7 @@ import { BookOpen, Trash2 } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
+import { useTranslation } from '../i18n/useTranslation';
 import type { Khatma } from '../store/types';
 import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
 import { tapFeedback } from '../utils/haptics';
@@ -27,16 +28,17 @@ interface KhatmaCardProps {
  */
 export function KhatmaCard({ khatmas, today, onAdd, onDelete, onToggleJuz }: KhatmaCardProps) {
   const format = useDigits();
+  const { t, language } = useTranslation();
 
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
         <View style={styles.headerText}>
-          <Text style={styles.title}>ختمة القرآن</Text>
+          <Text style={styles.title}>{t('khatma.title')}</Text>
           <Text style={styles.hint}>
             {khatmas.length === 0
-              ? 'افتح ختمة تهديها له، وعلّم الجزء كل ما تخلصه.'
-              : 'دوس على الجزء اللي خلصته، والتقدّم بيتحسب لوحده.'}
+              ? t('khatma.hintEmpty')
+              : t('khatma.hintProgress')}
           </Text>
         </View>
         <BookOpen size={18} color={colors.accent} strokeWidth={1.8} />
@@ -47,13 +49,19 @@ export function KhatmaCard({ khatmas, today, onAdd, onDelete, onToggleJuz }: Kha
         return (
           <View key={khatma.id} style={styles.khatma}>
             <View style={styles.row}>
-              <Text style={styles.khatmaTitle}>{khatmaTitle(khatma, today)}</Text>
+              <Text style={styles.khatmaTitle}>{khatmaTitle(khatma, today, language)}</Text>
               <View style={styles.actions}>
                 <Text style={[styles.value, progress.complete && styles.done]}>
                   {/* An RLM keeps the sign after the number when the digits are
-                      Western: without it the line reads «٪23». */}
-                  {format(progress.done)} من {format(progress.total)} · {'\u200F'}
-                  {format(progress.percent)}٪
+                      Western: without it the line reads «٪23». In English the
+                      sign is the plain one and needs no mark. */}
+                  {t('khatma.progress', {
+                    done: format(progress.done),
+                    total: format(progress.total),
+                  })}{' '}
+                  · {language === 'en' ? '' : '\u200F'}
+                  {format(progress.percent)}
+                  {language === 'en' ? '%' : '٪'}
                 </Text>
                 <PressableScale
                   onPress={() => {
@@ -62,7 +70,7 @@ export function KhatmaCard({ khatmas, today, onAdd, onDelete, onToggleJuz }: Kha
                   }}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel="حذف الختمة"
+                  accessibilityLabel={t('khatma.deleteA11y')}
                 >
                   <Trash2 size={14} color={colors.danger} strokeWidth={1.9} />
                 </PressableScale>
@@ -91,7 +99,7 @@ export function KhatmaCard({ khatmas, today, onAdd, onDelete, onToggleJuz }: Kha
                     }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: read }}
-                    accessibilityLabel={`الجزء ${juz}${read ? ' مقروء' : ''}`}
+                    accessibilityLabel={read ? t('khatma.juzRead', { n: juz }) : t('khatma.juzA11y', { n: juz })}
                     style={[styles.cell, read && styles.cellRead]}
                   >
                     <Text style={[styles.cellText, read && styles.cellTextRead]}>{format(juz)}</Text>
@@ -109,10 +117,10 @@ export function KhatmaCard({ khatmas, today, onAdd, onDelete, onToggleJuz }: Kha
           onAdd();
         }}
         accessibilityRole="button"
-        accessibilityLabel="ختمة جديدة"
+        accessibilityLabel={t('khatma.addA11y')}
         style={styles.addButton}
       >
-        <Text style={styles.addLabel}>ختمة جديدة</Text>
+        <Text style={styles.addLabel}>{t('khatma.add')}</Text>
       </PressableScale>
     </Card>
   );

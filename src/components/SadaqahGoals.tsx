@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
+import type { StringKey } from '../i18n/strings';
+import { useTranslation } from '../i18n/useTranslation';
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahGoal, type SadaqahKind, type SadaqahPeriod } from '../store/types';
 import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
 import { tapFeedback } from '../utils/haptics';
@@ -21,11 +23,6 @@ interface SadaqahGoalsProps {
   onDelete: (id: string) => void;
 }
 
-const PERIODS: { key: SadaqahPeriod; label: string }[] = [
-  { key: 'week', label: 'كل أسبوع' },
-  { key: 'month', label: 'كل شهر' },
-];
-
 /**
  * «أهداف الصدقة»: what the user means to give for this person, and how far
  * they have come this week or this month.
@@ -35,6 +32,11 @@ const PERIODS: { key: SadaqahPeriod; label: string }[] = [
  * goal just fills it.
  */
 export function SadaqahGoals({ goals, entries, onAdd, onDelete }: SadaqahGoalsProps) {
+  const { t, language } = useTranslation();
+  const PERIODS: { key: SadaqahPeriod; label: string }[] = [
+    { key: 'week', label: t('goal.periodWeek') },
+    { key: 'month', label: t('goal.periodMonth') },
+  ];
   const format = useDigits();
   const [kind, setKind] = useState<SadaqahKind>('water');
   const [period, setPeriod] = useState<SadaqahPeriod>('week');
@@ -56,11 +58,11 @@ export function SadaqahGoals({ goals, entries, onAdd, onDelete }: SadaqahGoalsPr
     <Card style={styles.card}>
       <View style={styles.header}>
         <View style={styles.headerText}>
-          <Text style={styles.title}>أهداف الصدقة</Text>
+          <Text style={styles.title}>{t('goal.title')}</Text>
           <Text style={styles.hint}>
             {goals.length === 0
-              ? 'حدّد هدفًا صغيرًا يتكرر، والتقدّم بيتحسب لوحده من اللي بتسجله.'
-              : 'التقدّم بيتحسب من السجل تحت، من غير ما تسجّل حاجة مرتين.'}
+              ? t('goal.hintEmpty')
+              : t('goal.hintProgress')}
           </Text>
         </View>
         <Target size={18} color={colors.accent} strokeWidth={1.8} />
@@ -68,16 +70,16 @@ export function SadaqahGoals({ goals, entries, onAdd, onDelete }: SadaqahGoalsPr
 
       {goals.map((goal) => {
         const progress = goalProgress(goal, entries);
-        const label = SADAQAH_KINDS.find((item) => item.key === goal.kind)?.label ?? '';
+        const label = t(`kind.${goal.kind}` as StringKey);
         return (
           <View key={goal.id} style={styles.goal}>
             <View style={styles.goalRow}>
               <Text style={styles.goalTitle}>
-                {label} · {periodLabel(goal)}
+                {label} · {periodLabel(goal, language)}
               </Text>
               <View style={styles.goalActions}>
                 <Text style={[styles.goalValue, progress.done && styles.goalDone]}>
-                  {goalLine(goal, progress, format)}
+                  {goalLine(goal, progress, format, language)}
                 </Text>
                 <PressableScale
                   onPress={() => {
@@ -86,7 +88,7 @@ export function SadaqahGoals({ goals, entries, onAdd, onDelete }: SadaqahGoalsPr
                   }}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel={`حذف هدف ${label}`}
+                  accessibilityLabel={t('goal.deleteA11y', { label })}
                 >
                   <Trash2 size={14} color={colors.danger} strokeWidth={1.9} />
                 </PressableScale>
@@ -107,19 +109,19 @@ export function SadaqahGoals({ goals, entries, onAdd, onDelete }: SadaqahGoalsPr
 
       {open ? (
         <View style={styles.composer}>
-          <Text style={styles.label}>نوع الصدقة</Text>
+          <Text style={styles.label}>{t('goal.kindLabel')}</Text>
           <View style={styles.chips}>
             {SADAQAH_KINDS.map((item) => (
               <Chip
                 key={item.key}
-                label={item.label}
+                label={t(`kind.${item.key}` as StringKey)}
                 compact
                 selected={kind === item.key}
                 onPress={() => setKind(item.key)}
               />
             ))}
           </View>
-          <Text style={styles.label}>كل قد إيه؟</Text>
+          <Text style={styles.label}>{t('goal.periodLabel')}</Text>
           <View style={styles.chips}>
             {PERIODS.map((item) => (
               <Chip
@@ -132,14 +134,14 @@ export function SadaqahGoals({ goals, entries, onAdd, onDelete }: SadaqahGoalsPr
             ))}
           </View>
           <Field
-            label={kind === 'money' ? 'المبلغ' : 'عدد المرات'}
+            label={kind === 'money' ? t('goal.amount') : t('goal.times')}
             value={target}
             onChangeText={setTarget}
             placeholder={kind === 'money' ? '500' : '3'}
             keyboardType="numeric"
             maxLength={7}
           />
-          <PrimaryButton label="احفظ الهدف" onPress={save} disabled={!canSave} />
+          <PrimaryButton label={t('goal.save')} onPress={save} disabled={!canSave} />
         </View>
       ) : (
         <PressableScale
@@ -148,10 +150,10 @@ export function SadaqahGoals({ goals, entries, onAdd, onDelete }: SadaqahGoalsPr
             setOpen(true);
           }}
           accessibilityRole="button"
-          accessibilityLabel="هدف صدقة جديد"
+          accessibilityLabel={t('goal.addA11y')}
           style={styles.addButton}
         >
-          <Text style={styles.addLabel}>هدف جديد</Text>
+          <Text style={styles.addLabel}>{t('goal.add')}</Text>
         </PressableScale>
       )}
     </Card>

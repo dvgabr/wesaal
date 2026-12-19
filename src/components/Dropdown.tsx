@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {themedStyles, colors, fonts, radii, rtl, activeTextDirection} from '../theme';
+import { useTranslation } from '../i18n/useTranslation';
 
 export interface DropdownOption {
   value: string;
@@ -32,6 +33,7 @@ export function Dropdown({
   hint,
   accessibilityLabel,
 }: DropdownProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => option.value === value);
 
@@ -43,10 +45,10 @@ export function Dropdown({
         style={[styles.field, open && styles.fieldOpen]}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        accessibilityLabel={`${accessibilityLabel ?? label}: ${selected?.label ?? 'لم يُختر'}`}
+        accessibilityLabel={`${accessibilityLabel ?? label}: ${selected?.label ?? t('ui.notChosen')}`}
       >
         <Text style={[styles.value, !selected && styles.placeholder]} numberOfLines={1}>
-          {selected?.label ?? 'اختر'}
+          {selected?.label ?? t('ui.choose')}
         </Text>
         <ChevronDown
           size={16}

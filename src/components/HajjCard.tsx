@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
+import { useTranslation } from '../i18n/useTranslation';
 import type { HajjKind, HajjRecord } from '../store/types';
 import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
 import { tapFeedback } from '../utils/haptics';
@@ -30,6 +31,7 @@ interface HajjCardProps {
  */
 export function HajjCard({ records, onAdd, onDelete }: HajjCardProps) {
   const format = useDigits();
+  const { t, language } = useTranslation();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<HajjKind>('hajj');
   const [date, setDate] = useState(toDateKey(new Date()));
@@ -52,11 +54,11 @@ export function HajjCard({ records, onAdd, onDelete }: HajjCardProps) {
     <Card style={styles.card}>
       <View style={styles.header}>
         <View style={styles.headerText}>
-          <Text style={styles.title}>الحج والعمرة</Text>
+          <Text style={styles.title}>{t('hajj.title')}</Text>
           <Text style={styles.hint}>
             {records.length === 0
-              ? 'سجّل حجة أو عمرة اتعملت له، بالتاريخ وأي ملاحظات تحب تحفظها.'
-              : 'اللي اتعمل له، مرتّب من الأحدث.'}
+              ? t('hajj.hintEmpty')
+              : t('hajj.hintList')}
           </Text>
         </View>
         <MapPin size={18} color={colors.accent} strokeWidth={1.8} />
@@ -66,7 +68,7 @@ export function HajjCard({ records, onAdd, onDelete }: HajjCardProps) {
         <View key={record.id} style={styles.record}>
           <View style={styles.row}>
             <View style={styles.recordHead}>
-              <Text style={styles.kind}>{hajjKindLabel(record.kind)}</Text>
+              <Text style={styles.kind}>{hajjKindLabel(record.kind, language)}</Text>
               <Text style={styles.date}>{hajjDayLabel(record.date, format)}</Text>
             </View>
             <PressableScale
@@ -76,7 +78,7 @@ export function HajjCard({ records, onAdd, onDelete }: HajjCardProps) {
               }}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={`حذف ${hajjKindLabel(record.kind)}`}
+              accessibilityLabel={t('hajj.deleteA11y', { kind: hajjKindLabel(record.kind, language) })}
               style={styles.deleteButton}
             >
               <Trash2 size={14} color={colors.danger} strokeWidth={1.9} />
@@ -88,28 +90,28 @@ export function HajjCard({ records, onAdd, onDelete }: HajjCardProps) {
 
       {open ? (
         <View style={styles.composer}>
-          <Text style={styles.label}>إيه اللي اتعمل؟</Text>
+          <Text style={styles.label}>{t('hajj.whatLabel')}</Text>
           <View style={styles.chips}>
             {HAJJ_KINDS.map((item) => (
               <Chip
                 key={item.key}
-                label={item.label}
+                label={item.key === 'hajj' ? t('hajj.kindHajj') : t('hajj.kindUmrah')}
                 compact
                 selected={kind === item.key}
                 onPress={() => setKind(item.key)}
               />
             ))}
           </View>
-          <DateField label="التاريخ" value={date} onChange={setDate} maximumDate={new Date()} />
+          <DateField label={t('hajj.date')} value={date} onChange={setDate} maximumDate={new Date()} />
           <Field
-            label="ملاحظات"
+            label={t('hajj.notes')}
             value={notes}
             onChangeText={setNotes}
-            placeholder="مثلًا: حجّ عنه ابنه، أو العمرة في رمضان"
+            placeholder={t('hajj.notesPlaceholder')}
             multiline
             maxLength={300}
           />
-          <PrimaryButton label="احفظ السجل" onPress={save} disabled={!canSave} />
+          <PrimaryButton label={t('hajj.save')} onPress={save} disabled={!canSave} />
         </View>
       ) : (
         <PressableScale
@@ -118,10 +120,10 @@ export function HajjCard({ records, onAdd, onDelete }: HajjCardProps) {
             setOpen(true);
           }}
           accessibilityRole="button"
-          accessibilityLabel="تسجيل حج أو عمرة"
+          accessibilityLabel={t('hajj.addA11y')}
           style={styles.addButton}
         >
-          <Text style={styles.addLabel}>سجّل حج أو عمرة</Text>
+          <Text style={styles.addLabel}>{t('hajj.add')}</Text>
         </PressableScale>
       )}
     </Card>

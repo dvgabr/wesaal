@@ -12,6 +12,7 @@ import { shareText } from '../utils/share';
 import { IconButton } from './IconButton';
 import { PressableScale } from './PressableScale';
 import { PrimaryButton } from './PrimaryButton';
+import { useTranslation } from '../i18n/useTranslation';
 
 interface MemorialShareSheetProps {
   visible: boolean;
@@ -31,6 +32,7 @@ interface MemorialShareSheetProps {
  */
 export function MemorialShareSheet({ visible, text, name, onClose }: MemorialShareSheetProps) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -44,13 +46,13 @@ export function MemorialShareSheet({ visible, text, name, onClose }: MemorialSha
     await Clipboard.setStringAsync(text);
     successFeedback();
     setCopied(true);
-    setStatus('تم نسخ النص.');
+    setStatus(t('share.copiedNote'));
     setTimeout(() => setCopied(false), 1800);
   };
 
   const handleShare = async () => {
     const shared = await shareText(text);
-    setStatus(shared ? 'تم فتح المشاركة.' : 'تعذّر فتح المشاركة. النص جاهز من زر النسخ.');
+    setStatus(shared ? t('share.openedNote') : t('share.openFailed'));
   };
 
   const handleWhatsapp = async () => {
@@ -61,27 +63,27 @@ export function MemorialShareSheet({ visible, text, name, onClose }: MemorialSha
       const url = whatsappWebUrl(text);
       const opened = typeof window === 'undefined' ? null : window.open(url, '_blank', 'noopener');
       if (opened) {
-        setStatus('تم فتح واتساب في تاب جديد.');
+        setStatus(t('share.whatsappTab'));
         return;
       }
     }
     try {
       await Linking.openURL(Platform.OS === 'web' ? whatsappWebUrl(text) : whatsappDeepLink(text));
-      setStatus('تم فتح واتساب.');
+      setStatus(t('share.whatsappOpened'));
       return;
     } catch {
       // A device without WhatsApp still has the share as a plain link.
       if (Platform.OS !== 'web') {
         try {
           await Linking.openURL(whatsappWebUrl(text));
-          setStatus('تم فتح واتساب.');
+          setStatus(t('share.whatsappOpened'));
           return;
         } catch {
           // falls through to the message below
         }
       }
     }
-    setStatus('تعذّر فتح واتساب. جرّب نسخ النص.');
+    setStatus(t('share.whatsappFailed'));
   };
 
   return (
@@ -106,11 +108,11 @@ export function MemorialShareSheet({ visible, text, name, onClose }: MemorialSha
           <View style={styles.handle} />
           <View style={styles.header}>
             <View style={styles.headerText}>
-              <Text style={styles.title}>مشاركة الذكرى</Text>
-              <Text style={styles.subtitle}>{name ? `كلام جاهز عن ${name}` : 'كلام جاهز للمشاركة'}</Text>
+              <Text style={styles.title}>{t('share.title')}</Text>
+              <Text style={styles.subtitle}>{name ? t('share.subtitleNamed', { name }) : t('share.subtitlePlain')}</Text>
             </View>
             <IconButton
-              accessibilityLabel="إغلاق"
+              accessibilityLabel={t('share.close')}
               onPress={onClose}
               size={34}
               icon={<X size={16} color={colors.textSecondary} strokeWidth={2} />}
@@ -133,7 +135,7 @@ export function MemorialShareSheet({ visible, text, name, onClose }: MemorialSha
                 onPress={() => void handleCopy()}
                 haptic
                 accessibilityRole="button"
-                accessibilityLabel="نسخ النص"
+                accessibilityLabel={t('share.copyA11y')}
                 style={styles.actionPressable}
               >
                 <View style={styles.action}>
@@ -142,7 +144,7 @@ export function MemorialShareSheet({ visible, text, name, onClose }: MemorialSha
                   ) : (
                     <Copy size={18} color={colors.primary} strokeWidth={1.8} />
                   )}
-                  <Text style={styles.actionLabel}>{copied ? 'تم النسخ' : 'نسخ'}</Text>
+                  <Text style={styles.actionLabel}>{copied ? t('share.copied') : t('share.copy')}</Text>
                 </View>
               </PressableScale>
 
@@ -150,18 +152,18 @@ export function MemorialShareSheet({ visible, text, name, onClose }: MemorialSha
                 onPress={() => void handleShare()}
                 haptic
                 accessibilityRole="button"
-                accessibilityLabel="مشاركة"
+                accessibilityLabel={t('share.shareA11y')}
                 style={styles.actionPressable}
               >
                 <View style={styles.action}>
                   <Share2 size={18} color={colors.primary} strokeWidth={1.8} />
-                  <Text style={styles.actionLabel}>مشاركة</Text>
+                  <Text style={styles.actionLabel}>{t('share.share')}</Text>
                 </View>
               </PressableScale>
             </View>
 
             <PrimaryButton
-              label="إرسال على واتساب"
+              label={t('share.whatsapp')}
               onPress={() => void handleWhatsapp()}
               icon={<MessageCircle size={18} color={colors.onPrimary} strokeWidth={1.9} />}
             />

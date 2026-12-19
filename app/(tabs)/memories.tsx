@@ -346,7 +346,7 @@ export default function MemoriesScreen() {
                 </View>
               ) : null}
               {mode === 'memories' && searching ? (
-                <Text style={styles.searchLine}>{format(memorySearchLine(visibleMemories.length, query))}</Text>
+                <Text style={styles.searchLine}>{format(memorySearchLine(visibleMemories.length, query, language))}</Text>
               ) : null}
             </View>
           }

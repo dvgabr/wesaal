@@ -43,7 +43,7 @@ export default function MemorialsScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <ScreenHeader title="الرفاق" subtitle="كل من تحب أن تذكرهم، في مكان واحد." />
+        <ScreenHeader title="الاحباب" subtitle="كل من تحب أن تذكرهم، في مكان واحد." />
       </View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {memorials.length === 0 ? (

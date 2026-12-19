@@ -92,7 +92,7 @@ const styles = themedStyles((c) => ({
     fontSize: 21,
     lineHeight: 39,
     color: c.text,
-    textAlign: 'right',
+    textAlign: 'center',
     writingDirection: 'rtl',
     marginTop: 10,
   },

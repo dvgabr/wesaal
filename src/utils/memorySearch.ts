@@ -94,9 +94,18 @@ export function monthLabel(createdAt: string, language: 'ar' | 'en' = 'ar'): str
 }
 
 /** «3 ذكريات فيها «عيد»» / «مفيش ذكرى فيها «كذا»». */
-export function memorySearchLine(count: number, query: string): string {
+export function memorySearchLine(
+  count: number,
+  query: string,
+  language: 'ar' | 'en' = 'ar',
+): string {
   const word = query.trim();
   if (!word) return '';
+  if (language === 'en') {
+    if (count === 0) return `No memory mentions “${word}”`;
+    if (count === 1) return `One memory mentions “${word}”`;
+    return `${count} memories mention “${word}”`;
+  }
   if (count === 0) return `مفيش ذكرى فيها «${word}»`;
   if (count === 1) return `ذكرى واحدة فيها «${word}»`;
   if (count === 2) return `ذكرتان فيهما «${word}»`;

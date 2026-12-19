@@ -8,6 +8,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import {themedStyles, colors, fonts, radii, activeTextDirection} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { toDateKey } from '../utils/time';
+import { useTranslation } from '../i18n/useTranslation';
 
 interface DateFieldProps {
   label: string;
@@ -24,6 +25,7 @@ function formatArabic(value: string): string | null {
 }
 
 export function DateField({ label, value, onChange, maximumDate }: DateFieldProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const readable = formatArabic(value);
   const current = value ? parseISO(value) : new Date();
@@ -43,7 +45,7 @@ export function DateField({ label, value, onChange, maximumDate }: DateFieldProp
         <View style={styles.trigger}>
           <CalendarDays size={18} color={colors.primary} strokeWidth={1.8} />
           <Text style={[styles.value, !readable && styles.placeholder]}>
-            {readable ?? 'اختر التاريخ'}
+            {readable ?? t('ui.pickDate')}
           </Text>
           {createElement('input', {
             type: 'date',
@@ -75,7 +77,7 @@ export function DateField({ label, value, onChange, maximumDate }: DateFieldProp
         >
           <CalendarDays size={18} color={colors.primary} strokeWidth={1.8} />
           <Text style={[styles.value, !readable && styles.placeholder]}>
-            {readable ?? 'اختر التاريخ'}
+            {readable ?? t('ui.pickDate')}
           </Text>
         </Pressable>
       )}

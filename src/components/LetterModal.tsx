@@ -17,6 +17,7 @@ import {themedStyles, colors, fonts, radii, rtl, activeTextDirection} from '../t
 import { Field } from './Field';
 import { IconButton } from './IconButton';
 import { PrimaryButton } from './PrimaryButton';
+import { useTranslation } from '../i18n/useTranslation';
 
 interface LetterModalProps {
   visible: boolean;
@@ -28,6 +29,7 @@ interface LetterModalProps {
 
 export function LetterModal({ visible, letter, onClose, onSave, onDelete }: LetterModalProps) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
 
@@ -64,9 +66,9 @@ export function LetterModal({ visible, letter, onClose, onSave, onDelete }: Lett
           >
             <View style={styles.handle} />
             <View style={styles.header}>
-              <Text style={styles.title}>{letter ? 'تعديل الرسالة' : 'رسالة لم تُرسَل'}</Text>
+              <Text style={styles.title}>{letter ? t('letter.titleEdit') : t('letter.titleNew')}</Text>
               <IconButton
-                accessibilityLabel="إغلاق"
+                accessibilityLabel={t('letter.close')}
                 onPress={onClose}
                 size={34}
                 icon={<X size={16} color={colors.textSecondary} strokeWidth={2} />}
@@ -80,20 +82,20 @@ export function LetterModal({ visible, letter, onClose, onSave, onDelete }: Lett
               keyboardShouldPersistTaps="handled"
             >
               <Text style={styles.hint}>
-                اكتب ما لم تقله. الرسالة تبقى على جهازك، ولا تُرسَل إلى أحد.
+                {t('letter.hint')}
               </Text>
               <Field
-                label="العنوان (اختياري)"
+                label={t('letter.titleLabel')}
                 value={title}
                 onChangeText={setTitle}
-                placeholder="مثال: كلام لم أقله"
+                placeholder={t('letter.titlePlaceholder')}
                 maxLength={80}
               />
               <Field
-                label="الرسالة"
+                label={t('letter.bodyLabel')}
                 value={body}
                 onChangeText={setBody}
-                placeholder="اكتب هنا…"
+                placeholder={t('letter.bodyPlaceholder')}
                 multiline
                 maxLength={4000}
               />
@@ -101,7 +103,7 @@ export function LetterModal({ visible, letter, onClose, onSave, onDelete }: Lett
 
             <View style={styles.footer}>
               <PrimaryButton
-                label="حفظ الرسالة"
+                label={t('letter.save')}
                 onPress={() => onSave({ title, body })}
                 disabled={!canSave}
               />
@@ -110,9 +112,9 @@ export function LetterModal({ visible, letter, onClose, onSave, onDelete }: Lett
                   style={styles.deleteRow}
                   onPress={() => onDelete(letter.id)}
                   accessibilityRole="button"
-                  accessibilityLabel="حذف الرسالة"
+                  accessibilityLabel={t('letter.delete')}
                 >
-                  <Text style={styles.deleteLabel}>حذف الرسالة</Text>
+                  <Text style={styles.deleteLabel}>{t('letter.delete')}</Text>
                 </Pressable>
               ) : null}
             </View>

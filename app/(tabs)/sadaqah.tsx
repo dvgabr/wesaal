@@ -109,7 +109,7 @@ export default function SadaqahScreen() {
           <Card style={styles.empty}>
             <Text style={styles.emptyTitle}>لا يوجد سجل بعد</Text>
             <Text style={styles.emptyHint}>
-              من الشاشة الرئيسية أضف من تحب أن تتذكّره،وبعدها يمكنك تسجيل ما أهديته من صدقة أو
+              من الشاشة الرئيسية أضف من تحب أن تتذكّره، وبعدها يمكنك تسجيل ما أهديته من صدقة أو
               سقيا أو قرآن باسمه.
             </Text>
           </Card>

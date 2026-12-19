@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
+import { useTranslation } from '../i18n/useTranslation';
 
 import {themedStyles, fonts, radii, activeTextDirection} from '../theme';
 import { dayCountPhrase } from '../utils/remembrance';
@@ -19,17 +20,23 @@ interface GentleStreakBannerProps {
  */
 export function GentleStreakBanner({ name, days, month }: GentleStreakBannerProps) {
   const format = useDigits();
+  const { t, language } = useTranslation();
   const empty = days === 0;
 
   return (
     <Card style={styles.card}>
       <View style={styles.row}>
         <View style={styles.text}>
-          <Text style={styles.label}>تذكّر {month}</Text>
+          <Text style={styles.label}>{t('streak.label', { month })}</Text>
           <Text style={styles.value}>
             {empty
-              ? `لم تسجّل تذكّرًا لـ${name} في ${month} بعد. لا شيء يفوتك.`
-              : format(`تذكّرت ${name} ${dayCountPhrase(days)} هذا الشهر`)}
+              ? t('streak.empty', { name, month })
+              : format(
+                  t('streak.count', {
+                    name,
+                    days: dayCountPhrase(days, language),
+                  }),
+                )}
           </Text>
         </View>
         <View style={[styles.counter, empty && styles.counterEmpty]}>
@@ -37,7 +44,7 @@ export function GentleStreakBanner({ name, days, month }: GentleStreakBannerProp
         </View>
       </View>
       <Text style={styles.hint}>
-        يُحسب اليوم الذي تدعو فيه أو تسبّح أو تتصدّق أو تكتب ذكرى، مرة واحدة.
+        {t('streak.note')}
       </Text>
     </Card>
   );

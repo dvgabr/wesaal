@@ -16,7 +16,8 @@ export const HAJJ_KINDS: { key: HajjKind; label: string }[] = [
 ];
 
 /** «حجة» or «عمرة»: the one word a record is named by. */
-export function hajjKindLabel(kind: HajjKind): string {
+export function hajjKindLabel(kind: HajjKind, language: 'ar' | 'en' = 'ar'): string {
+  if (language === 'en') return kind === 'hajj' ? 'Hajj' : 'Umrah';
   return kind === 'hajj' ? 'حجة' : 'عمرة';
 }
 

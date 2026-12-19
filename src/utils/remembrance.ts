@@ -41,15 +41,32 @@ export function daysThisMonth(days: string[], now: Date = new Date()): number {
   return days.filter((day) => day.startsWith(prefix)).length;
 }
 
-export function monthName(now: Date = new Date()): string {
-  return AR_MONTHS[now.getMonth()] ?? '';
+const EN_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+export function monthName(now: Date = new Date(), language: 'ar' | 'en' = 'ar'): string {
+  const months = language === 'en' ? EN_MONTHS : AR_MONTHS;
+  return months[now.getMonth()] ?? '';
 }
 
 /**
  * «يوم واحد», «يومين», «٣ أيام», «١٢ يومًا» — counted the way Arabic counts
  * after «بعد» or «في», which is the only place the label is used.
  */
-export function dayCountLabel(count: number): string {
+export function dayCountLabel(count: number, language: 'ar' | 'en' = 'ar'): string {
+  if (language === 'en') return count === 1 ? 'one day' : `${count} days`;
   if (count === 1) return 'يوم واحد';
   if (count === 2) return 'يومين';
   if (count >= 3 && count <= 10) return `${count} أيام`;
@@ -57,6 +74,6 @@ export function dayCountLabel(count: number): string {
 }
 
 /** The same count as a phrase that follows a verb: «تذكّرت فاطمة في يومين». */
-export function dayCountPhrase(count: number): string {
-  return `في ${dayCountLabel(count)}`;
+export function dayCountPhrase(count: number, language: 'ar' | 'en' = 'ar'): string {
+  return language === 'en' ? dayCountLabel(count, 'en') : `في ${dayCountLabel(count)}`;
 }

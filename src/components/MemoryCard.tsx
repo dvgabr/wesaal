@@ -10,6 +10,7 @@ import { tapFeedback } from '../utils/haptics';
 import { Card } from './Card';
 import { PressableScale } from './PressableScale';
 import { VoicePlayback } from './VoicePlayback';
+import { useTranslation } from '../i18n/useTranslation';
 
 interface MemoryCardProps {
   memory: Memory;
@@ -27,6 +28,7 @@ function formatMemoryDate(iso: string): string {
 }
 
 export function MemoryCard({ memory, onPress, onToggleFavorite, onEdit }: MemoryCardProps) {
+  const { t } = useTranslation();
   const format = useDigits();
   const favorite = memory.favorite === true;
   const tags = memory.customTags ?? [];
@@ -35,7 +37,7 @@ export function MemoryCard({ memory, onPress, onToggleFavorite, onEdit }: Memory
       onPress={onPress}
       scaleTo={0.99}
       accessibilityRole="button"
-      accessibilityLabel={memory.title || 'ذكرى'}
+      accessibilityLabel={memory.title || t('ui.memory')}
     >
       <Card style={styles.card}>
         <View style={styles.topRow}>
@@ -51,7 +53,7 @@ export function MemoryCard({ memory, onPress, onToggleFavorite, onEdit }: Memory
                 hitSlop={10}
                 accessibilityRole="button"
                 accessibilityState={{ selected: favorite }}
-                accessibilityLabel={favorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+                accessibilityLabel={favorite ? t('ui.removeFavorite') : t('ui.addFavorite')}
               >
                 <Heart
                   size={17}
@@ -69,7 +71,7 @@ export function MemoryCard({ memory, onPress, onToggleFavorite, onEdit }: Memory
                 }}
                 hitSlop={10}
                 accessibilityRole="button"
-                accessibilityLabel="تعديل الذكرى"
+                accessibilityLabel={t('ui.editMemory')}
               >
                 <Pencil size={16} color={colors.textMuted} strokeWidth={1.9} />
               </Pressable>
@@ -77,7 +79,7 @@ export function MemoryCard({ memory, onPress, onToggleFavorite, onEdit }: Memory
           </View>
 
           <Text style={styles.title} numberOfLines={2}>
-            {memory.title || 'ذكرى'}
+            {memory.title || t('ui.memory')}
           </Text>
 
           <Text style={styles.date}>{format(formatMemoryDate(memory.createdAt))}</Text>

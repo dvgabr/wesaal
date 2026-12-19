@@ -14,6 +14,8 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahKind } from '../store/types';
 import { useDigits } from '../hooks/useDigits';
+import type { StringKey } from '../i18n/strings';
+import { useTranslation } from '../i18n/useTranslation';
 import {
   formatAmount,
   givingSummary,
@@ -67,6 +69,8 @@ function formatDay(iso: string): string {
  */
 export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
   const format = useDigits();
+  const { t, language } = useTranslation();
+  const kindLabel = (key: SadaqahKind) => t(`kind.${key}` as StringKey);
   const totals = sadaqahTotals(entries);
   const counts = SADAQAH_KINDS.map((kind) => ({ ...kind, count: totals.counts[kind.key] }));
   // What this month holds, next to what the whole log holds: the log is a
@@ -74,8 +78,8 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
   const monthTotals = sadaqahTotalsForMonth(entries);
   const monthLine =
     monthTotals.total > 0
-      ? `هذا الشهر: ${givingSummary(monthTotals)}`
-      : 'لم تسجّل شيئًا هذا الشهر بعد.';
+      ? t('log.thisMonth', { summary: givingSummary(monthTotals, language) })
+      : t('log.noMonth');
 
   const [kind, setKind] = useState<SadaqahKind>('money');
   const [juz, setJuz] = useState(1);
@@ -103,8 +107,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
       juz: kind === 'quran' ? juz : undefined,
       amount: kind === 'money' ? amount : undefined,
     });
-    const label = SADAQAH_KINDS.find((item) => item.key === kind)?.label ?? '';
-    setSaved(`تم تسجيل ${label}.`);
+    setSaved(t('log.saved', { label: kindLabel(kind) }));
     setAmountText('');
     setNote('');
     setJuz(1);
@@ -115,7 +118,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
   return (
     <View style={styles.wrapper}>
       <Card style={styles.summary}>
-        <Text style={styles.summaryTitle}>ما أهديته حتى الآن</Text>
+        <Text style={styles.summaryTitle}>{t('log.title')}</Text>
         <View style={styles.summaryRow}>
           {counts.map((item) => {
             const Icon = ICONS[item.key];
@@ -123,7 +126,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
               <View key={item.key} style={styles.summaryCell}>
                 <Icon size={16} color={colors.primary} strokeWidth={1.8} />
                 <Text style={styles.summaryValue}>{format(item.count)}</Text>
-                <Text style={styles.summaryLabel}>{item.label}</Text>
+                <Text style={styles.summaryLabel}>{kindLabel(item.key)}</Text>
               </View>
             );
           })}
@@ -131,8 +134,8 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
         {totals.juz > 0 || totals.amount > 0 ? (
           <Text style={styles.juz}>
             {[
-              totals.juz > 0 ? `أجزاء مقروءة: ${format(totals.juz)}` : null,
-              totals.amount > 0 ? `إجمالي المبالغ: ${format(formatAmount(totals.amount))}` : null,
+              totals.juz > 0 ? t('log.juzRead', { count: format(totals.juz) }) : null,
+              totals.amount > 0 ? t('log.amounts', { amount: format(formatAmount(totals.amount)) }) : null,
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -143,7 +146,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
       </Card>
 
       <Card style={styles.addCard}>
-        <Text style={styles.addTitle}>أضف اليوم</Text>
+        <Text style={styles.addTitle}>{t('log.addTitle')}</Text>
 
         <View style={styles.kinds}>
           {SADAQAH_KINDS.map((item) => {
@@ -159,7 +162,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
                 }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
-                accessibilityLabel={`نوع ${item.label}`}
+                accessibilityLabel={t('log.kindA11y', { label: kindLabel(item.key) })}
                 style={styles.kindPressable}
               >
                 <View style={[styles.kind, active && styles.kindActive]}>
@@ -169,7 +172,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
                     strokeWidth={1.8}
                   />
                   <Text style={[styles.kindLabel, !active && styles.kindLabelIdle]}>
-                    {item.label}
+                    {kindLabel(item.key)}
                   </Text>
                 </View>
               </PressableScale>
@@ -180,15 +183,15 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
         {kind === 'quran' ? (
           <View style={styles.detail}>
             <View style={styles.detailText}>
-              <Text style={styles.detailLabel}>الأجزاء المقروءة</Text>
-              <Text style={styles.detailHint}>الجزء الواحد هو الافتراضي، وزِد كما قرأت.</Text>
+              <Text style={styles.detailLabel}>{t('log.juzLabel')}</Text>
+              <Text style={styles.detailHint}>{t('log.juzHint')}</Text>
             </View>
             <View style={styles.stepper}>
               <PressableScale
                 haptic
                 onPress={() => setJuz((value) => Math.max(1, value - 1))}
                 accessibilityRole="button"
-                accessibilityLabel="جزء أقل"
+                accessibilityLabel={t('log.juzLess')}
                 scaleTo={0.9}
               >
                 <View style={styles.stepButton}>
@@ -200,7 +203,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
                 haptic
                 onPress={() => setJuz((value) => Math.min(MAX_JUZ, value + 1))}
                 accessibilityRole="button"
-                accessibilityLabel="جزء أكثر"
+                accessibilityLabel={t('log.juzMore')}
                 scaleTo={0.9}
               >
                 <View style={styles.stepButton}>
@@ -213,41 +216,43 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
 
         {kind === 'money' ? (
           <Field
-            label="المبلغ بالجنيه (اختياري)"
+            label={t('log.amountLabel')}
             value={amountText}
             onChangeText={setAmountText}
-            placeholder="مثال: 100"
+            placeholder={t('log.amountPlaceholder')}
             keyboardType="decimal-pad"
             maxLength={9}
-            helper={amountText.length > 0 && amount === undefined ? 'اكتب رقمًا أكبر من صفر.' : undefined}
+            helper={amountText.length > 0 && amount === undefined ? t('log.amountHelper') : undefined}
           />
         ) : null}
 
         <Field
-          label="ملاحظة (اختياري)"
+          label={t('log.noteLabel')}
           value={note}
           onChangeText={setNote}
-          placeholder="مثال: عن روحها، بعد صلاة الجمعة"
+          placeholder={t('log.notePlaceholder')}
           maxLength={120}
         />
 
-        <PrimaryButton label="سجّل" onPress={record} disabled={!canSave} />
+        <PrimaryButton label={t('log.save')} onPress={record} disabled={!canSave} />
         {saved ? <Text style={styles.saved}>{saved}</Text> : null}
       </Card>
 
       {entries.length === 0 ? (
         <Card style={styles.empty}>
-          <Text style={styles.emptyTitle}>لا يوجد شيء مسجّل بعد</Text>
+          <Text style={styles.emptyTitle}>{t('log.emptyTitle')}</Text>
           <Text style={styles.emptyHint}>
-            سجّل صدقة صغيرة، أو سقيا ماء، أو جزءًا من القرآن، باسم من تحب.
+            {t('log.emptyHint')}
           </Text>
         </Card>
       ) : (
         entries.map((entry) => {
           const Icon = ICONS[entry.kind];
-          const label = SADAQAH_KINDS.find((item) => item.key === entry.kind)?.label ?? '';
+          const label = kindLabel(entry.kind);
           const detail = [
-            entry.juz ? `${entry.juz} ${entry.juz === 1 ? 'جزء' : 'أجزاء'}` : null,
+            entry.juz
+              ? `${entry.juz} ${entry.juz === 1 ? t('log.juzOne') : t('log.juzMany')}`
+              : null,
             entry.amount ? format(formatAmount(entry.amount)) : null,
           ]
             .filter(Boolean)
@@ -265,7 +270,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
               <PressableScale
                 onPress={() => onDelete(entry.id)}
                 accessibilityRole="button"
-                accessibilityLabel="حذف السجل"
+                accessibilityLabel={t('log.deleteA11y')}
                 scaleTo={0.9}
               >
                 <Trash2 size={15} color={colors.textMuted} strokeWidth={1.8} />
