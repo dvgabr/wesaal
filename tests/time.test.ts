@@ -148,7 +148,7 @@ check('eight in the evening is the daily reminder default', hourLabel(20), '8 م
 check('ten at night', hourLabel(22), '10 م');
 check('the last hour of the day', hourLabel(23), '11 م');
 check('an hour past midnight still reads as a clock', hourLabel(24), '12 ص');
-check('no hour ever reads zero', [0, 1, 2, 12, 13, 23].map(hourLabel), ['12 ص', '1 ص', '2 ص', '12 م', '1 م', '11 م']);
+check('no hour ever reads zero', [0, 1, 2, 12, 13, 23].map((hour) => hourLabel(hour)), ['12 ص', '1 ص', '2 ص', '12 م', '1 م', '11 م']);
 
 // ── The daily reminders: a count, spread across the waking hours ──────────
 const quiet = { enabled: true, fromHour: 22, toHour: 8 };

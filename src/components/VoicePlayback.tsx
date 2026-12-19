@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useDigits } from '../hooks/useDigits';
 import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
 import { formatDuration } from '../utils/audio';
+import { useTranslation } from '../i18n/useTranslation';
 
 /**
  * Plays one recorded note, wherever it is shown: a card in the list or the
@@ -12,6 +13,7 @@ import { formatDuration } from '../utils/audio';
  * nothing.
  */
 export function VoicePlayback({ uri, durationMs }: { uri: string; durationMs: number | null }) {
+  const { t } = useTranslation();
   const format = useDigits();
   const player = useAudioPlayer(uri);
   const status = useAudioPlayerStatus(player);
@@ -33,7 +35,7 @@ export function VoicePlayback({ uri, durationMs }: { uri: string; durationMs: nu
         }}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel={playing ? 'إيقاف الرسالة الصوتية' : 'تشغيل الرسالة الصوتية'}
+        accessibilityLabel={playing ? t('voice.pauseA11y') : t('voice.playA11y')}
         style={styles.button}
       >
         {playing ? (
@@ -43,7 +45,7 @@ export function VoicePlayback({ uri, durationMs }: { uri: string; durationMs: nu
         )}
       </Pressable>
       <Text style={styles.time}>
-        {total > 0 ? formatDuration(playing ? position : total, format) : 'رسالة صوتية'}
+        {total > 0 ? formatDuration(playing ? position : total, format) : t('voice.note')}
       </Text>
     </View>
   );

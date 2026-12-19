@@ -198,7 +198,70 @@ export interface ReminderRenderContext {
   userGender: 'male' | 'female';
   deceasedGender: 'male' | 'female';
   days: number;
+  /** The app's language, so the day phrase matches the line around it. */
+  language?: ReminderLanguage;
 }
+
+export type ReminderLanguage = 'ar' | 'en';
+
+/**
+ * The same pool in English, id for id, so a user whose app language is English
+ * never gets an Arabic notification. English verbs do not carry the speaker's
+ * or the addressee's gender, so only the third-person pronouns about the person
+ * remembered need a `referenceFemale` variant.
+ */
+export const REMINDER_COPIES_EN: ReminderCopy[] = [
+  { id: 'r01', text: "{userName}, don't forget me in a prayer." },
+  { id: 'r02', text: 'Pray for me today, {userName}, even a small one from the heart.' },
+  { id: 'r03', text: '{days} ago.. if you remember me today, say a small prayer.' },
+  { id: 'r04', text: 'I miss you, {userName}, and I miss a small prayer you say for me.' },
+  { id: 'r05', text: 'One prayer from you today, even a small one.' },
+  { id: 'r06', text: 'If your day feels heavy, say: O God, forgive me and have mercy on me.' },
+  { id: 'r07', text: 'I remember our good days.. and the words between us I have not forgotten.' },
+  { id: 'r08', text: 'One tasbih in my name today, even once.' },
+  { id: 'r09', text: 'Remember a moment that brought us together? Write it down before the details fade.' },
+  {
+    id: 'r10',
+    text: 'Say with me: O God, make his grave a garden of Paradise.',
+    referenceFemale: 'Say with me: O God, make her grave a garden of Paradise.',
+  },
+  { id: 'r11', text: 'I have been waiting a while.. and I know life keeps you busy.' },
+  { id: 'r12', text: "If the days run away from you, don't be upset.. open Wesaal any time, and I am here." },
+  { id: 'r13', text: 'A small sadaqah in my name today, even a glass of water.' },
+  { id: 'r14', text: "Did you read anything from the Qur'an for me today? Even one verse." },
+  { id: 'r15', text: "I don't want tears.. I want a small prayer from your heart." },
+  {
+    id: 'r16',
+    text: 'Did you remember me today? Say: O God, ease his loneliness.',
+    referenceFemale: 'Did you remember me today? Say: O God, ease her loneliness.',
+  },
+  { id: 'r17', text: 'A new day.. and a new prayer in my name.' },
+  { id: 'r18', text: 'Keep my name in your prayer today.' },
+  { id: 'r19', text: 'If there were words between us, I would have told you: carry no worry about anything.' },
+  { id: 'r20', text: 'Ask forgiveness for me once, and remember me in your prostration.' },
+  { id: 'r21', text: 'A memory still on your mind? Write it before its details fade.' },
+  { id: 'r22', text: 'Give me a prayer on a quiet day like today.' },
+  {
+    id: 'r23',
+    text: 'Say: O God, forgive him and have mercy on him.. two light words with a far reach.',
+    referenceFemale: 'Say: O God, forgive her and have mercy on her.. two light words with a far reach.',
+  },
+  { id: 'r24', text: 'I was your support when you needed me.. remember me with a prayer now.' },
+  { id: 'r25', text: "{days} ago.. don't forget me in a prayer." },
+  { id: 'r26', text: 'Give a sadaqah on my behalf, even a small one, and keep it between us.' },
+  { id: 'r27', text: 'My memories need no occasion.. and no apology.' },
+  {
+    id: 'r28',
+    text: 'Say with me: O God, place his deeds on the scale of his good deeds.',
+    referenceFemale: 'Say with me: O God, place her deeds on the scale of her good deeds.',
+  },
+  { id: 'r29', text: 'If you have a wish you owed me, I want a sincere prayer, that is all.' },
+  { id: 'r30', text: 'Open Wesaal, read one dua in my name, and go on with your day.' },
+  { id: 'r31', text: 'Today is Friday.. the hour of answered prayer, let me be in it.', occasion: 'friday' },
+  { id: 'r32', text: "Before Friday's sunset, a small prayer.. let me be with you in it.", occasion: 'friday' },
+  { id: 'r33', text: "Today is the day I left.. don't forget me in a prayer.", occasion: 'anniversary' },
+  { id: 'r34', text: 'Today is my day.. remember me with a sincere prayer.', occasion: 'anniversary' },
+];
 
 export function reminderVariant(
   copy: ReminderCopy,
@@ -220,7 +283,7 @@ export function renderReminderCopy(copy: ReminderCopy, context: ReminderRenderCo
     .split('{userName}')
     .join(context.userName)
     .split('{days}')
-    .join(daysPhrase(context.days));
+    .join(daysPhrase(context.days, context.language ?? 'ar'));
 }
 
 /**
@@ -236,15 +299,17 @@ export function renderReminderCopy(copy: ReminderCopy, context: ReminderRenderCo
 export function pickReminderCopy(
   history: string[],
   occasion: ReminderCopy['occasion'] = 'any',
+  language: ReminderLanguage = 'ar',
 ): ReminderCopy {
-  const eligible = REMINDER_COPIES.filter((copy) => {
+  const pool = language === 'en' ? REMINDER_COPIES_EN : REMINDER_COPIES;
+  const eligible = pool.filter((copy) => {
     const lineOccasion = copy.occasion ?? 'any';
     return lineOccasion === 'any' || lineOccasion === occasion;
   });
   const unseen = eligible.filter((copy) => !history.includes(copy.id));
   if (unseen.length > 0) return unseen[0] as ReminderCopy;
   const ranked = [...eligible].sort((a, b) => history.indexOf(b.id) - history.indexOf(a.id));
-  return (ranked[0] ?? (REMINDER_COPIES[0] as ReminderCopy)) as ReminderCopy;
+  return (ranked[0] ?? (pool[0] as ReminderCopy)) as ReminderCopy;
 }
 
 /**
@@ -256,7 +321,13 @@ export function reminderTitle(
   kind: 'inactivity' | 'anniversary' | 'friday' | 'daily' | 'test',
   name: string,
   userName: string,
+  language: ReminderLanguage = 'ar',
 ): string {
+  if (language === 'en') {
+    if (kind === 'friday') return `Wesaal · blessed Friday, ${userName}`;
+    if (kind === 'daily') return "Wesaal · today's reminder";
+    return `Wesaal · in memory of ${name}`;
+  }
   if (kind === 'friday') return `وصال · جمعة مباركة يا ${userName}`;
   if (kind === 'daily') return `وصال · تذكير اليوم`;
   return `وصال · في ذكرى ${name}`;
@@ -282,7 +353,8 @@ export function renderCustomLine(
 }
 
 /** Egyptian counts: «يوم واحد»، «يومين»، «5 أيام». */
-export function daysPhrase(days: number): string {
+export function daysPhrase(days: number, language: ReminderLanguage = 'ar'): string {
+  if (language === 'en') return days === 1 ? 'one day' : `${days} days`;
   if (days === 1) return 'يوم واحد';
   if (days === 2) return 'يومين';
   if (days <= 10) return `${days} أيام`;

@@ -8,8 +8,10 @@ import { getDb } from '../../db/index';
 import { useMemorialStore } from '../../store/useMemorialStore';
 import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
 import { SettingsNote, SettingsSection } from './SettingsUI';
+import { useTranslation } from '../../i18n/useTranslation';
 
 export function AboutSection() {
+  const { t } = useTranslation();
   const router = useRouter();
   const resetEverything = useMemorialStore((state) => state.resetEverything);
 
@@ -29,39 +31,39 @@ export function AboutSection() {
       const confirmed =
         typeof window === 'undefined'
           ? false
-          : window.confirm('سيتم حذف كل البيانات من هذا الجهاز. متابعة؟');
+          : window.confirm(t('about.resetConfirmWeb'));
       if (confirmed) void run();
       return;
     }
-    Alert.alert('بدء من جديد', 'سيتم حذف بياناتك وذكرياتك وأرقام التسبيح من هذا الجهاز.', [
-      { text: 'إلغاء', style: 'cancel' },
-      { text: 'حذف', style: 'destructive', onPress: () => void run() },
+    Alert.alert(t('about.resetTitle'), t('about.resetBody'), [
+      { text: t('about.cancel'), style: 'cancel' },
+      { text: t('about.delete'), style: 'destructive', onPress: () => void run() },
     ]);
   };
 
   return (
     <SettingsSection
       icon={Info}
-      title="عن التطبيق"
-      hint="تطبيق هادئ للدعاء لمن رحل."
+      title={t('about.title')}
+      hint={t('about.hint')}
       status={Constants.expoConfig?.version ?? '1.0.0'}
       statusTone="muted"
     >
       <View style={styles.aboutRow}>
         <Text style={styles.aboutLine}>وصال</Text>
-        <Text style={styles.aboutHint}>وقتٌ يُحسب، ودعاءٌ يتجدّد، وذكرى تبقى.</Text>
+        <Text style={styles.aboutHint}>{t('about.tagline')}</Text>
       </View>
 
       <SettingsNote
         icon={Info}
-        text="بياناتك وذكرياتك محفوظة على جهازك فقط، ولا تُرسل إلى أي خادم."
+        text={t('about.privacyNote')}
       />
 
       <View style={styles.links}>
         {[
-          { label: 'من نحن', hint: 'لماذا وُجد وصال', route: '/about' },
-          { label: 'الخصوصية', hint: 'إيه اللي بيتحفظ وفين', route: '/privacy' },
-          { label: 'المساعدة والدعم', hint: 'أسئلة وطرق التواصل', route: '/help' },
+          { label: t('about.us'), hint: t('about.usHint'), route: '/about' },
+          { label: t('about.privacy'), hint: t('about.privacyHint'), route: '/privacy' },
+          { label: t('about.help'), hint: t('about.helpHint'), route: '/help' },
         ].map((item) => (
           <Pressable
             key={item.route}
@@ -83,10 +85,10 @@ export function AboutSection() {
         onPress={confirmReset}
         style={styles.resetRow}
         accessibilityRole="button"
-        accessibilityLabel="بدء من جديد"
+        accessibilityLabel={t('about.reset')}
       >
         <Trash2 size={15} color={colors.danger} strokeWidth={1.9} />
-        <Text style={styles.resetLabel}>بدء من جديد</Text>
+        <Text style={styles.resetLabel}>{t('about.reset')}</Text>
       </Pressable>
     </SettingsSection>
   );

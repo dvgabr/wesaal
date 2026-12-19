@@ -25,6 +25,7 @@ import { Field } from './Field';
 import { IconButton } from './IconButton';
 import { PrimaryButton } from './PrimaryButton';
 import { SegmentedControl } from './SegmentedControl';
+import { useTranslation } from '../i18n/useTranslation';
 
 export interface MemorialDraft {
   name: string;
@@ -43,11 +44,6 @@ interface AddMemorialModalProps {
   canDelete?: boolean;
 }
 
-const GENDER_SEGMENTS: { key: Gender; label: string }[] = [
-  { key: 'male', label: 'ذكر' },
-  { key: 'female', label: 'أنثى' },
-];
-
 export function AddMemorialModal({
   visible,
   memorial,
@@ -57,6 +53,11 @@ export function AddMemorialModal({
   canDelete = true,
 }: AddMemorialModalProps) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
+  const GENDER_SEGMENTS: { key: Gender; label: string }[] = [
+    { key: 'male', label: t('profile.male') },
+    { key: 'female', label: t('profile.female') },
+  ];
   const [name, setName] = useState('');
   const [relationship, setRelationship] = useState('أب');
   const [gender, setGender] = useState<Gender>('male');
@@ -107,9 +108,9 @@ export function AddMemorialModal({
           >
             <View style={styles.handle} />
             <View style={styles.header}>
-              <Text style={styles.title}>{memorial ? 'تعديل السجل' : 'من تحب أن تتذكّر؟'}</Text>
+              <Text style={styles.title}>{memorial ? t('addMemorial.titleEdit') : t('addMemorial.titleNew')}</Text>
               <IconButton
-                accessibilityLabel="إغلاق"
+                accessibilityLabel={t('addMemorial.close')}
                 onPress={onClose}
                 size={34}
                 icon={<X size={16} color={colors.textSecondary} strokeWidth={2} />}
@@ -123,16 +124,16 @@ export function AddMemorialModal({
               keyboardShouldPersistTaps="handled"
             >
               <Field
-                label="الاسم الذي تحب أن تراه"
+                label={t('addMemorial.nameLabel')}
                 value={name}
                 onChangeText={setName}
-                placeholder="مثال: أبي، جدتي، محمد"
+                placeholder={t('addMemorial.namePlaceholder')}
                 maxLength={30}
               />
 
               <Dropdown
-                label="صلة القرابة"
-                accessibilityLabel="صلة القرابة"
+                label={t('addMemorial.relationship')}
+                accessibilityLabel={t('addMemorial.relationship')}
                 value={relationship}
                 options={RELATIONSHIPS.map((item) => ({ value: item.label, label: item.label }))}
                 onChange={(label) => {
@@ -142,20 +143,20 @@ export function AddMemorialModal({
               />
 
               <View style={styles.block}>
-                <Text style={styles.blockLabel}>الصيغة المناسبة</Text>
+                <Text style={styles.blockLabel}>{t('addMemorial.form')}</Text>
                 <SegmentedControl
                   segments={GENDER_SEGMENTS}
                   value={gender}
                   onChange={setGender}
-                  accessibilityLabel="الصيغة المناسبة"
+                  accessibilityLabel={t('addMemorial.form')}
                 />
                 <Text style={styles.blockHint}>
-                  تتحدّد من صلة القرابة، ويمكنك تغييرها إن أردت صيغة أخرى.
+                  {t('addMemorial.formHint')}
                 </Text>
               </View>
 
               <DateField
-                label="تاريخ الوفاة"
+                label={t('addMemorial.deathDate')}
                 value={dateOfDeath}
                 onChange={setDateOfDeath}
                 maximumDate={new Date()}
@@ -164,12 +165,12 @@ export function AddMemorialModal({
               {hijri ? (
                 <View style={styles.hijri}>
                   <Text style={styles.hijriValue}>
-                    <Text style={styles.hijriLabel}>الموافق هجريًا: </Text>
+                    <Text style={styles.hijriLabel}>{t('addMemorial.hijriLabel')}</Text>
                     {hijri.readable}
                   </Text>
                   {hijriCalendar() === 'arithmetic' ? (
                     <Text style={styles.hijriNote}>
-                      هجري تقريبي على هذا الجهاز، قد يفرق يومًا عن تقويم أم القرى.
+                      {t('addMemorial.hijriNote')}
                     </Text>
                   ) : null}
                 </View>
@@ -178,7 +179,7 @@ export function AddMemorialModal({
 
             <View style={styles.footer}>
               <PrimaryButton
-                label={memorial ? 'حفظ التعديل' : 'إضافة السجل'}
+                label={memorial ? t('addMemorial.saveEdit') : t('addMemorial.saveNew')}
                 onPress={() => onSave({ name, relationship, gender, dateOfDeath })}
                 disabled={!canSave}
               />
@@ -187,13 +188,13 @@ export function AddMemorialModal({
                   style={styles.deleteRow}
                   onPress={() => onDelete(memorial.id)}
                   accessibilityRole="button"
-                  accessibilityLabel="حذف السجل"
+                  accessibilityLabel={t('addMemorial.delete')}
                 >
-                  <Text style={styles.deleteLabel}>حذف السجل</Text>
+                  <Text style={styles.deleteLabel}>{t('addMemorial.delete')}</Text>
                 </Pressable>
               ) : memorial && onDelete ? (
                 <Text style={styles.deleteHint}>
-                  هذا هو السجل الوحيد. أضف سجلًا آخر قبل حذفه.
+                  {t('addMemorial.deleteHint')}
                 </Text>
               ) : null}
             </View>

@@ -26,6 +26,7 @@ import { IconButton } from './IconButton';
 import { PressableScale } from './PressableScale';
 import { PrimaryButton } from './PrimaryButton';
 import { VoiceNote } from './VoiceNote';
+import { useTranslation } from '../i18n/useTranslation';
 
 interface MemoryModalProps {
   visible: boolean;
@@ -45,6 +46,7 @@ interface MemoryModalProps {
 }
 
 export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: MemoryModalProps) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -128,9 +130,9 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
           >
             <View style={styles.handle} />
             <View style={styles.header}>
-              <Text style={styles.title}>{memory ? 'تعديل الذكرى' : 'ذكرى جديدة'}</Text>
+              <Text style={styles.title}>{memory ? t('memoryModal.titleEdit') : t('memoryModal.titleNew')}</Text>
               <IconButton
-                accessibilityLabel="إغلاق"
+                accessibilityLabel={t('memoryModal.close')}
                 onPress={onClose}
                 size={34}
                 icon={<X size={16} color={colors.textSecondary} strokeWidth={2} />}
@@ -144,14 +146,14 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
               keyboardShouldPersistTaps="handled"
             >
               <Field
-                label="العنوان"
+                label={t('memoryModal.titleLabel')}
                 value={title}
                 onChangeText={setTitle}
-                placeholder="مثال: صوته في صباح العيد"
+                placeholder={t('memoryModal.titlePlaceholder')}
                 maxLength={80}
               />
               <View style={styles.tagBlock}>
-                <Text style={styles.tagLabel}>التصنيف</Text>
+                <Text style={styles.tagLabel}>{t('memoryModal.tagsLabel')}</Text>
                 <View style={styles.tagChips}>
                   {MEMORY_TAGS.map((item) => (
                     <Chip
@@ -166,7 +168,7 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
               </View>
 
               <View style={styles.tagBlock}>
-                <Text style={styles.tagLabel}>وسومك</Text>
+                <Text style={styles.tagLabel}>{t('memoryModal.yourTags')}</Text>
                 {tags.length > 0 ? (
                   <View style={styles.tagChips}>
                     {tags.map((entry) => (
@@ -174,7 +176,7 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                         key={entry}
                         onPress={() => removeTag(entry)}
                         accessibilityRole="button"
-                        accessibilityLabel={`إزالة وسم ${entry}`}
+                        accessibilityLabel={t('memoryModal.removeTag', { tag: entry })}
                         style={styles.tagPill}
                       >
                         <View style={styles.tagPillRow}>
@@ -185,25 +187,25 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                     ))}
                   </View>
                 ) : (
-                  <Text style={styles.tagHint}>سمّها بكلمتك: «صوته»، «المطبخ»، «أيام العيد».</Text>
+                  <Text style={styles.tagHint}>{t('memoryModal.tagHint')}</Text>
                 )}
                 {tags.length < MAX_TAGS_PER_MEMORY ? (
                   <View style={styles.tagEditor}>
                     <TextInput
                       value={tagDraft}
                       onChangeText={setTagDraft}
-                      placeholder="وسم جديد"
+                      placeholder={t('memoryModal.newTagPlaceholder')}
                       placeholderTextColor={colors.textMuted}
                       maxLength={24}
                       textAlign={activeTextAlign()}
                       onSubmitEditing={addTag}
                       style={styles.tagInput}
-                      accessibilityLabel="وسم جديد"
+                      accessibilityLabel={t('memoryModal.newTag')}
                     />
                     <Pressable
                       onPress={addTag}
                       accessibilityRole="button"
-                      accessibilityLabel="أضف الوسم"
+                      accessibilityLabel={t('memoryModal.addTag')}
                       style={styles.tagAdd}
                     >
                       <Plus size={16} color={colors.primary} strokeWidth={2.2} />
@@ -225,7 +227,7 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                 }}
                 accessibilityRole="switch"
                 accessibilityState={{ checked: favorite }}
-                accessibilityLabel="في المفضلة"
+                accessibilityLabel={t('memoryModal.favorite')}
                 style={styles.favoriteRow}
               >
                 <Heart
@@ -235,15 +237,15 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                   strokeWidth={1.9}
                 />
                 <Text style={styles.favoriteLabel}>
-                  {favorite ? 'في المفضلة' : 'أضفها إلى المفضلة'}
+                  {favorite ? t('memoryModal.favorite') : t('memoryModal.addFavorite')}
                 </Text>
               </Pressable>
 
               <Field
-                label="الذكرى"
+                label={t('memoryModal.bodyLabel')}
                 value={body}
                 onChangeText={setBody}
-                placeholder="اكتب ما تحب أن يبقى…"
+                placeholder={t('memoryModal.bodyPlaceholder')}
                 multiline
                 maxLength={2000}
               />
@@ -255,7 +257,7 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                     style={styles.removeImage}
                     onPress={() => setImageUri(null)}
                     accessibilityRole="button"
-                    accessibilityLabel="إزالة الصورة"
+                    accessibilityLabel={t('memoryModal.removePhoto')}
                   >
                     <X size={14} color={colors.white} strokeWidth={2.2} />
                   </Pressable>
@@ -265,10 +267,10 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                   style={styles.imagePicker}
                   onPress={pickImage}
                   accessibilityRole="button"
-                  accessibilityLabel="إضافة صورة"
+                  accessibilityLabel={t('memoryModal.addPhoto')}
                 >
                   <ImageIcon size={18} color={colors.primary} strokeWidth={1.8} />
-                  <Text style={styles.imagePickerLabel}>إضافة صورة (اختياري)</Text>
+                  <Text style={styles.imagePickerLabel}>{t('memoryModal.addPhotoLabel')}</Text>
                 </Pressable>
               )}
 
@@ -276,7 +278,7 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
 
             <View style={styles.footer}>
               <PrimaryButton
-                label="حفظ الذكرى"
+                label={t('memoryModal.save')}
                 onPress={() =>
                   onSave({
                     title,
@@ -296,10 +298,10 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                   style={styles.deleteRow}
                   onPress={() => onDelete(memory.id)}
                   accessibilityRole="button"
-                  accessibilityLabel="حذف الذكرى"
+                  accessibilityLabel={t('memoryModal.delete')}
                 >
                   <Trash2 size={15} color={colors.danger} strokeWidth={1.9} />
-                  <Text style={styles.deleteLabel}>حذف الذكرى</Text>
+                  <Text style={styles.deleteLabel}>{t('memoryModal.delete')}</Text>
                 </Pressable>
               ) : null}
             </View>

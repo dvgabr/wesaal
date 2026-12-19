@@ -16,7 +16,7 @@ import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from
 import {
   getPermissionState,
   getScheduledReminderCount,
-  permissionLabels,
+  permissionLabel,
   previewDailyReminder,
   previewReminder,
   requestPermission,
@@ -28,13 +28,7 @@ import { Chip } from '../Chip';
 import { Field } from '../Field';
 import { PrimaryButton } from '../PrimaryButton';
 import { SettingsNote, SettingsSection, SettingsSwitchRow } from './SettingsUI';
-
-const THRESHOLDS = [
-  { days: 1, label: 'يوم' },
-  { days: 2, label: 'يومان' },
-  { days: 3, label: '3 أيام' },
-  { days: 7, label: '7 أيام' },
-];
+import { useTranslation } from '../../i18n/useTranslation';
 
 /** Hours the user may pick for their own Friday reminder. */
 const FRIDAY_HOURS = [15, 16, 17, 18];
@@ -47,13 +41,19 @@ const DAILY_COUNTS = Array.from(
 
 type TestTone = 'ok' | 'warning' | 'muted';
 
-const HijriOffsetChips: { offset: HijriOffset; label: string }[] = [
-  { offset: -1, label: 'قبل بيوم' },
-  { offset: 0, label: 'زي الحساب' },
-  { offset: 1, label: 'بعد بيوم' },
-];
-
 export function RemindersSection() {
+  const { t, language } = useTranslation();
+  const THRESHOLDS = [
+    { days: 1, label: t('reminders.daysOne') },
+    { days: 2, label: t('reminders.daysTwo') },
+    { days: 3, label: t('reminders.daysThree') },
+    { days: 7, label: t('reminders.daysSeven') },
+  ];
+  const HijriOffsetChips: { offset: HijriOffset; label: string }[] = [
+    { offset: -1, label: t('reminders.offsetBefore') },
+    { offset: 0, label: t('reminders.offsetSame') },
+    { offset: 1, label: t('reminders.offsetAfter') },
+  ];
   const user = useMemorialStore((state) => state.user);
   const notifications = useMemorialStore((state) => state.notifications);
   const recentMessageIds = useMemorialStore((state) => state.recentMessageIds);
@@ -73,8 +73,9 @@ export function RemindersSection() {
       memorial,
       settings: notifications,
       history: recentMessageIds,
+      language,
     };
-  }, [user, memorial, notifications, recentMessageIds]);
+  }, [user, memorial, notifications, recentMessageIds, language]);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,21 +114,21 @@ export function RemindersSection() {
 
   const handleTest = async () => {
     if (!syncContext) {
-      setTestMessage({ text: 'أضف سجلاً أولاً لتجربة التذكير.', tone: 'muted' });
+      setTestMessage({ text: t('reminders.testNoRecord'), tone: 'muted' });
       return;
     }
     setTesting(true);
     try {
       const result = await sendTestMemorialNotification(syncContext);
       if (result === 'scheduled') {
-        setTestMessage({ text: 'سيصل الإشعار التجريبي بعد خمس ثوانٍ.', tone: 'ok' });
+        setTestMessage({ text: t('reminders.testScheduled'), tone: 'ok' });
       } else if (result === 'denied') {
         setTestMessage({
-          text: 'الإشعارات غير مسموحة. اسمح بها من إعدادات الجهاز أولاً.',
+          text: t('reminders.testDenied'),
           tone: 'warning',
         });
       } else {
-        setTestMessage({ text: 'الإشعارات التجريبية تعمل على الموبايل فقط.', tone: 'muted' });
+        setTestMessage({ text: t('reminders.testWebOnly'), tone: 'muted' });
       }
     } finally {
       setTesting(false);
@@ -148,23 +149,23 @@ export function RemindersSection() {
   return (
     <SettingsSection
       icon={BellRing}
-      title="تذكيرات لطيفة"
-      hint="نرسل تذكيراً هادئاً إذا مرّ وقت طويل دون أن تفتح التطبيق."
-      status={notifications.enabled ? 'مفعّلة' : 'متوقفة'}
+      title={t('reminders.title')}
+      hint={t('reminders.hint')}
+      status={notifications.enabled ? t('reminders.statusOn') : t('reminders.statusOff')}
       statusTone={notifications.enabled ? 'primary' : 'muted'}
     >
       <SettingsSwitchRow
-        title="تفعيل التذكيرات"
-        hint="تبقى كلها محلية على جهازك، بلا حساب ولا خادم."
+        title={t('reminders.enable')}
+        hint={t('reminders.enableHint')}
         value={notifications.enabled}
         onValueChange={(next) => void handleToggle(next)}
-        accessibilityLabel="تذكيرات لطيفة"
+        accessibilityLabel={t('reminders.title')}
       />
 
       {notifications.enabled ? (
         <>
           <View style={styles.block}>
-            <Text style={styles.blockLabel}>ذكّرني إذا غبت</Text>
+            <Text style={styles.blockLabel}>{t('reminders.threshold')}</Text>
             <View style={styles.chips}>
               {THRESHOLDS.map((threshold) => (
                 <Chip
@@ -179,41 +180,41 @@ export function RemindersSection() {
           </View>
 
           <SettingsSwitchRow
-            title="ساعات هادئة"
-            hint={`لا شيء يصل بين الساعة ${hourLabel(notifications.quietHours.fromHour)} والساعة ${hourLabel(notifications.quietHours.toHour)}؛ يُؤجَّل إلى الصباح.`}
+            title={t('reminders.quiet')}
+            hint={t('reminders.quietHint', { from: hourLabel(notifications.quietHours.fromHour, language), to: hourLabel(notifications.quietHours.toHour, language) })}
             value={notifications.quietHours.enabled}
             onValueChange={(enabled) =>
               setNotifications({ quietHours: { ...notifications.quietHours, enabled } })
             }
-            accessibilityLabel="ساعات هادئة"
+            accessibilityLabel={t('reminders.quiet')}
           />
 
           <SettingsSwitchRow
-            title="تذكير الجمعة"
-            hint="التطبيق لا يحسب مواقيت الصلاة. اختر الساعة من جدول مسجدك."
+            title={t('reminders.friday')}
+            hint={t('reminders.fridayHint')}
             value={notifications.fridayReminder.enabled}
             onValueChange={(enabled) =>
               setNotifications({
                 fridayReminder: { ...notifications.fridayReminder, enabled },
               })
             }
-            accessibilityLabel="تذكير الجمعة"
+            accessibilityLabel={t('reminders.friday')}
           />
 
           <SettingsSwitchRow
-            title="تذكير كل يوم"
-            hint={`من ${MIN_DAILY_COUNT} لـ${MAX_DAILY_COUNT} إشعار في اليوم، موزّعين على ساعاتك الصاحية وبره الساعات الهادية. يصل حتى لو لم تفتح التطبيق.`}
+            title={t('reminders.daily')}
+            hint={t('reminders.dailyHint', { min: MIN_DAILY_COUNT, max: MAX_DAILY_COUNT })}
             value={notifications.dailyReminder.enabled}
             onValueChange={(enabled) =>
               setNotifications({ dailyReminder: { ...notifications.dailyReminder, enabled } })
             }
-            accessibilityLabel="تذكير كل يوم"
+            accessibilityLabel={t('reminders.daily')}
           />
 
           {notifications.dailyReminder.enabled ? (
             <>
               <View style={styles.block}>
-                <Text style={styles.blockLabel}>كم مرة في اليوم؟</Text>
+                <Text style={styles.blockLabel}>{t('reminders.timesPerDay')}</Text>
                 <View style={styles.chips}>
                   {DAILY_COUNTS.map((count) => (
                     <Chip
@@ -228,21 +229,21 @@ export function RemindersSection() {
                   ))}
                 </View>
                 <View style={styles.previewBlock}>
-                  <Text style={styles.previewLabel}>هتوصل في الأوقات دي</Text>
+                  <Text style={styles.previewLabel}>{t('reminders.timesPreview')}</Text>
                   <Text style={styles.timesText}>{dailyTimesLine(dailyTimes)}</Text>
                 </View>
               </View>
               <Field
-                label="تذكيرك بكلماتك (اختياري)"
+                label={t('reminders.customLabel')}
                 value={notifications.customLine}
                 onChangeText={(customLine) => setNotifications({ customLine })}
-                placeholder="مثال: متنسانيش من دعوة يا {userName}"
+                placeholder={t('reminders.customPlaceholder')}
                 maxLength={MAX_CUSTOM_LINE}
-                helper="لو كتبت سطرًا هنا، هيُستخدم في تذكير اليوم بدل كلام التطبيق. {userName} بيتحوّل لاسمك، و{name} لاسم من تتذكّره."
+                helper={t('reminders.customHelper')}
               />
               {syncContext ? (
                 <View style={styles.previewBlock}>
-                  <Text style={styles.previewLabel}>هيظهر كده</Text>
+                  <Text style={styles.previewLabel}>{t('reminders.preview')}</Text>
                   <Text style={styles.previewText}>{previewDailyReminder(syncContext)}</Text>
                 </View>
               ) : null}
@@ -254,7 +255,7 @@ export function RemindersSection() {
               {FRIDAY_HOURS.map((hour) => (
                 <Chip
                   key={hour}
-                  label={hourLabel(hour)}
+                  label={hourLabel(hour, language)}
                   compact
                   selected={notifications.fridayReminder.hour === hour}
                   onPress={() =>
@@ -268,16 +269,16 @@ export function RemindersSection() {
           ) : null}
 
           <SettingsSwitchRow
-            title="ذكرى الرحيل"
-            hint="تذكير سنوي في نفس اليوم من السنة: بالتاريخ الهجري أو الميلادي أو الاتنين."
+            title={t('reminders.anniversary')}
+            hint={t('reminders.anniversaryHint')}
             value={notifications.anniversaryEnabled}
             onValueChange={(anniversaryEnabled) => setNotifications({ anniversaryEnabled })}
-            accessibilityLabel="ذكرى الرحيل"
+            accessibilityLabel={t('reminders.anniversary')}
           />
 
           {notifications.anniversaryEnabled ? (
             <View style={styles.block}>
-              <Text style={styles.blockLabel}>بأي تاريخ؟</Text>
+              <Text style={styles.blockLabel}>{t('reminders.whichDate')}</Text>
               <View style={styles.chips}>
                 {ANNIVERSARY_CALENDARS.map((option) => (
                   <Chip
@@ -291,9 +292,9 @@ export function RemindersSection() {
               </View>
               {notifications.anniversaryCalendar === 'gregorian' ? null : (
                 <>
-                  <Text style={styles.blockLabel}>فرق اليوم في الهجري</Text>
+                  <Text style={styles.blockLabel}>{t('reminders.hijriOffset')}</Text>
                   <Text style={styles.blockHint}>
-                    لو تاريخ الرحلة عندك بيختلف يوم عن حساب التقويم، حرّكه من هنا.
+                    {t('reminders.hijriOffsetHint')}
                   </Text>
                   <View style={styles.chips}>
                     {HijriOffsetChips.map((option) => (
@@ -313,13 +314,13 @@ export function RemindersSection() {
 
           {syncContext ? (
             <View style={styles.previewBlock}>
-              <Text style={styles.previewLabel}>مثال على التذكير</Text>
+              <Text style={styles.previewLabel}>{t('reminders.example')}</Text>
               <Text style={styles.previewText}>
                 {previewReminder(syncContext, notifications.thresholdDays)}
               </Text>
             </View>
           ) : (
-            <SettingsNote icon={Info} text="أضف سجلاً أولاً لترى مثال التذكير." />
+            <SettingsNote icon={Info} text={t('reminders.addFirst')} />
           )}
 
           <View style={styles.permissionRow}>
@@ -331,16 +332,16 @@ export function RemindersSection() {
               />
             </View>
             <View style={styles.permissionTextBlock}>
-              <Text style={styles.permissionText}>{permissionLabels[permission]}</Text>
+              <Text style={styles.permissionText}>{permissionLabel(permission, language)}</Text>
               <Text style={styles.permissionHint}>
-                {scheduledCount ? `${scheduledCount} تذكير في الانتظار` : 'لا تذكيرات في الانتظار'}
+                {scheduledCount ? t('reminders.waiting', { count: scheduledCount }) : t('reminders.noneWaiting')}
               </Text>
             </View>
             <View style={[styles.permissionDot, { backgroundColor: permissionTone }]} />
           </View>
 
           <PrimaryButton
-            label="إرسال إشعار تجريبي"
+            label={t('reminders.test')}
             variant="quiet"
             loading={testing}
             onPress={() => void handleTest()}
@@ -361,7 +362,7 @@ export function RemindersSection() {
       ) : (
         <SettingsNote
           icon={Info}
-          text="التذكيرات متوقفة. فعّلها لجدولة تنبيه هادئ عند الغياب."
+          text={t('reminders.offNote')}
         />
       )}
     </SettingsSection>

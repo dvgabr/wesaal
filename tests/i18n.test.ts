@@ -75,7 +75,7 @@ check(
   'the value is isolated, so the sentence keeps its punctuation',
   translate('en', 'home.inMemory', { name: 'فاطمة' }) === `In memory of: ${isolate('فاطمة')}`,
 );
-check('isolation wraps the value in RLI and PDI', isolate('أحمد') === `${ISOLATE_START}أحمد${ISOLATE_END}`);
+check('isolation wraps the value in FSI and PDI', isolate('أحمد') === `${ISOLATE_START}أحمد${ISOLATE_END}`);
 check('a placeholder with nothing to fill stays visible', translate('en', 'home.greeting').includes('{name}'));
 check('a number can be a placeholder value', translate('en', 'home.inMemory', { name: 3 }).includes('3'));
 check('a plain sentence is returned as it is', translate('ar', 'tab.home') === 'الرئيسية');

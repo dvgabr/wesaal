@@ -14,6 +14,7 @@ import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from
 import { MAX_AUDIO_MS, formatDuration, removeAudioFile } from '../utils/audio';
 import { tapFeedback } from '../utils/haptics';
 import { VoicePlayback } from './VoicePlayback';
+import { useTranslation } from '../i18n/useTranslation';
 
 interface VoiceNoteProps {
   uri: string | null;
@@ -30,6 +31,7 @@ interface VoiceNoteProps {
  * memory. A note that fails to record says so in place rather than throwing.
  */
 export function VoiceNote({ uri, durationMs, onChange }: VoiceNoteProps) {
+  const { t } = useTranslation();
   const format = useDigits();
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
@@ -43,14 +45,14 @@ export function VoiceNote({ uri, durationMs, onChange }: VoiceNoteProps) {
     try {
       const permission = await requestRecordingPermissionsAsync();
       if (!permission.granted) {
-        setError('التسجيل محتاج إذن الميكروفون من إعدادات الجهاز.');
+        setError(t('voice.micPermission'));
         return;
       }
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
     } catch {
-      setError('تعذّر بدء التسجيل.');
+      setError(t('voice.startFailed'));
     } finally {
       setBusy(false);
     }
@@ -66,10 +68,10 @@ export function VoiceNote({ uri, durationMs, onChange }: VoiceNoteProps) {
       if (recorded) {
         onChange({ uri: recorded, durationMs: Math.min(elapsed, MAX_AUDIO_MS) });
       } else {
-        setError('التسجيل ما اتسجلش. جرّب تاني.');
+        setError(t('voice.notSaved'));
       }
     } catch {
-      setError('تعذّر حفظ التسجيل.');
+      setError(t('voice.saveFailed'));
     } finally {
       setBusy(false);
     }
@@ -78,17 +80,17 @@ export function VoiceNote({ uri, durationMs, onChange }: VoiceNoteProps) {
   if (recorderState.isRecording) {
     return (
       <View style={styles.block}>
-        <Text style={styles.label}>جارٍ التسجيل…</Text>
+        <Text style={styles.label}>{t('voice.recording')}</Text>
         <View style={styles.row}>
           <Pressable
             onPress={() => void stop()}
             disabled={busy}
             accessibilityRole="button"
-            accessibilityLabel="إيقاف التسجيل"
+            accessibilityLabel={t('voice.stopA11y')}
             style={styles.recordButton}
           >
             <Square size={13} color={colors.white} strokeWidth={2.4} />
-            <Text style={styles.recordLabel}>إيقاف</Text>
+            <Text style={styles.recordLabel}>{t('voice.stop')}</Text>
           </Pressable>
           <Text style={styles.elapsed}>
             {formatDuration(Math.round((recorder.currentTime ?? 0) * 1000), format)}
@@ -101,7 +103,7 @@ export function VoiceNote({ uri, durationMs, onChange }: VoiceNoteProps) {
   if (uri) {
     return (
       <View style={styles.block}>
-        <Text style={styles.label}>رسالة صوتية</Text>
+        <Text style={styles.label}>{t('voice.note')}</Text>
         <View style={styles.row}>
           <VoicePlayback uri={uri} durationMs={durationMs} />
           <Pressable
@@ -112,7 +114,7 @@ export function VoiceNote({ uri, durationMs, onChange }: VoiceNoteProps) {
             }}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="حذف الرسالة الصوتية"
+            accessibilityLabel={t('voice.deleteA11y')}
           >
             <Trash2 size={15} color={colors.danger} strokeWidth={1.9} />
           </Pressable>
@@ -123,19 +125,19 @@ export function VoiceNote({ uri, durationMs, onChange }: VoiceNoteProps) {
 
   return (
     <View style={styles.block}>
-      <Text style={styles.label}>رسالة صوتية</Text>
+      <Text style={styles.label}>{t('voice.note')}</Text>
       <View style={styles.row}>
         <Pressable
           onPress={() => void start()}
           disabled={busy}
           accessibilityRole="button"
-          accessibilityLabel="تسجيل رسالة صوتية"
+          accessibilityLabel={t('voice.recordA11y')}
           style={styles.recordButton}
         >
           <Mic size={14} color={colors.white} strokeWidth={2.2} />
-          <Text style={styles.recordLabel}>{busy ? 'جارٍ…' : 'سجّل صوتك'}</Text>
+          <Text style={styles.recordLabel}>{busy ? t('voice.busy') : t('voice.record')}</Text>
         </Pressable>
-        <Text style={styles.hint}>لحد {formatDuration(MAX_AUDIO_MS, format)}</Text>
+        <Text style={styles.hint}>{t('voice.limit', { duration: formatDuration(MAX_AUDIO_MS, format) })}</Text>
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>

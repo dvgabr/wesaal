@@ -8,6 +8,8 @@ import { CATEGORIES, DUAS, ROTATING_DUAS, SHARE_CARDS, duaReference, formatDua }
 import {
   MAX_CUSTOM_LINE,
   REMINDER_COPIES,
+  REMINDER_COPIES_EN,
+  daysPhrase,
   pickReminderCopy,
   reminderTitle,
   renderCustomLine,
@@ -702,3 +704,39 @@ check('the WhatsApp handle is the one he gave', SUPPORT_CONTACTS.whatsappHandle 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log('FAIL:', failure);
 if (failures.length > 0) process.exit(1);
+
+// The English reminder pool must stay a full mirror of the Arabic one: same
+// ids, same occasions, and not a single Arabic letter, because these lines go
+// out as notifications when the app's language is English.
+check(
+  'the English reminder pool mirrors the Arabic ids',
+  REMINDER_COPIES_EN.length === REMINDER_COPIES.length &&
+    REMINDER_COPIES_EN.every((copy, index) => copy.id === REMINDER_COPIES[index]!.id),
+  String(REMINDER_COPIES_EN.length),
+);
+check(
+  'the English reminder pool keeps the same occasions',
+  REMINDER_COPIES_EN.every((copy, index) => (copy.occasion ?? 'any') === (REMINDER_COPIES[index]!.occasion ?? 'any')),
+  'occasions differ',
+);
+check(
+  'no Arabic letters in the English reminder pool',
+  REMINDER_COPIES_EN.every((copy) => !/[\u0600-\u06FF]/.test([copy.text, copy.addresseeFemale, copy.referenceFemale, copy.bothFemale].filter(Boolean).join(' '))),
+  'Arabic found in an English line',
+);
+check(
+  'an English pick returns an English line',
+  !/[\u0600-\u06FF]/.test(renderReminderCopy(pickReminderCopy([], 'any', 'en'), { userName: 'Ahmed', userGender: 'male', deceasedGender: 'female', days: 3, language: 'en' })),
+  'Arabic came back for the English pool',
+);
+check(
+  'the English title names the app in English',
+  reminderTitle('daily', 'Fatma', 'Ahmed', 'en').startsWith('Wesaal · ') &&
+    !/[\u0600-\u06FF]/.test(reminderTitle('inactivity', 'Fatma', 'Ahmed', 'en')),
+  reminderTitle('inactivity', 'Fatma', 'Ahmed', 'en'),
+);
+check(
+  'the English day phrase counts in English',
+  daysPhrase(1, 'en') === 'one day' && daysPhrase(9, 'en') === '9 days',
+  daysPhrase(9, 'en'),
+);

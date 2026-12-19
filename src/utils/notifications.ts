@@ -7,6 +7,7 @@ import {
   reminderTitle,
   renderCustomLine,
   renderReminderCopy,
+  type ReminderLanguage,
 } from '../data/notificationCopy';
 import type { Memorial, NotificationSettings } from '../store/types';
 import { anniversaryLabel, nextAnniversaries } from './anniversary';
@@ -36,10 +37,10 @@ export function configureNotifications(): void {
   });
 }
 
-export async function ensureAndroidChannel(): Promise<void> {
+export async function ensureAndroidChannel(language: ReminderLanguage = 'ar'): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
-    name: 'تذكيرات وصال',
+    name: language === 'en' ? 'Wesaal reminders' : 'تذكيرات وصال',
     importance: Notifications.AndroidImportance.DEFAULT,
     lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
     vibrationPattern: [0, 120],
@@ -131,6 +132,8 @@ export interface SyncContext {
   memorials?: Memorial[];
   /** When the user last took a backup; absent or null when they never have. */
   lastBackupAt?: string | null;
+  /** The app's language: reminders are written in it. */
+  language?: ReminderLanguage;
 }
 
 export interface SyncResult {
@@ -149,6 +152,7 @@ function atHour(date: Date, hour: number, minute = 0): Date {
  * Returns the copy ids it used so the pool does not repeat them.
  */
 export async function syncMemorialNotifications(context: SyncContext): Promise<SyncResult> {
+  const language = context.language ?? 'ar';
   if (!isSupported) return { scheduled: 0, permission: 'unavailable', usedIds: [] };
 
   const permission = await getPermissionState();
@@ -180,10 +184,11 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
     // Inactivity sequence.
     for (let step = 1; step <= QUEUED_REMINDERS; step += 1) {
       const days = settings.thresholdDays * step;
-      const copy = pickReminderCopy(history, 'any');
+      const copy = pickReminderCopy(history, 'any', language);
       history.unshift(copy.id);
       usedIds.push(copy.id);
       const body = renderReminderCopy(copy, {
+        language,
         userName,
         userGender,
         deceasedGender: memorial.gender,
@@ -191,7 +196,7 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
       });
       const fireAt = respectQuietHours(atHour(addDays(now, days), 10), settings.quietHours);
       await queue(
-        reminderTitle('inactivity', memorial.name, userName),
+        reminderTitle('inactivity', memorial.name, userName, language),
         body,
         fireAt,
         `${KIND_PREFIX}-inactivity`,
@@ -214,10 +219,11 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
         );
         for (const anniversary of anniversaries) {
           if (anniversary.daysAway <= 0) continue;
-          const copy = pickReminderCopy(history, 'anniversary');
+          const copy = pickReminderCopy(history, 'anniversary', language);
           history.unshift(copy.id);
           usedIds.push(copy.id);
           const body = renderReminderCopy(copy, {
+        language,
             userName,
             userGender,
             deceasedGender: person.gender,
@@ -225,7 +231,7 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
           });
           const fireAt = respectQuietHours(atHour(anniversary.date, 10), settings.quietHours);
           await queue(
-            `${reminderTitle('anniversary', person.name, userName)} · ${anniversaryLabel(anniversary.kind)}`,
+            `${reminderTitle('anniversary', person.name, userName, language)} · ${anniversaryLabel(anniversary.kind)}`,
             body,
             fireAt,
             `${KIND_PREFIX}-anniversary-${anniversary.kind}-${person.id}`,
@@ -244,10 +250,11 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
       if (custom) {
         body = renderCustomLine(custom, { userName, name: memorial.name });
       } else {
-        const copy = pickReminderCopy(history, 'any');
+        const copy = pickReminderCopy(history, 'any', language);
         history.unshift(copy.id);
         usedIds.push(copy.id);
         body = renderReminderCopy(copy, {
+        language,
           userName,
           userGender,
           deceasedGender: memorial.gender,
@@ -260,7 +267,7 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
       for (const [index, time] of times.entries()) {
         await Notifications.scheduleNotificationAsync({
           content: {
-            title: reminderTitle('daily', memorial.name, userName),
+            title: reminderTitle('daily', memorial.name, userName, language),
             body,
             sound: false,
             data: { kind: `${KIND_PREFIX}-daily`, slot: index },
@@ -282,16 +289,17 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
       const daysUntilFriday = (5 - nextFriday.getDay() + 7) % 7 || 7;
       const friday = addDays(nextFriday, daysUntilFriday);
       const fireAt = atHour(friday, settings.fridayReminder.hour, settings.fridayReminder.minute);
-      const copy = pickReminderCopy(history, 'friday');
+      const copy = pickReminderCopy(history, 'friday', language);
       history.unshift(copy.id);
       usedIds.push(copy.id);
       const body = renderReminderCopy(copy, {
+        language,
         userName,
         userGender,
         deceasedGender: memorial.gender,
         days: daysUntilFriday,
       });
-      await queue(reminderTitle('friday', memorial.name, userName), body, fireAt, `${KIND_PREFIX}-friday`, {});
+      await queue(reminderTitle('friday', memorial.name, userName, language), body, fireAt, `${KIND_PREFIX}-friday`, {});
     }
 
     // The backup nudge, on the cadence the user chose. It is queued like the
@@ -304,7 +312,7 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
           ? atHour(addDays(now, 1), 10)
           : atHour(addDays(now, Math.max(0, settings.backupReminder.everyDays - days)), 10);
       await queue(
-        'وصال · نسخة احتياطية',
+        language === 'en' ? 'Wesaal · backup' : 'وصال · نسخة احتياطية',
         backupReminderLine(days, settings.backupReminder.everyDays),
         due,
         `${KIND_PREFIX}-backup`,
@@ -326,19 +334,21 @@ export async function sendTestMemorialNotification(
 
   const permission = await getPermissionState();
   if (permission !== 'granted') return 'denied';
+  const language = context.language ?? 'ar';
 
   try {
-    await ensureAndroidChannel();
-    const copy = pickReminderCopy(context.history, 'any');
+    await ensureAndroidChannel(language);
+    const copy = pickReminderCopy(context.history, 'any', language);
     const body = renderReminderCopy(copy, {
-      userName: context.userName,
+        language,
+        userName: context.userName,
       userGender: context.userGender,
       deceasedGender: context.memorial.gender,
       days: context.settings.thresholdDays,
     });
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: reminderTitle('test', context.memorial.name, context.userName),
+        title: reminderTitle('test', context.memorial.name, context.userName, language),
         body,
         sound: false,
         data: { kind: `${KIND_PREFIX}-test` },
@@ -356,18 +366,28 @@ export async function sendTestMemorialNotification(
   }
 }
 
-export const permissionLabels: Record<NotificationPermission, string> = {
-  granted: 'الإشعارات مسموحة',
-  denied: 'الإشعارات مرفوضة من إعدادات الجهاز',
-  unknown: 'لم يُطلب الإذن بعد',
-  unavailable: 'الإشعارات تعمل على الموبايل فقط',
+const PERMISSION_LABELS: Record<NotificationPermission, { ar: string; en: string }> = {
+  granted: { ar: 'الإشعارات مسموحة', en: 'Notifications are allowed' },
+  denied: { ar: 'الإشعارات مرفوضة من إعدادات الجهاز', en: 'Notifications are turned off in the device settings' },
+  unknown: { ar: 'لم يُطلب الإذن بعد', en: 'Permission has not been asked for yet' },
+  unavailable: { ar: 'الإشعارات تعمل على الموبايل فقط', en: 'Notifications work on mobile only' },
 };
+
+/** The permission line, in the app's language. */
+export function permissionLabel(
+  permission: NotificationPermission,
+  language: ReminderLanguage = 'ar',
+): string {
+  return PERMISSION_LABELS[permission][language];
+}
 
 /** What the daily reminder would say right now, for the settings preview. */
 export function previewDailyReminder(context: SyncContext): string {
+  const language = context.language ?? 'ar';
   const custom = context.settings.customLine.trim();
   if (custom) return renderCustomLine(custom, { userName: context.userName, name: context.memorial.name });
-  return renderReminderCopy(pickReminderCopy(context.history, 'any'), {
+  return renderReminderCopy(pickReminderCopy(context.history, 'any', language), {
+    language,
     userName: context.userName,
     userGender: context.userGender,
     deceasedGender: context.memorial.gender,
@@ -377,8 +397,10 @@ export function previewDailyReminder(context: SyncContext): string {
 
 /** Kept for callers that only need a preview line. */
 export function previewReminder(context: SyncContext, days: number): string {
-  const copy = pickReminderCopy(context.history, 'any');
+  const language = context.language ?? 'ar';
+  const copy = pickReminderCopy(context.history, 'any', language);
   return renderReminderCopy(copy, {
+        language,
     userName: context.userName,
     userGender: context.userGender,
     deceasedGender: context.memorial.gender,

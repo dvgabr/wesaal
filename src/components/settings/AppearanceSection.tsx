@@ -5,6 +5,7 @@ import { PressableScale } from '../PressableScale';
 import { SettingsSection, SettingsSwitchRow } from './SettingsUI';
 import { useMemorialStore } from '../../store/useMemorialStore';
 import { CURRENCIES, currencyLabel } from '../../utils/currency';
+import { useTranslation } from '../../i18n/useTranslation';
 import {
   colors,
   fonts,
@@ -22,25 +23,6 @@ interface ThemeOption {
   palette: Palette;
 }
 
-const OPTIONS: ThemeOption[] = [
-  {
-    key: 'light',
-    label: 'فاتح',
-    hint: 'نهار مشرق',
-    accessibilityLabel: 'الوضع الفاتح',
-    icon: Sun,
-    palette: lightColors,
-  },
-  {
-    key: 'night',
-    label: 'هادئ',
-    hint: 'ليل دافئ',
-    accessibilityLabel: 'الوضع الهادئ',
-    icon: Moon,
-    palette: nightColors,
-  },
-];
-
 export function AppearanceSection() {
   const theme = useMemorialStore((state) => state.theme);
   const setTheme = useMemorialStore((state) => state.setTheme);
@@ -48,25 +30,44 @@ export function AppearanceSection() {
   const setArabicDigits = useMemorialStore((state) => state.setArabicDigits);
   const currency = useMemorialStore((state) => state.currency);
   const setCurrency = useMemorialStore((state) => state.setCurrency);
+  const { t } = useTranslation();
+  const OPTIONS: ThemeOption[] = [
+    {
+      key: 'light',
+      label: t('appearance.light'),
+      hint: t('appearance.lightHint'),
+      accessibilityLabel: t('appearance.lightA11y'),
+      icon: Sun,
+      palette: lightColors,
+    },
+    {
+      key: 'night',
+      label: t('appearance.night'),
+      hint: t('appearance.nightHint'),
+      accessibilityLabel: t('appearance.nightA11y'),
+      icon: Moon,
+      palette: nightColors,
+    },
+  ];
 
   return (
     <SettingsSection
       icon={PaletteIcon}
-      title="المظهر"
-      hint="اختر الألوان التي تريح عينك. الهوية الفاتحة هي الأصل."
+      title={t('appearance.title')}
+      hint={t('appearance.hint')}
     >
       <SettingsSwitchRow
-        title="أرقام عربية (٠١٢٣)"
-        hint="العدّاد والسبحة وسجل الصدقات تظهر بأرقام ٠١٢٣ بدل 0123. الأرقام المخزّنة تفضل زي ما هي."
+        title={t('appearance.digits')}
+        hint={t('appearance.digitsHint')}
         value={arabicDigits}
         onValueChange={setArabicDigits}
-        accessibilityLabel="أرقام عربية"
+        accessibilityLabel={t('appearance.digitsA11y')}
       />
 
       <View style={styles.currencyBlock}>
-        <Text style={styles.currencyTitle}>العملة</Text>
+        <Text style={styles.currencyTitle}>{t('appearance.currency')}</Text>
         <Text style={styles.currencyHint}>
-          المبالغ محفوظة كأرقام، وتظهر بعملتك: {currencyLabel(currency)} بعد الرقم. الافتراضي الجنيه المصري.
+          {t('appearance.currencyHint', { label: currencyLabel(currency) })}
         </Text>
         <View style={styles.currencyChips}>
           {CURRENCIES.map((option) => {

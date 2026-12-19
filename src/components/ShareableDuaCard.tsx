@@ -3,6 +3,8 @@ import * as Sharing from 'expo-sharing';
 import {
   Check,
   Copy,
+  Minus,
+  Plus,
   Share2,
   Smartphone,
   Square,
@@ -29,6 +31,8 @@ import {
 import { PressableScale } from './PressableScale';
 import { PrimaryButton } from './PrimaryButton';
 import { WesaalLogo } from './WesaalLogo';
+import type { StringKey } from '../i18n/strings';
+import { useTranslation } from '../i18n/useTranslation';
 
 interface ShareableDuaCardProps {
   visible: boolean;
@@ -192,7 +196,7 @@ function fitDuaType(input: {
   hasSource: boolean;
   hasDate: boolean;
   metrics: CardMetrics;
-}): { fontSize: number; maxLines: number } {
+}): { fontSize: number; maxLines: number; available: number; contentWidth: number } {
   const { text, width, height, compact, hasSource, hasDate, metrics } = input;
   const border = 2.8;
   const innerHeight = height - 2 * metrics.outerPad - border;
@@ -227,15 +231,106 @@ function fitDuaType(input: {
       .reduce((total, paragraph) => total + Math.max(1, Math.ceil(paragraph.length / charsPerLine)), 0);
   };
 
-  if (available < 20) return { fontSize: minimum, maxLines: compact ? 10 : 12 };
+  if (available < 20) return { fontSize: minimum, maxLines: compact ? 10 : 12, available, contentWidth };
 
   for (let size = maximum; size >= minimum; size -= 0.5) {
     if (lineCount(size) * size * lineRatio <= available) {
-      return { fontSize: size, maxLines: lineCount(size) + 2 };
+      return { fontSize: size, maxLines: lineCount(size) + 2, available, contentWidth };
     }
   }
-  return { fontSize: minimum, maxLines: lineCount(minimum) + 2 };
+  return { fontSize: minimum, maxLines: lineCount(minimum) + 2, available, contentWidth };
 }
+
+/** The largest size at or under `wanted` whose lines still fit the space. */
+function fitChosenSize(input: {
+  text: string;
+  contentWidth: number;
+  available: number;
+  lineHeight: number;
+  wanted: number;
+}): number {
+  const { text, contentWidth, available, lineHeight, wanted } = input;
+  const floor = 8.5;
+  if (available < 20) return floor;
+  const lineCount = (size: number): number => {
+    const charsPerLine = Math.max(6, Math.floor(contentWidth / (size * 0.355)));
+    return text
+      .split('\n')
+      .reduce((total, paragraph) => total + Math.max(1, Math.ceil(paragraph.length / charsPerLine)), 0);
+  };
+  for (let size = wanted; size > floor; size -= 0.5) {
+    if (lineCount(size) * size * lineHeight <= available) return size;
+  }
+  return floor;
+}
+
+/** How the prayer itself is set: the four things the sheet lets the user change. */
+export type CardFamily = 'amiri' | 'amiriBold' | 'cairo' | 'kufi' | 'naskh';
+export type CardAlign = 'left' | 'center' | 'right' | 'justify';
+
+export interface CardTypeOptions {
+  family: CardFamily;
+  /** The prayer's size on the card, in the card's own pixels. */
+  size: number;
+  align: CardAlign;
+  /** A multiplier on the size, so the leading follows the text. */
+  lineHeight: number;
+}
+
+export const CARD_SIZE_MIN = 10;
+export const CARD_SIZE_MAX = 30;
+export const CARD_SIZE_STEP = 1;
+export const CARD_LINE_MIN = 1;
+export const CARD_LINE_MAX = 2.4;
+export const CARD_LINE_STEP = 0.1;
+
+export const DEFAULT_CARD_TYPE: CardTypeOptions = {
+  family: 'amiri',
+  size: 14,
+  align: 'right',
+  lineHeight: 1.4,
+};
+
+const CARD_FAMILIES: Record<CardFamily, string> = {
+  amiri: fonts.dua,
+  amiriBold: fonts.duaBold,
+  cairo: fonts.regular,
+  kufi: fonts.duaKufi,
+  naskh: fonts.duaNaskh,
+};
+
+const CARD_FAMILY_KEYS: CardFamily[] = ['amiri', 'amiriBold', 'cairo', 'kufi', 'naskh'];
+
+const CARD_ALIGNS: { key: CardAlign; label: StringKey }[] = [
+  { key: 'right', label: 'card.alignRight' },
+  { key: 'center', label: 'card.alignCenter' },
+  { key: 'left', label: 'card.alignLeft' },
+  { key: 'justify', label: 'card.alignJustify' },
+];
+
+/** The four glyphs the alignment row shows: bars set the way the text will sit. */
+const ALIGN_BARS: Record<CardAlign, { width: string; align: 'flex-start' | 'center' | 'flex-end' }[]> = {
+  right: [
+    { width: '100%', align: 'flex-end' },
+    { width: '62%', align: 'flex-end' },
+    { width: '84%', align: 'flex-end' },
+  ],
+  center: [
+    { width: '100%', align: 'center' },
+    { width: '62%', align: 'center' },
+    { width: '84%', align: 'center' },
+  ],
+  left: [
+    { width: '100%', align: 'flex-start' },
+    { width: '62%', align: 'flex-start' },
+    { width: '84%', align: 'flex-start' },
+  ],
+  justify: [
+    { width: '100%', align: 'flex-start' },
+    { width: '100%', align: 'flex-start' },
+    { width: '100%', align: 'flex-start' },
+  ],
+};
 
 interface DuaShareCardProps {
   title: string;
@@ -246,6 +341,8 @@ interface DuaShareCardProps {
   width: number;
   height: number;
   compact: boolean;
+  /** The prayer's own type. The free-text card keeps the default. */
+  typeOptions?: CardTypeOptions;
 }
 
 /**
@@ -265,7 +362,9 @@ export function DuaShareCard({
   width,
   height,
   compact,
+  typeOptions,
 }: DuaShareCardProps) {
+  const cardType = typeOptions ?? DEFAULT_CARD_TYPE;
   const metrics = cardMetrics(width, height, compact);
   const type = fitDuaType({
     text,
@@ -275,6 +374,16 @@ export function DuaShareCard({
     hasSource: Boolean(source),
     hasDate: Boolean(dateLabel),
     metrics,
+  });
+
+  // A size the prayer cannot hold in the card's fixed frame is brought down to
+  // the largest one that does, so a long dua is never cut off mid-sentence.
+  const chosenSize = fitChosenSize({
+    text,
+    contentWidth: type.contentWidth,
+    available: type.available,
+    lineHeight: cardType.lineHeight,
+    wanted: cardType.size,
   });
 
   return (
@@ -350,13 +459,15 @@ export function DuaShareCard({
               allowFontScaling={false}
               numberOfLines={type.maxLines}
               adjustsFontSizeToFit
-              minimumFontScale={0.6}
+              minimumFontScale={0.45}
               style={[
                 styles.cardDua,
                 {
                   color: palette.text,
-                  fontSize: type.fontSize,
-                  lineHeight: Math.round(type.fontSize * 1.5),
+                  fontSize: chosenSize,
+                  lineHeight: Math.round(chosenSize * cardType.lineHeight * 10) / 10,
+                  fontFamily: CARD_FAMILIES[cardType.family],
+                  textAlign: cardType.align,
                 },
               ]}
             >
@@ -448,12 +559,14 @@ export function ShareableDuaCard({
   onClose,
 }: ShareableDuaCardProps) {
   const cardRef = useRef<ComponentRef<typeof View>>(null);
+  const { t } = useTranslation();
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [choice, setChoice] = useState<string>('current');
   const [ratioKey, setRatioKey] = useState<RatioKey>('story');
   const [themeKey, setThemeKey] = useState<CardThemeKey>('emerald');
+  const [cardType, setCardType] = useState<CardTypeOptions>(DEFAULT_CARD_TYPE);
   const canCapture = Platform.OS !== 'web';
   const { width: windowWidth } = useWindowDimensions();
   // The sheet's buttons sit at the bottom of the screen, so they have to clear
@@ -579,6 +692,7 @@ export function ShareableDuaCard({
                 width={previewWidth}
                 height={previewHeight}
                 compact={compact}
+                typeOptions={cardType}
               />
             </View>
 
@@ -653,6 +767,158 @@ export function ShareableDuaCard({
                     </PressableScale>
                   );
                 })}
+              </View>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={styles.sectionLabel}>{t('card.font')}</Text>
+              <View style={styles.familyRow}>
+                {CARD_FAMILY_KEYS.map((key) => {
+                  const active = cardType.family === key;
+                  const label =
+                    key === 'amiri'
+                      ? t('card.fontAmiri')
+                      : key === 'amiriBold'
+                        ? t('card.fontAmiriBold')
+                        : key === 'cairo'
+                          ? t('card.fontCairo')
+                          : key === 'kufi'
+                            ? t('card.fontKufi')
+                            : t('card.fontNaskh');
+                  return (
+                    <PressableScale
+                      key={key}
+                      onPress={() => {
+                        setCardType((current) => ({ ...current, family: key }));
+                        setStatus(null);
+                      }}
+                      haptic
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      accessibilityLabel={label}
+                      style={styles.familyPressable}
+                    >
+                      <View style={[styles.typeChip, active && styles.typeChipActive]}>
+                        <Text
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.7}
+                          style={[styles.typeChipText, active && styles.typeChipTextActive]}
+                        >
+                          {label}
+                        </Text>
+                      </View>
+                    </PressableScale>
+                  );
+                })}
+              </View>
+
+              <Text style={styles.sectionLabel}>{t('card.size')}</Text>
+              <View style={styles.stepper}>
+                <PressableScale
+                  onPress={() => {
+                    setCardType((current) => ({
+                      ...current,
+                      size: Math.max(CARD_SIZE_MIN, Math.round((current.size - CARD_SIZE_STEP) * 10) / 10),
+                    }));
+                    setStatus(null);
+                  }}
+                  haptic
+                  accessibilityRole="button"
+                  accessibilityLabel={t('card.sizeSmaller')}
+                  style={styles.stepperButton}
+                >
+                  <Minus size={18} color={colors.text} strokeWidth={2.2} />
+                </PressableScale>
+                <Text style={styles.stepperValue}>{Math.round(cardType.size)}</Text>
+                <PressableScale
+                  onPress={() => {
+                    setCardType((current) => ({
+                      ...current,
+                      size: Math.min(CARD_SIZE_MAX, Math.round((current.size + CARD_SIZE_STEP) * 10) / 10),
+                    }));
+                    setStatus(null);
+                  }}
+                  haptic
+                  accessibilityRole="button"
+                  accessibilityLabel={t('card.sizeLarger')}
+                  style={styles.stepperButton}
+                >
+                  <Plus size={18} color={colors.text} strokeWidth={2.2} />
+                </PressableScale>
+              </View>
+
+              <Text style={styles.sectionLabel}>{t('card.align')}</Text>
+              <View style={styles.alignRow}>
+                {CARD_ALIGNS.map((option) => {
+                  const active = cardType.align === option.key;
+                  return (
+                    <PressableScale
+                      key={option.key}
+                      onPress={() => {
+                        setCardType((current) => ({ ...current, align: option.key }));
+                        setStatus(null);
+                      }}
+                      haptic
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      accessibilityLabel={t(option.label)}
+                      style={styles.alignPressable}
+                    >
+                      <View style={[styles.alignButton, active && styles.alignButtonActive]}>
+                        <View style={styles.alignGlyph}>
+                          {ALIGN_BARS[option.key].map((bar, index) => (
+                            <View
+                              key={index}
+                              style={{
+                                width: bar.width,
+                                alignSelf: bar.align,
+                                height: 2.5,
+                                borderRadius: 2,
+                                backgroundColor: active ? colors.primary : colors.textMuted,
+                              }}
+                            />
+                          ))}
+                        </View>
+                      </View>
+                    </PressableScale>
+                  );
+                })}
+              </View>
+
+              <Text style={styles.sectionLabel}>{t('card.lineHeight')}</Text>
+              <View style={styles.stepper}>
+                <PressableScale
+                  onPress={() => {
+                    setCardType((current) => ({
+                      ...current,
+                      lineHeight: Math.max(CARD_LINE_MIN, Math.round((current.lineHeight - CARD_LINE_STEP) * 10) / 10),
+                    }));
+                    setStatus(null);
+                  }}
+                  haptic
+                  accessibilityRole="button"
+                  accessibilityLabel={t('card.lineTighter')}
+                  style={styles.stepperButton}
+                >
+                  <Minus size={18} color={colors.text} strokeWidth={2.2} />
+                </PressableScale>
+                <Text style={styles.stepperValue}>{cardType.lineHeight.toFixed(1)}</Text>
+                <PressableScale
+                  onPress={() => {
+                    setCardType((current) => ({
+                      ...current,
+                      lineHeight: Math.min(CARD_LINE_MAX, Math.round((current.lineHeight + CARD_LINE_STEP) * 10) / 10),
+                    }));
+                    setStatus(null);
+                  }}
+                  haptic
+                  accessibilityRole="button"
+                  accessibilityLabel={t('card.lineLooser')}
+                  style={styles.stepperButton}
+                >
+                  <Plus size={18} color={colors.text} strokeWidth={2.2} />
+                </PressableScale>
               </View>
             </View>
 
@@ -839,7 +1105,67 @@ const styles = themedStyles((c) => ({
     writingDirection: activeTextDirection(),
   },
   ratioRow: { flexDirection: 'row', gap: 8 },
+  typeChip: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 9,
+    paddingHorizontal: 8,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+  },
+  typeChipActive: { backgroundColor: c.primaryFaint, borderColor: c.primarySoft },
+  typeChipText: {
+    fontFamily: fonts.semibold,
+    fontSize: 12.5,
+    color: c.textSecondary,
+    textAlign: activeTextAlign(),
+    writingDirection: activeTextDirection(),
+  },
+  typeChipTextActive: { color: c.primary },
   ratioPressable: { flex: 1 },
+  familyRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  familyPressable: { flexGrow: 1, flexBasis: '30%' },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+  },
+  stepperButton: {
+    width: 38,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.sm,
+    backgroundColor: c.primaryFaint,
+  },
+  stepperValue: {
+    flex: 1,
+    textAlign: 'center',
+    fontFamily: fonts.semibold,
+    fontSize: 15,
+    color: c.text,
+  },
+  alignRow: { flexDirection: 'row', gap: 8 },
+  alignPressable: { flex: 1 },
+  alignButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+  },
+  alignButtonActive: { backgroundColor: c.primaryFaint, borderColor: c.primarySoft },
+  alignGlyph: { width: 20, gap: 3 },
   ratioCard: {
     alignItems: 'center',
     gap: 3,

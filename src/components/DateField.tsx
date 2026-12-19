@@ -1,6 +1,6 @@
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { format, parseISO } from 'date-fns';
-import { ar } from 'date-fns/locale';
+import { ar, enUS } from 'date-fns/locale';
 import { CalendarDays } from 'lucide-react-native';
 import { createElement, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -17,17 +17,17 @@ interface DateFieldProps {
   maximumDate?: Date;
 }
 
-function formatArabic(value: string): string | null {
+function formatReadable(value: string, language: 'ar' | 'en'): string | null {
   if (!value) return null;
   const parsed = parseISO(value);
   if (Number.isNaN(parsed.getTime())) return null;
-  return format(parsed, 'd MMMM yyyy', { locale: ar });
+  return format(parsed, 'd MMMM yyyy', { locale: language === 'en' ? enUS : ar });
 }
 
 export function DateField({ label, value, onChange, maximumDate }: DateFieldProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [open, setOpen] = useState(false);
-  const readable = formatArabic(value);
+  const readable = formatReadable(value, language);
   const current = value ? parseISO(value) : new Date();
 
   const handleChange = (event: DateTimePickerEvent, selected?: Date) => {

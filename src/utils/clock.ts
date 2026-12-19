@@ -5,9 +5,10 @@
  * notification trigger needs; only the label is 12-hour. «12 ص» is midnight and
  * «12 م» is noon, so no hour reads «0».
  */
-export function hourLabel(hour24: number): string {
+export function hourLabel(hour24: number, language: 'ar' | 'en' = 'ar'): string {
   const hour = ((Math.round(hour24) % 24) + 24) % 24;
-  const period = hour < 12 ? 'ص' : 'م';
   const twelve = hour % 12 === 0 ? 12 : hour % 12;
+  if (language === 'en') return `${twelve} ${hour < 12 ? 'AM' : 'PM'}`;
+  const period = hour < 12 ? 'ص' : 'م';
   return `${twelve} ${period}`;
 }
