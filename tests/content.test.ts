@@ -34,6 +34,13 @@ import {
   shareCardShowsDate,
 } from '../src/utils/shareText';
 import { dayCountLabel, dayCountPhrase } from '../src/utils/remembrance';
+import {
+  ANNIVERSARY_LEAD_DAYS,
+  composeMemorialShare,
+  hijriLabel,
+  whatsappDeepLink,
+  whatsappWebUrl,
+} from '../src/utils/memorialShare';
 import { genderize } from '../src/utils/text';
 
 let passed = 0;
@@ -490,6 +497,66 @@ check(
     reminderTitle('anniversary', 'فاطمة', 'أحمد').startsWith('وصال · ') &&
     reminderTitle('test', 'فاطمة', 'أحمد').startsWith('وصال · '),
   reminderTitle('friday', 'فاطمة', 'أحمد'),
+);
+
+// ── Sharing the memorial itself ────────────────────────────────────────────
+const fatima = {
+  name: 'فاطمة',
+  gender: 'female' as const,
+  daysSince: 365,
+  dateOfDeath: '2025-03-12',
+  hijri: { year: 1446, month: 9, day: 12 },
+};
+
+const plain = composeMemorialShare(fatima);
+check('the plain share opens with the name', plain.startsWith('في ذكرى فاطمة.'), plain.split('\n')[0]);
+check('the plain share counts the days since', plain.includes('مضى على الرحيل 365 يومًا.'), plain);
+check('the plain share prints both dates', plain.includes('12 مارس 2025') && plain.includes('12 رمضان 1446 هـ'), plain);
+check('the mercy line follows a woman', plain.includes('اللهم ارحمها واغفر لها واجعل قبرها'), plain);
+check('the share ends with the app mark', plain.trimEnd().endsWith('وصال · © وصال'), plain);
+check('the share carries no unresolved token', !/[{}]/.test(plain), plain);
+
+const mansShare = composeMemorialShare({ ...fatima, name: 'أحمد', gender: 'male', daysSince: 1 });
+check('the mercy line follows a man', mansShare.includes('اللهم ارحمه واغفر له واجعل قبره'), mansShare);
+check('one day is said the way Arabic says it', mansShare.includes('مضى على الرحيل يوم واحد.'), mansShare);
+
+const today = composeMemorialShare({
+  ...fatima,
+  anniversary: { daysAway: 0, hijri: { year: 1447, month: 9, day: 12 } },
+});
+check('the anniversary leads on the day itself', today.startsWith('اليوم ذكرى رحيل فاطمة.'), today.split('\n')[0]);
+check('the day itself still counts and dates', today.includes('مضى على الرحيل') && today.includes('12 رمضان 1446 هـ'), today);
+
+const soon = composeMemorialShare({
+  ...fatima,
+  anniversary: { daysAway: ANNIVERSARY_LEAD_DAYS, hijri: { year: 1447, month: 9, day: 12 } },
+});
+check('the anniversary leads within the week', soon.startsWith('باقي 7 أيام على ذكرى رحيل فاطمة.'), soon.split('\n')[0]);
+
+const far = composeMemorialShare({
+  ...fatima,
+  anniversary: { daysAway: ANNIVERSARY_LEAD_DAYS + 1, hijri: { year: 1447, month: 9, day: 12 } },
+});
+check('the anniversary stays quiet outside the week', far.startsWith('في ذكرى فاطمة.'), far.split('\n')[0]);
+
+const noDate = composeMemorialShare({ name: 'فاطمة', gender: 'female', daysSince: 0 });
+check('a memorial without a date drops the date line', !noDate.includes('الرحيل:'), noDate);
+check('a memorial without elapsed days drops the count', !noDate.includes('مضى على الرحيل'), noDate);
+check('hijri label needs a month it knows', hijriLabel({ year: 1446, month: 9, day: 12 }) === '12 رمضان 1446 هـ' && hijriLabel({ year: 1446, month: 13, day: 1 }) === '');
+
+const waText = 'في ذكرى فاطمة.\nمضى على الرحيل 365 يومًا.';
+check(
+  'the WhatsApp deep link carries the text encoded',
+  whatsappDeepLink(waText).startsWith('whatsapp://send?text=') &&
+    whatsappDeepLink(waText).includes('%0A') &&
+    !whatsappDeepLink(waText).includes(' '),
+  whatsappDeepLink(waText),
+);
+check(
+  'the WhatsApp web link is the same share by link',
+  whatsappWebUrl(waText).startsWith('https://wa.me/?text=') &&
+    decodeURIComponent(whatsappWebUrl(waText).slice('https://wa.me/?text='.length)) === waText,
+  whatsappWebUrl(waText),
 );
 
 console.log(`\n${passed} passed, ${failures.length} failed`);

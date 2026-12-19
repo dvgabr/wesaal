@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { Settings } from 'lucide-react-native';
+import { Settings, Share2 } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {Alert, Platform, ScrollView, Text, View} from 'react-native';
 
@@ -14,6 +14,7 @@ import { ElapsedGrid } from '../../src/components/ElapsedGrid';
 import { GentleStreakBanner } from '../../src/components/GentleStreakBanner';
 import { ShareableDuaCard } from '../../src/components/ShareableDuaCard';
 import { IconButton } from '../../src/components/IconButton';
+import { MemorialShareSheet } from '../../src/components/MemorialShareSheet';
 import { MemorialSwitcher } from '../../src/components/MemorialSwitcher';
 import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
@@ -24,11 +25,12 @@ import { useDuaRotation } from '../../src/hooks/useDuaRotation';
 import { useActiveMemorial, useActiveTasbih, useMemorialStore } from '../../src/store/useMemorialStore';
 import {themedStyles, colors, fonts} from '../../src/theme';
 import { successFeedback } from '../../src/utils/haptics';
-import { formatHijri, getNextHijriAnniversary } from '../../src/utils/hijri';
+import { formatHijri, getNextHijriAnniversary, toHijriParts } from '../../src/utils/hijri';
+import { composeMemorialShare } from '../../src/utils/memorialShare';
 import { deletionMessage } from '../../src/utils/memorialCopy';
 import { countMemoriesOf, deleteMemoriesOf } from '../../src/utils/memorialDeletion';
 import { dayCountLabel, daysThisMonth, monthName } from '../../src/utils/remembrance';
-import { parseDeathDate } from '../../src/utils/time';
+import { calendarDaysBetween, parseDeathDate } from '../../src/utils/time';
 
 export default function HomeScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
@@ -53,6 +55,7 @@ export default function HomeScreen() {
   const [editingMemorial, setEditingMemorial] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
+  const [memorialShareOpen, setMemorialShareOpen] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useDuaRotation();
@@ -80,6 +83,21 @@ export default function HomeScreen() {
     () => allSadaqah.filter((entry) => entry.memorialId === memorial?.id),
     [allSadaqah, memorial?.id],
   );
+
+  // The memorial as text: same facts the screen shows, built where they are
+  // known so the shared words and the badge never disagree.
+  const memorialShareText = useMemo(() => {
+    if (!memorial) return '';
+    return composeMemorialShare({
+      name: memorial.name,
+      gender: memorial.gender ?? 'male',
+      daysSince: passingDate ? calendarDaysBetween(passingDate, new Date()) : 0,
+      dateOfDeath: memorial.dateOfDeath,
+      hijri: passingDate ? toHijriParts(passingDate) : null,
+      anniversary,
+    });
+    // `anniversary` is rebuilt on every render, so its two fields are the deps.
+  }, [memorial, passingDate, anniversary?.daysAway, anniversary?.hijri.day, anniversary?.hijri.month, anniversary?.hijri.year]);
 
   const rotating = ROTATING_DUAS[duaState.index % ROTATING_DUAS.length] ?? ROTATING_DUAS[0];
   const duaText = rotating
@@ -221,7 +239,16 @@ export default function HomeScreen() {
         <Card style={styles.gridCard}>
           <View style={styles.cardHeader}>
             <Text style={styles.cardLabel}>الوقت منذ الرحيل</Text>
-            <Text style={styles.cardHint}>{passingLabel}</Text>
+            <View style={styles.cardHeaderEnd}>
+              <Text style={styles.cardHint}>{passingLabel}</Text>
+              <IconButton
+                accessibilityLabel="مشاركة الذكرى"
+                tone="tile"
+                size={32}
+                onPress={() => setMemorialShareOpen(true)}
+                icon={<Share2 size={15} color={colors.primary} strokeWidth={1.8} />}
+              />
+            </View>
           </View>
 
           <View style={styles.dateRow}>
@@ -269,6 +296,13 @@ export default function HomeScreen() {
           onReset={resetSessionTasbih}
         />
       </ScrollView>
+
+      <MemorialShareSheet
+        visible={memorialShareOpen}
+        text={memorialShareText}
+        name={memorial?.name ?? ''}
+        onClose={() => setMemorialShareOpen(false)}
+      />
 
       <ShareableDuaCard
         visible={cardOpen}
@@ -358,6 +392,7 @@ const styles = themedStyles((c) => ({
     writingDirection: 'rtl',
   },
   badgeTextToday: { color: c.white },
+  cardHeaderEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cardHint: {
     textAlign: 'right',
     fontFamily: fonts.regular,

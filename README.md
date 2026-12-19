@@ -279,6 +279,18 @@ src/
   inside the picture. The capture is `react-native-view-shot`, so it is a
   device feature: on the web the sheet previews the card and shares the text
   instead, and says so.
+- **Sharing the memorial itself.** The share sheet starts from a prayer, so it
+  cannot say the thing people actually post on an anniversary. The card that
+  holds the elapsed counter has its own share button: it opens a sheet with the
+  text exactly as it will be sent, then copy, the phone's own share sheet, or a
+  direct «إرسال على واتساب». The text is built in `src/utils/memorialShare.ts`
+  from facts the screen already shows — the name, the whole days since the
+  passing, the date in both calendars, and a short mercy line whose pronouns
+  follow the memorial's gender. Within the same seven days the home badge uses,
+  the opening line becomes «باقي يومين على ذكرى رحيل فاطمة», and on the day
+  itself «اليوم ذكرى رحيل فاطمة». A missing date of passing drops its line
+  rather than printing an empty label, and nothing is shared that the user has
+  not read on the sheet.
 
 ## Content sourcing
 
