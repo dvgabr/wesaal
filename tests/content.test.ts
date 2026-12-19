@@ -53,6 +53,7 @@ import {
   searchMemories,
 } from '../src/utils/memorySearch';
 import { buildWidgetSnapshot, widgetDatesLine, WIDGET_SNAPSHOT_VERSION } from '../src/utils/widgetSnapshot';
+import { DEDICATION, SUPPORT_CONTACTS, SUPPORT_LINKS } from '../src/data/contacts';
 import { formatAmount } from '../src/utils/sadaqah';
 import { formatDigits, toArabicDigits, toWesternDigits } from '../src/utils/digits';
 import { dayCountLabel, dayCountPhrase } from '../src/utils/remembrance';
@@ -708,6 +709,20 @@ check(
     ['version', 'name', 'daysSinceText', 'daysSinceLabel', 'rememberedText', 'hijriText', 'gregorianText', 'theme', 'updatedAt'].sort().join(','),
   Object.keys(widgetArabic).join(','),
 );
+
+// ── Who to reach, and why the app exists ──────────────────────────────────
+check('WhatsApp opens the username link', SUPPORT_LINKS.whatsapp === 'https://wa.me/ahmdgbr', SUPPORT_LINKS.whatsapp);
+check('calling uses the full number with its country code', SUPPORT_LINKS.call === 'tel:+201120223494', SUPPORT_LINKS.call);
+check('email opens a mail draft', SUPPORT_LINKS.email === 'mailto:ahmdgabrr@gmail.com', SUPPORT_LINKS.email);
+check('LinkedIn points at the profile', SUPPORT_LINKS.linkedin === 'https://www.linkedin.com/in/dvgabr', SUPPORT_LINKS.linkedin);
+check('every contact is reachable from the one place', Object.keys(SUPPORT_LINKS).length === 4);
+check(
+  'the dedication keeps his words and her name',
+  DEDICATION === 'صدقة جارية عن أمي وحبيبة قلبي إحسان محمد إبراهيم، رحمها الله وأسكنها فسيح جناته.',
+  DEDICATION,
+);
+check('the dedication is not paraphrased', DEDICATION.includes('صدقة جارية') && DEDICATION.includes('حبيبة قلبي'));
+check('the WhatsApp handle is the one he gave', SUPPORT_CONTACTS.whatsappHandle === 'ahmdgbr');
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log('FAIL:', failure);

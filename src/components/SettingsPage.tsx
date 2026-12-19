@@ -1,0 +1,63 @@
+import { useRouter } from 'expo-router';
+import { ArrowRight } from 'lucide-react-native';
+import type { ReactNode } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+
+import { colors, fonts, themedStyles } from '../theme';
+import { Screen } from './Screen';
+
+interface SettingsPageProps {
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+}
+
+/**
+ * The shape the reading screens share: a way back, the title, then cards.
+ * Keeping it here means من نحن، الخصوصية and المساعدة cannot drift into three
+ * different layouts.
+ */
+export function SettingsPage({ title, subtitle, children }: SettingsPageProps) {
+  const router = useRouter();
+  return (
+    <Screen>
+      <View style={styles.header}>
+        <Pressable
+          onPress={() => router.back()}
+          style={styles.backRow}
+          accessibilityRole="button"
+          accessibilityLabel="رجوع"
+        >
+          <ArrowRight size={18} color={colors.text} strokeWidth={2} />
+          <Text style={styles.backLabel}>{title}</Text>
+        </Pressable>
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      </View>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {children}
+      </ScrollView>
+    </Screen>
+  );
+}
+
+const styles = themedStyles((c) => ({
+  header: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 10, gap: 4 },
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  backLabel: {
+    textAlign: 'right',
+    fontFamily: fonts.bold,
+    fontSize: 19,
+    lineHeight: 30,
+    color: c.text,
+    writingDirection: 'rtl',
+  },
+  subtitle: {
+    textAlign: 'right',
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    lineHeight: 20,
+    color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
+  content: { paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
+}));

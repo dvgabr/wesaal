@@ -253,6 +253,18 @@ src/
   fields (`dailyReminder`, `customLine`) travel in the backup; a file from
   before they existed restores with the reminder off and no line, which is what
   that install was doing.
+- **The three reading screens.** من نحن carries the dedication in his own words
+  («صدقة جارية عن أمي وحبيبة قلبي إحسان محمد إبراهيم، رحمها الله وأسكنها فسيح
+  جناته») — only the spelling of «وأسكنها» was set right for print — followed by
+  what the app does and what it promises. الخصوصية is written from what the code
+  actually does: everything in a local database, no account, no server, the
+  AES-256-GCM backup and what the 2 MB and 20 MB photo ceilings mean, what each
+  permission is for, what the lock does and does not protect, what deletion
+  removes, and that there is no analytics. المساعدة والدعم answers the questions
+  this app raises — backup and restore, photos in the file, reminders that do
+  not arrive, a new phone, a forgotten password, the lock, an accidental delete,
+  the widget — and ends with the four ways to reach him, pinned in
+  `src/data/contacts.ts` and tested.
 - **Arabic-Indic digits.** «أرقام عربية (٠١٢٣)» in the appearance section switches
   the figures on screen — the elapsed counter, the tasbih, the giving counts,
   amounts and the month line — to ٠١٢٣. It is display only: everything is

@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { Info, Trash2 } from 'lucide-react-native';
+import { ChevronLeft, Info, Trash2 } from 'lucide-react-native';
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { eraseUserTables } from '../../db/backup';
@@ -57,6 +57,28 @@ export function AboutSection() {
         text="بياناتك وذكرياتك محفوظة على جهازك فقط، ولا تُرسل إلى أي خادم."
       />
 
+      <View style={styles.links}>
+        {[
+          { label: 'من نحن', hint: 'لماذا وُجد وصال', route: '/about' },
+          { label: 'الخصوصية', hint: 'إيه اللي بيتحفظ وفين', route: '/privacy' },
+          { label: 'المساعدة والدعم', hint: 'أسئلة وطرق التواصل', route: '/help' },
+        ].map((item) => (
+          <Pressable
+            key={item.route}
+            onPress={() => router.push(item.route)}
+            style={styles.linkRow}
+            accessibilityRole="button"
+            accessibilityLabel={item.label}
+          >
+            <View style={styles.linkText}>
+              <Text style={styles.linkLabel}>{item.label}</Text>
+              <Text style={styles.linkHint}>{item.hint}</Text>
+            </View>
+            <ChevronLeft size={16} color={colors.textMuted} strokeWidth={2} />
+          </Pressable>
+        ))}
+      </View>
+
       <Pressable
         onPress={confirmReset}
         style={styles.resetRow}
@@ -71,6 +93,34 @@ export function AboutSection() {
 }
 
 const styles = themedStyles((c) => ({
+  links: { gap: 6 },
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    backgroundColor: c.tile,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  linkText: { flex: 1, gap: 1 },
+  linkLabel: {
+    textAlign: 'right',
+    fontFamily: fonts.medium,
+    fontSize: 13,
+    lineHeight: 21,
+    color: c.text,
+    writingDirection: 'rtl',
+  },
+  linkHint: {
+    textAlign: 'right',
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    lineHeight: 18,
+    color: c.textSecondary,
+    writingDirection: 'rtl',
+  },
   aboutRow: { gap: 2 },
   aboutLine: {
     textAlign: 'right',
