@@ -261,14 +261,14 @@ check('a mistyped amount is capped', parseAmount('99999999') === 1_000_000, Stri
   const withDaily = JSON.parse(JSON.stringify(validPayload));
   withDaily.state.notifications = {
     ...withDaily.state.notifications,
-    dailyReminder: { enabled: true, hour: 21, minute: 0 },
+    dailyReminder: { enabled: true, count: 7 },
     customLine: 'متنسانيش من دعوة يا {userName}',
   };
   const kept = validateBackupPayload(withDaily);
   check(
     'the daily reminder survives a restore',
     kept.ok && kept.value.state.notifications.dailyReminder.enabled === true &&
-      kept.value.state.notifications.dailyReminder.hour === 21,
+      kept.value.state.notifications.dailyReminder.count === 7,
   );
   check(
     'his own line survives a restore',
@@ -282,18 +282,19 @@ check('a mistyped amount is capped', parseAmount('99999999') === 1_000_000, Stri
   const restored = validateBackupPayload(older);
   check(
     'an older file restores with the daily reminder off',
-    restored.ok && restored.value.state.notifications.dailyReminder.enabled === false,
+    restored.ok &&
+      restored.value.state.notifications.dailyReminder.enabled === false &&
+      restored.value.state.notifications.dailyReminder.count === 5,
   );
   check('and with no custom line', restored.ok && restored.value.state.notifications.customLine === '');
 
   const odd = JSON.parse(JSON.stringify(validPayload));
-  odd.state.notifications.dailyReminder = { enabled: true, hour: 99, minute: -5 };
+  odd.state.notifications.dailyReminder = { enabled: true, count: 99 };
   odd.state.notifications.customLine = 'x'.repeat(400);
   const clamped = validateBackupPayload(odd);
   check(
     'a nonsense hour is clamped to a real clock time',
-    clamped.ok && clamped.value.state.notifications.dailyReminder.hour === 23 &&
-      clamped.value.state.notifications.dailyReminder.minute === 0,
+    clamped.ok && clamped.value.state.notifications.dailyReminder.count === 12,
     clamped.ok ? JSON.stringify(clamped.value.state.notifications.dailyReminder) : '',
   );
   check(
@@ -302,6 +303,15 @@ check('a mistyped amount is capped', parseAmount('99999999') === 1_000_000, Stri
     clamped.ok ? String(clamped.value.state.notifications.customLine.length) : '',
   );
 }
+
+const belowFloor = JSON.parse(JSON.stringify(validPayload));
+belowFloor.state.notifications = { ...belowFloor.state.notifications, dailyReminder: { enabled: true, count: 2 } };
+const floored = validateBackupPayload(belowFloor);
+check(
+  'a count below the floor is raised to five, never fewer',
+  floored.ok && floored.value.state.notifications.dailyReminder.count === 5,
+  floored.ok ? String(floored.value.state.notifications.dailyReminder.count) : '',
+);
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log('FAIL:', failure);

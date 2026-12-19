@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
+
+import { MIN_DAILY_COUNT } from '../utils/reminderSchedule';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { readMemoriesForBackup, writeMemoriesFromBackup } from '../db/backup';
@@ -89,7 +91,7 @@ const initialNotifications: NotificationSettings = {
   anniversaryEnabled: true,
   // Off by default: a daily reminder is a promise the app keeps every day, and
   // the user turns it on deliberately.
-  dailyReminder: { enabled: false, hour: 20, minute: 0 },
+  dailyReminder: { enabled: false, count: MIN_DAILY_COUNT },
   customLine: '',
 };
 

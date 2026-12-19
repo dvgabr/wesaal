@@ -73,7 +73,12 @@ export interface NotificationSettings {
   fridayReminder: { enabled: boolean; hour: number; minute: number };
   anniversaryEnabled: boolean;
   /** One reminder every day at an hour the user picks. */
-  dailyReminder: { enabled: boolean; hour: number; minute: number };
+  /**
+   * The daily reminder: how many times a day, never fewer than five. The times
+   * themselves are derived from the quiet hours in `dailyReminderTimes`, not
+   * stored, so changing the quiet hours moves them.
+   */
+  dailyReminder: { enabled: boolean; count: number };
   /**
    * The user's own reminder line. Empty means the app's own pool is used; when
    * it has something, it replaces the pool for the daily reminder only.

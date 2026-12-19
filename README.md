@@ -238,8 +238,16 @@ src/
   the app except the already-queued local notifications.
 - **The daily reminder.** Six queued reminders run out after a few days and a
   user who opens the app every day never sees one, so there is also a daily
-  reminder: one OS-held daily trigger at an hour the user picks, titled
-  «وصال · تذكير اليوم». It carries the app's own pool by default, and if the user
+  reminder: a count he picks, five at the floor and twelve at the ceiling, and
+  that many OS-held daily triggers, titled «وصال · تذكير اليوم». The times are
+  not picked one by one: `dailyReminderTimes` in `src/utils/reminderSchedule.ts`
+  spreads them evenly across the hours he is awake, which is the complement of
+  his own quiet hours, each in the middle of its slice and rounded to five
+  minutes, so nothing lands at 22:00 on someone who keeps 22:00-8:00 quiet. The
+  settings screen prints the exact times it will use («9 ص · 11:30 ص · …»)
+  before anything is scheduled. The ceiling is twelve because past that the gap
+  between two reminders falls under about an hour on a normal waking day, which
+  stops being a nudge, and because each one is a pending OS notification. It carries the app's own pool by default, and if the user
   writes a line of their own that line is used instead — exactly as written, with
   only `{userName}` and `{name}` filled in, and never gender-rewritten. Both
   fields (`dailyReminder`, `customLine`) travel in the backup; a file from

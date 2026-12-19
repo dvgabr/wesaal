@@ -4,6 +4,15 @@
  * month-end clamping, both daylight-saving days, and the future guard.
  */
 import { hourLabel } from '../src/utils/clock';
+import {
+  MAX_DAILY_COUNT,
+  MIN_DAILY_COUNT,
+  clampDailyCount,
+  dailyReminderTimes,
+  dailyTimesLine,
+  timeLabel,
+  wakingWindow,
+} from '../src/utils/reminderSchedule';
 import { calendarDaysBetween, getElapsedBreakdown, startOfLocalDay } from '../src/utils/time';
 
 let passed = 0;
@@ -140,6 +149,31 @@ check('ten at night', hourLabel(22), '10 م');
 check('the last hour of the day', hourLabel(23), '11 م');
 check('an hour past midnight still reads as a clock', hourLabel(24), '12 ص');
 check('no hour ever reads zero', [0, 1, 2, 12, 13, 23].map(hourLabel), ['12 ص', '1 ص', '2 ص', '12 م', '1 م', '11 م']);
+
+// ── The daily reminders: a count, spread across the waking hours ──────────
+const quiet = { enabled: true, fromHour: 22, toHour: 8 };
+const fiveTimes = dailyReminderTimes(5, quiet);
+check('five is the floor, so five come back', fiveTimes.length, MIN_DAILY_COUNT);
+check('the count cannot go under five', clampDailyCount(4), 5);
+check('the count cannot pass twelve', clampDailyCount(99), MAX_DAILY_COUNT);
+check('a fractional count is rounded', clampDailyCount(7.6), 8);
+check('no count at all still gives the floor', clampDailyCount(Number.NaN), 5);
+check('the waking window is the complement of quiet hours', wakingWindow(quiet), { start: 480, end: 1320 });
+check('quiet hours off fall back to 7 in the morning', wakingWindow({ enabled: false, fromHour: 22, toHour: 8 }), { start: 420, end: 1380 });
+check(
+  'no reminder lands inside quiet hours',
+  fiveTimes.every((t) => t.hour * 60 + t.minute >= 480 && t.hour * 60 + t.minute < 1320),
+  true,
+);
+check('the times arrive in order', fiveTimes.map((t) => t.hour * 60 + t.minute), [...fiveTimes.map((t) => t.hour * 60 + t.minute)].sort((a, b) => a - b));
+check('asking for the ceiling gives twelve', dailyReminderTimes(12, quiet).length, 12);
+check('twelve stay inside the waking hours too', dailyReminderTimes(12, quiet).every((t) => t.hour * 60 + t.minute >= 480 && t.hour * 60 + t.minute < 1320), true);
+check('every time is on a five-minute mark', fiveTimes.every((t) => t.minute % 5 === 0), true);
+check('an hour label keeps its ص or م', timeLabel(8, 0), '8 ص');
+check('minutes are written after the hour', timeLabel(20, 30), '8:30 م');
+check('a single-digit minute keeps its zero', timeLabel(0, 5), '12:05 ص');
+check('noon with minutes', timeLabel(12, 45), '12:45 م');
+check('the whole day reads as one line', dailyTimesLine([{ hour: 9, minute: 0 }, { hour: 13, minute: 30 }]), '9 ص · 1:30 م');
 
 console.log(`${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

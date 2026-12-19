@@ -4,6 +4,13 @@ import { Text, View } from 'react-native';
 
 import { MAX_CUSTOM_LINE } from '../../data/notificationCopy';
 import { hourLabel } from '../../utils/clock';
+import {
+  MAX_DAILY_COUNT,
+  MIN_DAILY_COUNT,
+  clampDailyCount,
+  dailyReminderTimes,
+  dailyTimesLine,
+} from '../../utils/reminderSchedule';
 import { colors, fonts, themedStyles } from '../../theme';
 import {
   getPermissionState,
@@ -31,8 +38,11 @@ const THRESHOLDS = [
 /** Hours the user may pick for their own Friday reminder. */
 const FRIDAY_HOURS = [15, 16, 17, 18];
 
-/** Hours a daily reminder can be set to: morning, midday, evening, night. */
-const DAILY_HOURS = [7, 9, 12, 15, 18, 20, 21, 22];
+/** How many times a day he may ask for; the floor and the ceiling live in reminderSchedule. */
+const DAILY_COUNTS = Array.from(
+  { length: MAX_DAILY_COUNT - MIN_DAILY_COUNT + 1 },
+  (_, index) => MIN_DAILY_COUNT + index,
+);
 
 type TestTone = 'ok' | 'warning' | 'muted';
 
@@ -117,6 +127,9 @@ export function RemindersSection() {
     }
   };
 
+  // Exactly what will be scheduled, shown before anything is saved.
+  const dailyTimes = dailyReminderTimes(notifications.dailyReminder.count, notifications.quietHours);
+
   const permission = notifications.permission;
   const permissionTone =
     permission === 'granted'
@@ -182,7 +195,7 @@ export function RemindersSection() {
 
           <SettingsSwitchRow
             title="تذكير كل يوم"
-            hint="إشعار واحد في اليوم، في الساعة التي تختارها. يصل حتى لو لم تفتح التطبيق."
+            hint={`من ${MIN_DAILY_COUNT} لـ${MAX_DAILY_COUNT} إشعار في اليوم، موزّعين على ساعاتك الصاحية وبره الساعات الهادية. يصل حتى لو لم تفتح التطبيق.`}
             value={notifications.dailyReminder.enabled}
             onValueChange={(enabled) =>
               setNotifications({ dailyReminder: { ...notifications.dailyReminder, enabled } })
@@ -192,20 +205,25 @@ export function RemindersSection() {
 
           {notifications.dailyReminder.enabled ? (
             <>
-              <View style={styles.chips}>
-                {DAILY_HOURS.map((hour) => (
-                  <Chip
-                    key={hour}
-                    label={hourLabel(hour)}
-                    compact
-                    selected={notifications.dailyReminder.hour === hour}
-                    onPress={() =>
-                      setNotifications({
-                        dailyReminder: { ...notifications.dailyReminder, hour, minute: 0 },
-                      })
-                    }
-                  />
-                ))}
+              <View style={styles.block}>
+                <Text style={styles.blockLabel}>كم مرة في اليوم؟</Text>
+                <View style={styles.chips}>
+                  {DAILY_COUNTS.map((count) => (
+                    <Chip
+                      key={count}
+                      label={`${count}`}
+                      compact
+                      selected={clampDailyCount(notifications.dailyReminder.count) === count}
+                      onPress={() =>
+                        setNotifications({ dailyReminder: { ...notifications.dailyReminder, count } })
+                      }
+                    />
+                  ))}
+                </View>
+                <View style={styles.previewBlock}>
+                  <Text style={styles.previewLabel}>هتوصل في الأوقات دي</Text>
+                  <Text style={styles.timesText}>{dailyTimesLine(dailyTimes)}</Text>
+                </View>
               </View>
               <Field
                 label="تذكيرك بكلماتك (اختياري)"
@@ -325,6 +343,14 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
+    writingDirection: 'rtl',
+  },
+  timesText: {
+    textAlign: 'right',
+    fontFamily: fonts.medium,
+    fontSize: 13,
+    lineHeight: 24,
+    color: c.text,
     writingDirection: 'rtl',
   },
   previewText: {

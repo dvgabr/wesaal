@@ -7,6 +7,7 @@
  * working install.
  */
 import { MAX_CUSTOM_LINE } from '../data/notificationCopy';
+import { MIN_DAILY_COUNT, clampDailyCount } from './reminderSchedule';
 import type {
   Gender,
   Letter,
@@ -39,7 +40,7 @@ export interface BackupState {
     thresholdDays: number;
     permission: 'unknown' | 'granted' | 'denied' | 'unavailable';
     /** Absent from files written before the daily reminder existed. */
-    dailyReminder: { enabled: boolean; hour: number; minute: number };
+    dailyReminder: { enabled: boolean; count: number };
     /** The user's own reminder line; empty means the app's pool. */
     customLine: string;
   };
@@ -57,11 +58,12 @@ export interface BackupPayload {
 }
 
 /** A stored or restored daily reminder, clamped to a real clock time. */
-export function readDailyReminder(raw: unknown): { enabled: boolean; hour: number; minute: number } {
+export function readDailyReminder(raw: unknown): { enabled: boolean; count: number } {
   const value = isObject(raw) ? raw : {};
-  const hour = isFiniteNumber(value.hour) ? Math.min(23, Math.max(0, Math.round(value.hour))) : 20;
-  const minute = isFiniteNumber(value.minute) ? Math.min(59, Math.max(0, Math.round(value.minute))) : 0;
-  return { enabled: value.enabled === true, hour, minute };
+  // A file from before the count existed carries `hour`/`minute` instead, and
+  // restores at the floor rather than at zero reminders.
+  const count = isFiniteNumber(value.count) ? clampDailyCount(value.count) : MIN_DAILY_COUNT;
+  return { enabled: value.enabled === true, count };
 }
 
 export type ValidationResult =

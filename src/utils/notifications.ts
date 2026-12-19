@@ -10,6 +10,7 @@ import {
 } from '../data/notificationCopy';
 import type { Memorial, NotificationSettings } from '../store/types';
 import { getNextHijriAnniversary } from './hijri';
+import { dailyReminderTimes } from './reminderSchedule';
 import type { Gender } from './text';
 
 export const REMINDER_CHANNEL_ID = 'dhikra-reminders';
@@ -233,21 +234,26 @@ export async function syncMemorialNotifications(context: SyncContext): Promise<S
           days: 0,
         });
       }
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: reminderTitle('daily', memorial.name, userName),
-          body,
-          sound: false,
-          data: { kind: `${KIND_PREFIX}-daily` },
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DAILY,
-          hour: settings.dailyReminder.hour,
-          minute: settings.dailyReminder.minute,
-          channelId: REMINDER_CHANNEL_ID,
-        },
-      });
-      scheduled += 1;
+      // Several times a day, spread across the hours he is awake: one OS-held
+      // daily trigger per time, so they keep arriving without the app opening.
+      const times = dailyReminderTimes(settings.dailyReminder.count, settings.quietHours);
+      for (const [index, time] of times.entries()) {
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: reminderTitle('daily', memorial.name, userName),
+            body,
+            sound: false,
+            data: { kind: `${KIND_PREFIX}-daily`, slot: index },
+          },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.DAILY,
+            hour: time.hour,
+            minute: time.minute,
+            channelId: REMINDER_CHANNEL_ID,
+          },
+        });
+        scheduled += 1;
+      }
     }
 
     // Friday: a time the user sets themselves; the app never computes prayer times.
