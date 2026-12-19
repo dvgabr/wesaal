@@ -106,6 +106,7 @@ export default function HomeScreen() {
     if (!memorial) return '';
     return composeMemorialShare({
       name: memorial.name,
+      relationship: memorial.relationship,
       gender: memorial.gender ?? 'male',
       daysSince: passingDate ? calendarDaysBetween(passingDate, new Date()) : 0,
       dateOfDeath: memorial.dateOfDeath,

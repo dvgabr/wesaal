@@ -8,6 +8,7 @@
  * card in the sheet and the captured image are painted from this one result.
  */
 import { dayCountLabel } from './remembrance';
+import { relationshipWithPronoun } from './shareText';
 import { genderize, type Gender } from './text';
 
 export type MemorialCardField = 'relationship' | 'passing' | 'elapsed' | 'dua';
@@ -73,7 +74,10 @@ export function cardElapsedLine(daysSince: number): string {
 export function composeMemorialCard(input: MemorialCardInput): MemorialCard {
   const lines: string[] = [];
 
-  const relationship = input.fields.relationship ? (input.relationship ?? '').trim() : '';
+  // «أمي», not «أم»: the card is the user's own words about their own person.
+  const relationship = input.fields.relationship
+    ? (relationshipWithPronoun(input.relationship) ?? '')
+    : '';
   if (relationship) lines.push(relationship);
 
   const passing = input.fields.passing

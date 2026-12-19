@@ -555,6 +555,25 @@ const soon = composeMemorialShare({
 });
 check('the anniversary leads within the week', soon.startsWith('باقي 7 أيام على ذكرى رحيل فاطمة.'), soon.split('\n')[0]);
 
+const withRelationship = composeMemorialShare({ ...fatima, relationship: 'أم' });
+check(
+  'the share names the person the way the user does: «أمي فاطمة»',
+  withRelationship.startsWith('في ذكرى أمي فاطمة.'),
+  withRelationship.split('\n')[0],
+);
+const unknownRelationship = composeMemorialShare({ ...fatima, relationship: 'جارنا' });
+check(
+  'a relationship the app does not know keeps the user’s own words',
+  unknownRelationship.startsWith('في ذكرى جارنا فاطمة.'),
+  unknownRelationship.split('\n')[0],
+);
+const namedWithoutRelationship = composeMemorialShare({ ...fatima, relationship: '' });
+check(
+  'no relationship leaves the opening as it was',
+  namedWithoutRelationship.startsWith('في ذكرى فاطمة.'),
+  namedWithoutRelationship.split('\n')[0],
+);
+
 const far = composeMemorialShare({
   ...fatima,
   anniversary: { daysAway: ANNIVERSARY_LEAD_DAYS + 1, hijri: { year: 1447, month: 9, day: 12 } },

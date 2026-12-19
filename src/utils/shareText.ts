@@ -23,6 +23,14 @@ export function composeShareText(text: string, source?: string): string {
  */
 const POSSESSIVE_RELATIONSHIP: Record<string, string> = {
   أب: 'أبي',
+  والد: 'والدي',
+  والدة: 'والدتي',
+  زوج: 'زوجي',
+  زوجة: 'زوجتي',
+  ابن: 'ابني',
+  ابنة: 'ابنتي',
+  حفيد: 'حفيدي',
+  حفيدة: 'حفيدتي',
   أم: 'أمي',
   أخ: 'أخي',
   أخت: 'أختي',
@@ -40,6 +48,18 @@ export function possessiveRelationship(relationship?: string | null): string | n
   const key = relationship?.trim();
   if (!key) return null;
   return POSSESSIVE_RELATIONSHIP[key] ?? null;
+}
+
+/**
+ * The relationship the way the person sharing it would say it: «أم» is «أمي»,
+ * «أخت» is «أختي». A relationship the app does not know comes back exactly as
+ * the user typed it — a possessive invented for their own words would be the
+ * app putting words in their mouth.
+ */
+export function relationshipWithPronoun(relationship?: string | null): string | null {
+  const key = relationship?.trim();
+  if (!key) return null;
+  return POSSESSIVE_RELATIONSHIP[key] ?? key;
 }
 
 /**

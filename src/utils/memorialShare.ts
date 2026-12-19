@@ -12,11 +12,13 @@ import { ar } from 'date-fns/locale';
 
 import { HIJRI_MONTHS, type HijriParts } from './hijri';
 import { dayCountLabel } from './remembrance';
-import { SHARE_BRAND, SHARE_COPYRIGHT } from './shareText';
+import { SHARE_BRAND, SHARE_COPYRIGHT, relationshipWithPronoun } from './shareText';
 import { genderize, type Gender } from './text';
 
 export interface MemorialShareInput {
   name: string;
+  /** «أم», «أخت»… said with the speaker's own pronoun: «أمي فاطمة». */
+  relationship?: string | null;
   /** The memorial's gender, so the mercy line follows the person it is for. */
   gender: Gender;
   /** Whole days since the passing, as the home counter counts them. */
@@ -66,13 +68,15 @@ export function composeMemorialShare(input: MemorialShareInput): string {
   const name = input.name.trim();
   const anniversary = input.anniversary;
   const daysAway = anniversary?.daysAway ?? null;
+  // «أمي فاطمة» when the relationship is known, the name alone when it is not.
+  const subject = [relationshipWithPronoun(input.relationship), name].filter(Boolean).join(' ');
 
   const opening =
     daysAway === 0
-      ? `اليوم ذكرى رحيل ${name}.`
+      ? `اليوم ذكرى رحيل ${subject}.`
       : daysAway !== null && daysAway > 0 && daysAway <= ANNIVERSARY_LEAD_DAYS
-        ? `باقي ${dayCountLabel(daysAway)} على ذكرى رحيل ${name}.`
-        : `في ذكرى ${name}.`;
+        ? `باقي ${dayCountLabel(daysAway)} على ذكرى رحيل ${subject}.`
+        : `في ذكرى ${subject}.`;
 
   const elapsed =
     input.daysSince >= 1 ? `مضى على الرحيل ${dayCountLabel(input.daysSince)}.` : '';

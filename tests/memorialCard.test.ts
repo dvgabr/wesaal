@@ -61,7 +61,7 @@ check(
 
 // ── the switches ─────────────────────────────────────────────────────────
 const full = composeMemorialCard({ ...base, fields: DEFAULT_CARD_FIELDS });
-check('the default card carries the relationship first', full.lines[0] === 'أم');
+check('the default card carries the relationship first, with its pronoun', full.lines[0] === 'أمي');
 check('then the date of passing', full.lines[1]?.startsWith('الرحيل:') === true);
 check('the default card leaves the elapsed line off', full.lines.length === 2);
 check('and carries the prayer', full.dua === 'اللهم ارحمها واغفر لها.');
@@ -73,8 +73,23 @@ const withoutRelationship = composeMemorialCard({
 });
 check(
   'switching the relationship off removes it and nothing else',
-  !withoutRelationship.lines.includes('أم') && withoutRelationship.lines.length === 1,
+  !withoutRelationship.lines.includes('أمي') && withoutRelationship.lines.length === 1,
 );
+const asFather = composeMemorialCard({ ...base, relationship: 'أب', fields: DEFAULT_CARD_FIELDS });
+check('a father is «أبي»', asFather.lines[0] === 'أبي');
+const asWife = composeMemorialCard({ ...base, relationship: 'زوجة', fields: DEFAULT_CARD_FIELDS });
+check('a wife is «زوجتي»', asWife.lines[0] === 'زوجتي');
+const asNeighbour = composeMemorialCard({ ...base, relationship: 'جارنا', fields: DEFAULT_CARD_FIELDS });
+check(
+  'a relationship the app does not know keeps the user’s own words',
+  asNeighbour.lines[0] === 'جارنا',
+);
+const noRelationship = composeMemorialCard({
+  ...base,
+  relationship: '',
+  fields: DEFAULT_CARD_FIELDS,
+});
+check('no relationship is no line', noRelationship.lines.length === 1);
 
 const withElapsed = composeMemorialCard({
   ...base,
