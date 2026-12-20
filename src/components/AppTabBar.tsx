@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { StringKey } from '../i18n/strings';
 import { useTranslation } from '../i18n/useTranslation';
-import {themedStyles, colors, fonts, rtl, activeTextDirection} from '../theme';
+import {direction, themedStyles, colors, fonts, rtl, activeTextDirection} from '../theme';
 import { PressableScale } from './PressableScale';
 
 const TABS: Record<string, { key: StringKey; icon: LucideIcon; href: string }> = {
@@ -24,19 +24,28 @@ const TABS: Record<string, { key: StringKey; icon: LucideIcon; href: string }> =
  * first launch the native RTL flag has not reached the layout engine yet, and
  * without this the tabs would run left-to-right while every screen above them
  * is already mirrored.
+ *
+ * The bar is attached to the bottom edge in both looks; what changes is the
+ * colour the active tab is marked in.
  */
 export function AppTabBar({ state }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  // On the direction that opens every screen with a colour block, the active
+  // tab is the direction's own metal, not a second green.
+  const gold = direction.header === 'block';
 
   return (
-    <View style={[styles.bar, rtl, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+    <View
+      style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}
+    >
       {state.routes.map((route, index) => {
         const tab = TABS[route.name];
         if (!tab) return null;
 
         const focused = state.index === index;
         const Icon = tab.icon;
+        const iconColor = focused ? (gold ? colors.accentText : colors.primary) : colors.textMuted;
 
         return (
           <PressableScale
@@ -51,13 +60,14 @@ export function AppTabBar({ state }: BottomTabBarProps) {
             accessibilityState={{ selected: focused }}
             accessibilityLabel={t(tab.key)}
           >
-            <View style={[styles.pill, focused && styles.pillActive]}>
-              <Icon
-                size={19}
-                strokeWidth={focused ? 2 : 1.8}
-                color={focused ? colors.primary : colors.textMuted}
-              />
-              <Text style={[styles.label, focused && styles.labelActive]} numberOfLines={1}>
+            <View
+              style={[styles.pill, focused && (gold ? styles.pillGold : styles.pillActive)]}
+            >
+              <Icon size={19} strokeWidth={focused ? 2 : 1.8} color={iconColor} />
+              <Text
+                style={[styles.label, focused && (gold ? styles.labelGold : styles.labelActive)]}
+                numberOfLines={1}
+              >
                 {t(tab.key)}
               </Text>
             </View>
@@ -70,6 +80,7 @@ export function AppTabBar({ state }: BottomTabBarProps) {
 
 const styles = themedStyles((c) => ({
   bar: {
+    ...rtl,
     flexDirection: 'row',
     backgroundColor: c.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
@@ -91,6 +102,9 @@ const styles = themedStyles((c) => ({
   pillActive: {
     backgroundColor: c.primaryFaint,
   },
+  pillGold: {
+    backgroundColor: c.accentSoft,
+  },
   label: {
     fontFamily: fonts.medium,
     fontSize: 10,
@@ -102,5 +116,9 @@ const styles = themedStyles((c) => ({
   labelActive: {
     fontFamily: fonts.semibold,
     color: c.primary,
+  },
+  labelGold: {
+    fontFamily: fonts.semibold,
+    color: c.accentText,
   },
 }));

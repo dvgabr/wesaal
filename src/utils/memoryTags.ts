@@ -47,18 +47,35 @@ export function normalizeTags(raw: string[]): string[] {
   return tags;
 }
 
-/** Every tag used on these memories, once each, in Arabic alphabetical order. */
-export function allTagsOf(memories: Memory[]): string[] {
-  const byKey = new Map<string, string>();
+/**
+ * Every tag used on these memories, with how many memories carry it.
+ *
+ * This is the one place the tag filter and the tags printed on a card both
+ * read from, so a tag can never appear in the filter and on no card. A tag
+ * repeated on a single memory counts once; a memory with no tags contributes
+ * nothing here and is still reached through «الكل».
+ */
+export function tagCountsOf(memories: Memory[]): { tag: string; count: number }[] {
+  const byKey = new Map<string, { tag: string; count: number }>();
   for (const memory of memories) {
+    const seen = new Set<string>();
     for (const tag of memory.customTags ?? []) {
       const clean = normalizeTag(tag);
       if (clean.length === 0) continue;
       const key = tagKey(clean);
-      if (!byKey.has(key)) byKey.set(key, clean);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const entry = byKey.get(key);
+      if (entry) entry.count += 1;
+      else byKey.set(key, { tag: clean, count: 1 });
     }
   }
-  return [...byKey.values()].sort((a, b) => a.localeCompare(b, 'ar'));
+  return [...byKey.values()].sort((a, b) => a.tag.localeCompare(b.tag, 'ar'));
+}
+
+/** Every tag used on these memories, once each, in Arabic alphabetical order. */
+export function allTagsOf(memories: Memory[]): string[] {
+  return tagCountsOf(memories).map((entry) => entry.tag);
 }
 
 /** True when the memory carries this tag, however it was typed. */

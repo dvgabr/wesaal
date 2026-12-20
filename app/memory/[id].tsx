@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns';
-import { ar } from 'date-fns/locale';
+import { dateLocale } from '../../src/utils/dateLocale';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Heart } from 'lucide-react-native';
 import { useState } from 'react';
@@ -13,7 +13,7 @@ import { useTranslation } from '../../src/i18n/useTranslation';
 import { useDigits } from '../../src/hooks/useDigits';
 import { useMemory } from '../../src/hooks/useMemory';
 import { VoicePlayback } from '../../src/components/VoicePlayback';
-import { MEMORY_TAGS } from '../../src/store/types';
+import type { StringKey } from '../../src/i18n/strings';
 import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../src/theme';
 
 /**
@@ -24,15 +24,15 @@ import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from
  * words are plain text, and «تعديل» opens the same sheet the app always used.
  */
 export default function MemoryScreen() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const format = useDigits();
   const { memory, ready, error, update, remove } = useMemory(typeof id === 'string' ? id : null);
   const [editing, setEditing] = useState(false);
 
-  const date = memory ? formatReadableDate(memory.createdAt, format) : '';
-  const category = MEMORY_TAGS.find((item) => item.key === memory?.tag)?.label ?? '';
+  const date = memory ? formatReadableDate(memory.createdAt, format, language) : '';
+  const category = memory ? t(`memoryTag.${memory.tag}` as StringKey) : '';
 
   if (!ready) {
     return (
@@ -114,10 +114,14 @@ export default function MemoryScreen() {
   );
 }
 
-function formatReadableDate(iso: string, digits: (value: number | string) => string): string {
+function formatReadableDate(
+  iso: string,
+  digits: (value: number | string) => string,
+  language: 'ar' | 'en',
+): string {
   const parsed = parseISO(iso);
   if (Number.isNaN(parsed.getTime())) return '';
-  return digits(format(parsed, 'd MMMM yyyy', { locale: ar }));
+  return digits(format(parsed, 'd MMMM yyyy', { locale: dateLocale(language) }));
 }
 
 const styles = themedStyles((c) => ({

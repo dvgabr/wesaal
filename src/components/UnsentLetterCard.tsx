@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns';
-import { ar } from 'date-fns/locale';
+import { dateLocale } from '../utils/dateLocale';
 import {Text, View} from 'react-native';
 
 import type { Letter } from '../store/types';
@@ -13,9 +13,11 @@ interface UnsentLetterCardProps {
   onPress: () => void;
 }
 
-function formatDay(iso: string): string {
+function formatDay(iso: string, language: 'ar' | 'en'): string {
   const parsed = parseISO(iso);
-  return Number.isNaN(parsed.getTime()) ? '' : format(parsed, 'd MMMM yyyy', { locale: ar });
+  return Number.isNaN(parsed.getTime())
+    ? ''
+    : format(parsed, 'd MMMM yyyy', { locale: dateLocale(language) });
 }
 
 /**
@@ -23,7 +25,7 @@ function formatDay(iso: string): string {
  * shareable: the point is that it stays here.
  */
 export function UnsentLetterCard({ letter, onPress }: UnsentLetterCardProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   return (
     <PressableScale
       onPress={onPress}
@@ -36,7 +38,7 @@ export function UnsentLetterCard({ letter, onPress }: UnsentLetterCardProps) {
           <Text style={styles.title} numberOfLines={2}>
             {letter.title || t('ui.letterUntitled')}
           </Text>
-          <Text style={styles.date}>{formatDay(letter.createdAt)}</Text>
+          <Text style={styles.date}>{formatDay(letter.createdAt, language)}</Text>
         </View>
         <Text style={styles.badge}>{t('ui.letterBadge')}</Text>
         <Text style={styles.body} numberOfLines={5}>

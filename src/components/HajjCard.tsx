@@ -69,7 +69,7 @@ export function HajjCard({ records, onAdd, onDelete }: HajjCardProps) {
           <View style={styles.row}>
             <View style={styles.recordHead}>
               <Text style={styles.kind}>{hajjKindLabel(record.kind, language)}</Text>
-              <Text style={styles.date}>{hajjDayLabel(record.date, format)}</Text>
+              <Text style={styles.date}>{hajjDayLabel(record.date, format, language)}</Text>
             </View>
             <PressableScale
               onPress={() => {

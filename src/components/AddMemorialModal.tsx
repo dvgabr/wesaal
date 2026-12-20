@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns';
-import { ar } from 'date-fns/locale';
+import { dateLocale } from '../utils/dateLocale';
 import { X } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -53,7 +53,7 @@ export function AddMemorialModal({
   canDelete = true,
 }: AddMemorialModalProps) {
   const insets = useSafeAreaInsets();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const GENDER_SEGMENTS: { key: Gender; label: string }[] = [
     { key: 'male', label: t('profile.male') },
     { key: 'female', label: t('profile.female') },
@@ -76,10 +76,10 @@ export function AddMemorialModal({
     const parsed = parseISO(dateOfDeath);
     if (Number.isNaN(parsed.getTime())) return null;
     return {
-      readable: formatHijri(parsed),
-      gregorian: format(parsed, 'd MMMM yyyy', { locale: ar }),
+      readable: formatHijri(parsed, language),
+      gregorian: format(parsed, 'd MMMM yyyy', { locale: dateLocale(language) }),
     };
-  }, [dateOfDeath]);
+  }, [dateOfDeath, language]);
 
   const canSave = name.trim().length > 0 && Boolean(dateOfDeath);
 

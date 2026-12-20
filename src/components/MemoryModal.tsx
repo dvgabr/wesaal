@@ -27,6 +27,7 @@ import { PressableScale } from './PressableScale';
 import { PrimaryButton } from './PrimaryButton';
 import { VoiceNote } from './VoiceNote';
 import { useTranslation } from '../i18n/useTranslation';
+import type { StringKey } from '../i18n/strings';
 
 interface MemoryModalProps {
   visible: boolean;
@@ -158,7 +159,7 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                   {MEMORY_TAGS.map((item) => (
                     <Chip
                       key={item.key}
-                      label={item.label}
+                      label={t(`memoryTag.${item.key}` as StringKey)}
                       compact
                       selected={tag === item.key}
                       onPress={() => setTag(item.key)}

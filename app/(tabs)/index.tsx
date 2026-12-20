@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { ar, enUS } from 'date-fns/locale';
+import { dateLocale } from '../../src/utils/dateLocale';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { Image as ImageIcon, Settings, Share2 } from 'lucide-react-native';
@@ -19,12 +19,13 @@ import { ShareableMemorialCard } from '../../src/components/ShareableMemorialCar
 import { MemorialSwitcher } from '../../src/components/MemorialSwitcher';
 import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { ScreenHero } from '../../src/components/ScreenHero';
 import { SadaqahQuickCard } from '../../src/components/SadaqahQuickCard';
 import { TasbihCard } from '../../src/components/TasbihCard';
 import { ROTATING_DUAS, formatDua } from '../../src/data/duas';
 import { useDuaRotation } from '../../src/hooks/useDuaRotation';
 import { useActiveMemorial, useActiveTasbih, useMemorialStore } from '../../src/store/useMemorialStore';
-import {themedStyles, colors, fonts, activeTextDirection, activeTextAlign} from '../../src/theme';
+import {themedStyles, colors, fonts, direction, activeTextDirection, activeTextAlign} from '../../src/theme';
 import { useTranslation } from '../../src/i18n/useTranslation';
 import { successFeedback } from '../../src/utils/haptics';
 import { hajjDayLabel, hajjKindLabel, hajjSummary, sortHajjRecords } from '../../src/utils/hajj';
@@ -81,7 +82,7 @@ export default function HomeScreen() {
 
   const passingDate = parseDeathDate(memorial?.dateOfDeath);
   const passingLabel = digits(
-    passingDate ? format(passingDate, 'd MMMM yyyy', { locale: language === 'en' ? enUS : ar }) : '',
+    passingDate ? format(passingDate, 'd MMMM yyyy', { locale: dateLocale(language) }) : '',
   );
   const hijriLabel = digits(
     passingDate ? `${formatHijri(passingDate, language)}${language === 'en' ? ' AH' : ' هـ'}` : '',
@@ -234,33 +235,40 @@ export default function HomeScreen() {
     );
   }
 
+  // ---- Identity layouts: the same facts, composed three ways -------------
+
+
+
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <ScreenHeader
-          title={t('home.greeting', { name: user?.name ?? '' })}
-          subtitle={t('home.inMemory', { name: memorial?.name ?? '' })}
-          action={
-            <IconButton
-              accessibilityLabel={t('home.settings')}
-              tone="surface"
-              size={40}
-              onPress={() => router.push('/settings')}
-              icon={<Settings size={18} color={colors.primary} strokeWidth={1.8} />}
-            />
-          }
-        />
-
-        {memorials.length > 0 ? (
-          <MemorialSwitcher
-            memorials={memorials}
-            activeId={memorial?.id ?? null}
-            onSelect={setActiveMemorial}
-            onSeeAll={() => router.push('/memorials')}
-            onAdd={openAdd}
-            onEdit={(item) => openEdit(item.id)}
+        <ScreenHero section="home" style={styles.hero}>
+          <ScreenHeader
+            title={t('home.greeting', { name: user?.name ?? '' })}
+            subtitle={t('home.inMemory', { name: memorial?.name ?? '' })}
+            onDark={direction.header === 'block'}
+            action={
+              <IconButton
+                accessibilityLabel={t('home.settings')}
+                tone="surface"
+                size={40}
+                onPress={() => router.push('/settings')}
+                icon={<Settings size={18} color={colors.primary} strokeWidth={1.8} />}
+              />
+            }
           />
-        ) : null}
+
+          {memorials.length > 0 ? (
+            <MemorialSwitcher
+              memorials={memorials}
+              activeId={memorial?.id ?? null}
+              onSelect={setActiveMemorial}
+              onSeeAll={() => router.push('/memorials')}
+              onAdd={openAdd}
+              onEdit={(item) => openEdit(item.id)}
+            />
+          ) : null}
+        </ScreenHero>
 
         <Card style={styles.gridCard}>
           <View style={styles.cardHeader}>
@@ -325,7 +333,7 @@ export default function HomeScreen() {
             {sortHajjRecords(hajjRecords).map((record) => (
               <View key={record.id} style={styles.hajjRow}>
                 <Text style={styles.hajjKind}>{hajjKindLabel(record.kind)}</Text>
-                <Text style={styles.hajjDate}>{hajjDayLabel(record.date, digits)}</Text>
+                <Text style={styles.hajjDate}>{hajjDayLabel(record.date, digits, language)}</Text>
               </View>
             ))}
           </Card>
@@ -389,14 +397,23 @@ export default function HomeScreen() {
 }
 
 const styles = themedStyles((c) => ({
+
+  // ---- Identity layouts ------------------------------------------------
+
+
   content: {
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: 28,
     gap: 14,
   },
+  hero: {
+    gap: 12,
+  },
   gridCard: {
     gap: 12,
+    // Under a full-bleed header the first card rides up over the colour edge.
+    marginTop: direction.header === 'block' ? -14 : 0,
   },
   cardHeader: {
     flexDirection: 'row',

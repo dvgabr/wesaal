@@ -8,15 +8,23 @@ interface ScreenHeaderProps {
   title: string;
   subtitle?: string;
   action?: ReactNode;
+  /** Set when the header sits on a colour block and has to read light. */
+  onDark?: boolean;
 }
 
-export function ScreenHeader({ title, subtitle, action }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, action, onDark = false }: ScreenHeaderProps) {
   return (
     <View style={styles.row}>
       <View style={styles.textBlock}>
-        <TranslatedText text={title} style={typography.screenTitle} />
+        <TranslatedText
+          text={title}
+          style={[typography.screenTitle, onDark && styles.titleOnDark]}
+        />
         {subtitle ? (
-          <TranslatedText text={subtitle} style={[typography.screenSubtitle, styles.subtitle]} />
+          <TranslatedText
+            text={subtitle}
+            style={[typography.screenSubtitle, styles.subtitle, onDark && styles.subtitleOnDark]}
+          />
         ) : null}
       </View>
       {action ? <View style={styles.action}>{action}</View> : null}
@@ -35,8 +43,14 @@ const styles = themedStyles((c) => ({
     flex: 1,
     gap: 2,
   },
+  titleOnDark: {
+    color: c.onBlock,
+  },
   subtitle: {
     color: c.textSecondary,
+  },
+  subtitleOnDark: {
+    color: 'rgba(255,255,255,0.74)',
   },
   action: {
     alignItems: 'center',

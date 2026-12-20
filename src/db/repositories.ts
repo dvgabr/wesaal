@@ -289,7 +289,15 @@ export async function importMemoriesIfAbsent(
         ...memoryNaturalKeyParts(memory),
       );
       if (existing) continue;
-      await db.runAsync(INSERT_MEMORY_IF_ABSENT, ...bindMemory(memory));
+      const result = await db.runAsync(INSERT_MEMORY_IF_ABSENT, ...bindMemory(memory));
+      // The tags came with the memory, so they are written with it. Without
+      // this a phone that already had memories lost every tag it had typed on
+      // the one-time import, and the tag filter had nothing to show.
+      if (result.changes > 0) {
+        for (const tag of memory.customTags ?? []) {
+          await db.runAsync(INSERT_MEMORY_TAG, memory.id, tag);
+        }
+      }
       added += 1;
     }
   });

@@ -1,10 +1,9 @@
 import { useRouter } from 'expo-router';
-import { BookOpen, Lock, NotebookPen, Plus, Search } from 'lucide-react-native';
+import { BookOpen, Heart, Lock, Mail, NotebookPen, Plus, Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import {FlatList, Platform, Text, TextInput, View, type TextStyle} from 'react-native';
+import {FlatList, Platform, ScrollView, StyleSheet, Text, TextInput, View, type TextStyle} from 'react-native';
 
 import { Card } from '../../src/components/Card';
-import { Chip } from '../../src/components/Chip';
 import { LetterModal } from '../../src/components/LetterModal';
 import { MemoryCard } from '../../src/components/MemoryCard';
 import { MemoryModal } from '../../src/components/MemoryModal';
@@ -12,13 +11,14 @@ import { PressableScale } from '../../src/components/PressableScale';
 import { PrimaryButton } from '../../src/components/PrimaryButton';
 import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { ScreenHero } from '../../src/components/ScreenHero';
 import { UnsentLetterCard } from '../../src/components/UnsentLetterCard';
 import { useMemories } from '../../src/hooks/useMemories';
 import { useTranslation } from '../../src/i18n/useTranslation';
 import { useActiveMemorial } from '../../src/store/useMemorialStore';
 import { useMemorialStore } from '../../src/store/useMemorialStore';
 import type { Letter, Memory, MemoryTag } from '../../src/store/types';
-import {themedStyles, colors, fonts, radii, activeTextDirection, activeTextAlign} from '../../src/theme';
+import {themedStyles, colors, fonts, radii, direction, activeTextDirection, activeTextAlign} from '../../src/theme';
 import { confirmScreenUnlock } from '../../src/utils/biometrics';
 import { tapFeedback } from '../../src/utils/haptics';
 import { useDigits } from '../../src/hooks/useDigits';
@@ -28,20 +28,48 @@ import {
   monthLabel,
   searchMemories,
 } from '../../src/utils/memorySearch';
-import { allTagsOf, hasTag } from '../../src/utils/memoryTags';
+import { hasTag, tagCountsOf } from '../../src/utils/memoryTags';
 import { exportMemoryBook } from '../../src/utils/memoryBook';
-import { filterByYear, sortByDate, yearsOf } from '../../src/utils/memoryTimeline';
+import { sortByDate } from '../../src/utils/memoryTimeline';
 
 type Mode = 'memories' | 'letters';
+
+/**
+ * One tag in the filter rail: the tag as the user typed it, and how many
+ * memories carry it. Pressing it filters; pressing it again clears.
+ */
+function TagPill({
+  label,
+  count,
+  selected,
+  onPress,
+}: {
+  label: string;
+  count: number;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const format = useDigits();
+  return (
+    <PressableScale
+      onPress={onPress}
+      haptic
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={`${label} ${count}`}
+    >
+      <View style={[styles.tagPill, selected && styles.tagPillOn]}>
+        <Text style={[styles.tagPillLabel, selected && styles.tagPillLabelOn]}>{label}</Text>
+        <Text style={[styles.tagPillCount, selected && styles.tagPillCountOn]}>{format(count)}</Text>
+      </View>
+    </PressableScale>
+  );
+}
 
 export default function MemoriesScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
   const { t } = useTranslation();
-  const MODES: { key: Mode; label: string }[] = [
-    { key: 'memories', label: t('memories.modeMemories') },
-    { key: 'letters', label: t('memories.modeLetters') },
-  ];
   const language = useMemorialStore((state) => state.language);
   const allLetters = useMemorialStore((state) => state.letters);
   const activeMemorialId = useMemorialStore((state) => state.activeMemorialId);
@@ -53,9 +81,6 @@ export default function MemoriesScreen() {
   // The list narrows by what the user kept closest and by their own tags.
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [tagFilter, setTagFilter] = useState<string | null>(null);
-  // Browsing by date: which year, and which end of the timeline to start from.
-  const [yearFilter, setYearFilter] = useState<number | null>(null);
-  const [oldestFirst, setOldestFirst] = useState(false);
   // The memory book: what the PDF said when it came back.
   const [exporting, setExporting] = useState(false);
   const [bookNote, setBookNote] = useState<string | null>(null);
@@ -98,22 +123,19 @@ export default function MemoriesScreen() {
   // so «فاطمه» finds «فاطمة».
   const filteredMemories = useMemo(
     () =>
-      filterByYear(
-        memories.filter(
-          (memory) =>
-            (!favoritesOnly || memory.favorite === true) &&
-            (!tagFilter || hasTag(memory, tagFilter)),
-        ),
-        yearFilter,
+      memories.filter(
+        (memory) =>
+          (!favoritesOnly || memory.favorite === true) &&
+          (!tagFilter || hasTag(memory, tagFilter)),
       ),
-    [memories, favoritesOnly, tagFilter, yearFilter],
+    [memories, favoritesOnly, tagFilter],
   );
   const visibleMemories = useMemo(
-    () => sortByDate(searchMemories(filteredMemories, query), oldestFirst ? 'oldest' : 'newest'),
-    [filteredMemories, query, oldestFirst],
+    () => sortByDate(searchMemories(filteredMemories, query), 'newest'),
+    [filteredMemories, query],
   );
-  const availableTags = useMemo(() => allTagsOf(memories), [memories]);
-  const availableYears = useMemo(() => yearsOf(memories), [memories]);
+  // The filter row and the tags on the cards read the same list.
+  const tagCounts = useMemo(() => tagCountsOf(memories), [memories]);
   const searching = query.trim().length > 0;
   const filtering = favoritesOnly || tagFilter !== null;
 
@@ -183,6 +205,8 @@ export default function MemoriesScreen() {
     setEditingLetter(null);
   };
 
+  // رِواق opens every screen on a colour block, so the header reads light.
+  const dark = direction.header === 'block';
   const subtitle =
     mode === 'memories'
       ? memories.length === 0
@@ -216,6 +240,10 @@ export default function MemoriesScreen() {
       </Screen>
     );
   }
+
+  // ---- Identity layouts ------------------------------------------------
+
+
 
   return (
     <Screen>
@@ -256,99 +284,125 @@ export default function MemoriesScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
-            <View style={styles.header}>
-              <ScreenHeader title={t('memories.title')} subtitle={subtitle} />
-              <View style={styles.modes}>
-                {MODES.map((item) => (
-                  <Chip
-                    key={item.key}
-                    label={item.label}
-                    compact
-                    selected={mode === item.key}
-                    onPress={() => setMode(item.key)}
-                  />
-                ))}
-              </View>
+            <>
+              <ScreenHero section="memories" style={styles.header}>
+                <ScreenHeader
+                  title={mode === 'memories' ? t('memories.title') : t('memories.modeLetters')}
+                  subtitle={subtitle}
+                  onDark={dark}
+                  action={
+                    <PressableScale
+                      onPress={() => {
+                        tapFeedback();
+                        setMode(mode === 'memories' ? 'letters' : 'memories');
+                      }}
+                      haptic
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        mode === 'memories' ? t('memories.modeLetters') : t('memories.modeMemories')
+                      }
+                    >
+                      <View style={styles.switchRow}>
+                        {mode === 'memories' ? (
+                          <Mail size={13} color={dark ? colors.onBlock : colors.textSecondary} strokeWidth={1.9} />
+                        ) : (
+                          <NotebookPen size={13} color={dark ? colors.onBlock : colors.textSecondary} strokeWidth={1.9} />
+                        )}
+                        <Text style={[styles.switchLabel, dark && styles.switchLabelOnDark]}>
+                          {mode === 'memories' ? t('memories.modeLetters') : t('memories.modeMemories')}
+                        </Text>
+                      </View>
+                    </PressableScale>
+                  }
+                />
+                {mode === 'memories' && memories.length > 0 ? (
+                  <View>
+                    <PressableScale
+                      onPress={() => void handleExportBook()}
+                      haptic
+                      accessibilityRole="button"
+                      accessibilityLabel={t('memories.exportA11y')}
+                      style={styles.bookPill}
+                    >
+                      <View style={styles.bookRow}>
+                        <BookOpen size={15} color={colors.primary} strokeWidth={1.9} />
+                        <Text style={styles.bookLabel} numberOfLines={1}>
+                          {exporting ? t('memories.exporting') : t('memories.export')}
+                        </Text>
+                      </View>
+                    </PressableScale>
+                    {bookNote ? <Text style={styles.bookNote}>{bookNote}</Text> : null}
+                  </View>
+                ) : null}
+              </ScreenHero>
               {mode === 'memories' && memories.length > 0 ? (
-                <View style={styles.filters}>
-                  <Chip
-                    label={t('memories.all')}
-                    compact
-                    selected={!filtering}
-                    onPress={() => {
-                      setFavoritesOnly(false);
-                      setTagFilter(null);
-                      setYearFilter(null);
-                    }}
-                  />
-                  <Chip
-                    label={t('memories.favorites')}
-                    compact
-                    selected={favoritesOnly}
-                    onPress={() => setFavoritesOnly((current) => !current)}
-                  />
-                  {availableYears.map((year) => (
-                    <Chip
-                      key={year}
-                      label={format(year)}
-                      compact
-                      selected={yearFilter === year}
-                      onPress={() => setYearFilter((current) => (current === year ? null : year))}
-                    />
-                  ))}
-                  <Chip
-                    label={oldestFirst ? t('memories.oldestFirst') : t('memories.newestFirst')}
-                    compact
-                    selected={oldestFirst}
-                    onPress={() => setOldestFirst((current) => !current)}
-                  />
-                  {availableTags.map((tag) => (
-                    <Chip
-                      key={tag}
-                      label={tag}
-                      compact
-                      selected={tagFilter === tag}
-                      onPress={() => setTagFilter((current) => (current === tag ? null : tag))}
-                    />
-                  ))}
-                </View>
-              ) : null}
-              {mode === 'memories' && memories.length > 0 ? (
-                <View>
-                  <PressableScale
-                    onPress={() => void handleExportBook()}
-                    haptic
-                    accessibilityRole="button"
-                    accessibilityLabel={t('memories.exportA11y')}
-                    style={styles.bookPill}
-                  >
-                    <View style={styles.bookRow}>
-                      <BookOpen size={15} color={colors.primary} strokeWidth={1.9} />
-                      <Text style={styles.bookLabel} numberOfLines={1}>
-                        {exporting ? t('memories.exporting') : t('memories.export')}
-                      </Text>
+                <>
+                  <View style={styles.tools}>
+                    <View style={styles.search}>
+                      <Search size={16} color={colors.textMuted} strokeWidth={1.8} />
+                      <TextInput
+                        value={query}
+                        onChangeText={setQuery}
+                        placeholder={t('memories.search')}
+                        placeholderTextColor={colors.textMuted}
+                        textAlign={activeTextAlign()}
+                        style={[styles.searchInput, Platform.OS === 'web' ? styles.webInput : null]}
+                      />
                     </View>
-                  </PressableScale>
-                  {bookNote ? <Text style={styles.bookNote}>{bookNote}</Text> : null}
-                </View>
+                    <PressableScale
+                      onPress={() => {
+                        tapFeedback();
+                        setFavoritesOnly((current) => !current);
+                      }}
+                      haptic
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: favoritesOnly }}
+                      accessibilityLabel={favoritesOnly ? t('ui.removeFavorite') : t('ui.addFavorite')}
+                    >
+                      <View style={[styles.favToggle, favoritesOnly && styles.favToggleOn]}>
+                        <Heart
+                          size={18}
+                          color={favoritesOnly ? colors.accent : colors.textMuted}
+                          fill={favoritesOnly ? colors.accent : 'transparent'}
+                          strokeWidth={1.9}
+                        />
+                      </View>
+                    </PressableScale>
+                  </View>
+                  {/* The tags actually on his memories, with their counts, read
+                      from the same list the cards print their tags from. */}
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={styles.tagRailWrap}
+                    contentContainerStyle={styles.tagRail}
+                  >
+                    <TagPill
+                      label={t('memories.all')}
+                      count={memories.length}
+                      selected={tagFilter === null}
+                      onPress={() => setTagFilter(null)}
+                    />
+                    {tagCounts.map((entry) => (
+                      <TagPill
+                        key={entry.tag}
+                        label={entry.tag}
+                        count={entry.count}
+                        selected={tagFilter === entry.tag}
+                        onPress={() =>
+                          setTagFilter((current) => (current === entry.tag ? null : entry.tag))
+                        }
+                      />
+                    ))}
+                  </ScrollView>
+                  {searching ? (
+                    <Text style={styles.searchLine}>
+                      {format(memorySearchLine(visibleMemories.length, query, language))}
+                    </Text>
+                  ) : null}
+                </>
               ) : null}
-              {mode === 'memories' && memories.length > 0 ? (
-                <View style={styles.search}>
-                  <Search size={16} color={colors.textMuted} strokeWidth={1.8} />
-                  <TextInput
-                    value={query}
-                    onChangeText={setQuery}
-                    placeholder={t('memories.search')}
-                    placeholderTextColor={colors.textMuted}
-                    textAlign={activeTextAlign()}
-                    style={[styles.searchInput, Platform.OS === 'web' ? styles.webInput : null]}
-                  />
-                </View>
-              ) : null}
-              {mode === 'memories' && searching ? (
-                <Text style={styles.searchLine}>{format(memorySearchLine(visibleMemories.length, query, language))}</Text>
-              ) : null}
-            </View>
+            </>
           }
           ListEmptyComponent={
             mode === 'memories' && !memoriesReady ? (
@@ -445,6 +499,7 @@ export default function MemoriesScreen() {
 }
 
 const styles = themedStyles((c) => ({
+
   monthHeader: {
     textAlign: activeTextAlign(),
     fontFamily: fonts.semibold,
@@ -561,6 +616,59 @@ const styles = themedStyles((c) => ({
   content: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 100 },
   header: { paddingBottom: 14, gap: 12 },
   modes: { flexDirection: 'row', gap: 8 },
+  // The letters link, sitting in the header instead of a row of chips.
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  switchLabel: {
+    fontFamily: fonts.medium,
+    fontSize: 11.5,
+    lineHeight: 18,
+    color: c.textSecondary,
+    writingDirection: activeTextDirection(),
+  },
+  switchLabelOnDark: { color: c.onBlock },
+  tools: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
+  favToggle: {
+    width: 44,
+    height: 44,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  favToggleOn: { borderColor: c.accent, backgroundColor: c.accentSoft },
+  // The tag rail runs edge to edge; the chips keep the page's own margin.
+  tagRailWrap: { marginHorizontal: -20, marginTop: 12 },
+  tagRail: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingVertical: 2 },
+  tagPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: radii.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+  },
+  tagPillOn: { backgroundColor: c.primary, borderColor: c.primary },
+  tagPillLabel: {
+    fontFamily: fonts.medium,
+    fontSize: 13,
+    lineHeight: 20,
+    color: c.textSecondary,
+    writingDirection: activeTextDirection(),
+  },
+  tagPillLabelOn: { color: c.onPrimary },
+  tagPillCount: {
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    lineHeight: 18,
+    color: c.textMuted,
+    fontVariant: ['tabular-nums'],
+  },
+  tagPillCountOn: { color: c.onPrimary },
   separator: { height: 10 },
   loading: { height: 120 },
   empty: { alignItems: 'center', gap: 8, paddingVertical: 30 },

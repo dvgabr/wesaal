@@ -9,6 +9,7 @@ import { IconButton } from '../../src/components/IconButton';
 import { Ornament } from '../../src/components/Ornament';
 import { PressableScale } from '../../src/components/PressableScale';
 import { Screen } from '../../src/components/Screen';
+import { ScreenHero } from '../../src/components/ScreenHero';
 import { TranslatedText } from '../../src/components/TranslatedText';
 import { ShareableDuaCard } from '../../src/components/ShareableDuaCard';
 import { ShareableFreeTextCard } from '../../src/components/ShareableFreeTextCard';
@@ -19,7 +20,7 @@ import {
   useMemorialStore,
 } from '../../src/store/useMemorialStore';
 import { useTranslation } from '../../src/i18n/useTranslation';
-import { themedStyles, colors, fonts, radii, activeTextDirection} from '../../src/theme';
+import { themedStyles, colors, fonts, radii, direction, heroColors, activeTextDirection} from '../../src/theme';
 import { successFeedback } from '../../src/utils/haptics';
 
 /**
@@ -48,6 +49,10 @@ export default function DuasScreen() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [cardDua, setCardDua] = useState<Dua | null>(null);
   const [textCardOpen, setTextCardOpen] = useState(false);
+  // The strip at the top may be the page itself, a tinted band, or a colour
+  // block, so its text colours come from the direction rather than the theme.
+  const hero = heroColors('duas');
+  const onBlock = direction.header === 'block';
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const data = useMemo(
@@ -131,6 +136,10 @@ export default function DuasScreen() {
     );
   };
 
+  // ---- Identity layouts ------------------------------------------------
+
+
+
   return (
     <Screen>
       <View style={styles.fill}>
@@ -142,38 +151,50 @@ export default function DuasScreen() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Card style={styles.hero}>
+            <ScreenHero section="duas" style={styles.hero}>
               <View style={styles.heroTop}>
-                <View style={styles.heroIcon}>
-                  <BookOpen size={18} color={colors.primary} strokeWidth={1.8} />
+                <View
+                  style={[
+                    styles.heroIcon,
+                    onBlock && { backgroundColor: 'rgba(255,255,255,0.12)' },
+                  ]}
+                >
+                  <BookOpen size={18} color={onBlock ? hero.text : colors.primary} strokeWidth={1.8} />
                 </View>
-                <View style={styles.heroTag}>
-                  <Sparkles size={12} color={colors.accent} strokeWidth={1.9} />
-                  <Text style={styles.heroTagLabel}>{t('duas.heroTag')}</Text>
+                <View
+                  style={[
+                    styles.heroTag,
+                    onBlock && { backgroundColor: 'rgba(255,255,255,0.14)' },
+                  ]}
+                >
+                  <Sparkles size={12} color={onBlock ? hero.text : colors.accent} strokeWidth={1.9} />
+                  <Text style={[styles.heroTagLabel, onBlock && { color: hero.text }]}>
+                    {t('duas.heroTag')}
+                  </Text>
                 </View>
               </View>
 
-              <Text style={styles.heroTitle}>{t('duas.title')}</Text>
-              <Text style={styles.heroSubtitle}>{t('duas.subtitle')}</Text>
+              <Text style={[styles.heroTitle, { color: hero.text }]}>{t('duas.title')}</Text>
+              <Text style={[styles.heroSubtitle, { color: hero.soft }]}>{t('duas.subtitle')}</Text>
               <Ornament width={32} />
 
-              <View style={styles.stats}>
+              <View style={[styles.stats, onBlock && { backgroundColor: 'rgba(255,255,255,0.10)' }]}>
                 <View style={styles.stat}>
-                  <Text style={styles.statValue}>{DUAS.length}</Text>
-                  <Text style={styles.statLabel}>{t('duas.statDuas')}</Text>
+                  <Text style={[styles.statValue, { color: hero.text }]}>{DUAS.length}</Text>
+                  <Text style={[styles.statLabel, { color: hero.soft }]}>{t('duas.statDuas')}</Text>
                 </View>
-                <View style={styles.statDivider} />
+                <View style={[styles.statDivider, { backgroundColor: hero.rule }]} />
                 <View style={styles.stat}>
-                  <Text style={styles.statValue}>{favorites.length}</Text>
-                  <Text style={styles.statLabel}>{t('duas.statFavorites')}</Text>
+                  <Text style={[styles.statValue, { color: hero.text }]}>{favorites.length}</Text>
+                  <Text style={[styles.statLabel, { color: hero.soft }]}>{t('duas.statFavorites')}</Text>
                 </View>
-                <View style={styles.statDivider} />
+                <View style={[styles.statDivider, { backgroundColor: hero.rule }]} />
                 <View style={styles.stat}>
-                  <Text style={styles.statValue}>{readTotal}</Text>
-                  <Text style={styles.statLabel}>{t('duas.statReads')}</Text>
+                  <Text style={[styles.statValue, { color: hero.text }]}>{readTotal}</Text>
+                  <Text style={[styles.statLabel, { color: hero.soft }]}>{t('duas.statReads')}</Text>
                 </View>
               </View>
-            </Card>
+            </ScreenHero>
 
             <View style={styles.filters}>
               <Chip
@@ -252,6 +273,7 @@ export default function DuasScreen() {
 }
 
 const styles = themedStyles((c) => ({
+
   content: {
     paddingHorizontal: 20,
     paddingTop: 10,
@@ -285,7 +307,6 @@ const styles = themedStyles((c) => ({
     gap: 8,
     paddingTop: 16,
     paddingBottom: 16,
-    backgroundColor: c.surface,
   },
   heroTop: {
     flexDirection: 'row',
@@ -320,7 +341,7 @@ const styles = themedStyles((c) => ({
   },
   heroTitle: {
     textAlign: 'center',
-    fontFamily: fonts.bold,
+    fontFamily: direction.heading.font === 'amiri' ? fonts.duaBold : fonts.bold,
     fontSize: 25,
     lineHeight: 38,
     color: c.text,

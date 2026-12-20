@@ -1,7 +1,8 @@
 import { StyleSheet, Text } from 'react-native';
 
-import {themedStyles, fonts, radii, activeTextDirection} from '../theme';
+import {direction, themedStyles, fonts, radii, activeTextDirection} from '../theme';
 import { PressableScale } from './PressableScale';
+import { useHeroDark } from './HeroDarkContext';
 
 interface ChipProps {
   label: string;
@@ -11,6 +12,7 @@ interface ChipProps {
 }
 
 export function Chip({ label, selected = false, onPress, compact = false }: ChipProps) {
+  const onDark = useHeroDark();
   return (
     <PressableScale
       onPress={onPress}
@@ -23,7 +25,7 @@ export function Chip({ label, selected = false, onPress, compact = false }: Chip
         style={[
           styles.chip,
           compact && styles.compact,
-          selected ? styles.selected : styles.idle,
+          onDark ? (selected ? styles.selectedOnDark : styles.idleOnDark) : selected ? styles.selected : styles.idle,
         ]}
       >
         {label}
@@ -56,8 +58,18 @@ const styles = themedStyles((c) => ({
     color: c.textSecondary,
   },
   selected: {
-    backgroundColor: c.primary,
-    borderColor: c.primary,
+    backgroundColor: direction.chipSelected === 'accent' ? c.accent : c.primary,
+    borderColor: direction.chipSelected === 'accent' ? c.accent : c.primary,
     color: c.white,
+  },
+  idleOnDark: {
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderColor: 'rgba(255,255,255,0.3)',
+    color: c.onPrimary,
+  },
+  selectedOnDark: {
+    backgroundColor: c.onBlock,
+    borderColor: c.onBlock,
+    color: c.block,
   },
 }));

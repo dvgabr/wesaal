@@ -1,5 +1,11 @@
 import { Platform, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
+import { look } from './directions';
+import { baseLight, baseNight, type Palette } from './palette';
+
+export { type Palette } from './palette';
+export { look as direction, ACTIVE_DIRECTION_ID, DIRECTIONS, type DirectionId } from './directions';
+
 /**
  * Wesaal design tokens.
  *
@@ -15,64 +21,14 @@ import { Platform, StyleSheet, type TextStyle, type ViewStyle } from 'react-nati
  * `primary` 5.6:1 at worst, and `accentText` 4.7:1 at worst. `accent` is the
  * decorative gold (rules, dots, icons) and is never used for text.
  */
-export const lightColors = {
-  background: '#F9F7F2',
-  surface: '#FFFFFF',
-  tile: '#F2EFE9',
-  primary: '#2D5A4C',
-  primarySoft: '#E6EDE9',
-  primaryFaint: '#F0F4F2',
-  accent: '#C8A97E',
-  /** Gold that is read rather than seen: small labels, badges, the wordmark. */
-  accentText: '#866227',
-  accentSoft: '#F4ECDF',
-  /** The label on a solid primary button. */
-  onPrimary: '#FFFFFF',
-  text: '#1E2926',
-  textSecondary: '#59615E',
-  textMuted: '#666D69',
-  border: '#EAE4D8',
-  divider: '#F0EBE1',
-  danger: '#A4553F',
-  warning: '#7A5A2B',
-  warningSoft: '#FBF2E2',
-  white: '#FFFFFF',
-} as const;
+/**
+ * The day palette: the base colours with the active direction's overrides on
+ * top. `classic` overrides nothing, so it is exactly the app as it shipped.
+ */
+export const lightColors: Palette = { ...baseLight, ...look.light };
 
 /** The night palette keeps every key, so any screen can switch without knowing. */
-export type Palette = { [K in keyof typeof lightColors]: string };
-
-export const nightColors: Palette = {
-  background: '#17212B',
-  surface: '#1F2C3A',
-  tile: '#243342',
-
-  primary: '#2cc18f',
-  primarySoft: '#263F56',
-  primaryFaint: '#202F3D',
-
-  accent: '#0feca2',
-  // The night accent is already a light mint, so it is its own readable text
-  // colour; the light palette's gold had to be darkened instead.
-  accentText: '#2cc18f',
-  accentSoft: '#263B50',
-
-  /** Mint is a light surface, so the label on it is the night ink, not white. */
-  onPrimary: '#17212B',
-
-  text: '#F5F5F5',
-  textSecondary: '#A8B5C2',
-  textMuted: '#8B9EB0',
-
-  border: '#293A4A',
-  divider: '#253442',
-
-  danger: '#E57373',
-  warning: '#E6B566',
-  warningSoft: '#3D3426',
-
-  white: '#FFFFFF',
-};
+export const nightColors: Palette = { ...baseNight, ...look.night };
 
 let activePalette: Palette = lightColors;
 
@@ -166,13 +122,8 @@ export const spacing = {
   xxxl: 36,
 } as const;
 
-export const radii = {
-  sm: 10,
-  md: 14,
-  lg: 20,
-  xl: 26,
-  pill: 999,
-} as const;
+/** Shape belongs to the direction: rounder for a soft look, squarer for a firm one. */
+export const radii = look.radii;
 
 export const fonts = {
   regular: 'Cairo_400Regular',
@@ -185,25 +136,44 @@ export const fonts = {
   duaNaskh: 'NotoNaskhArabic_400Regular',
 } as const;
 
-/** Soft elevation. Cards sit on the page rather than float above it. */
-export const cardShadow: ViewStyle = Platform.select<ViewStyle>({
-  ios: {
-    shadowColor: '#1E2926',
-    shadowOpacity: 0.05,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 },
-  },
-  android: { elevation: 2 },
-  default: { boxShadow: '0 8px 22px rgba(30, 41, 38, 0.05)' } as unknown as ViewStyle,
-}) ?? {};
+/** Elevation belongs to the direction: soft, flat, or warm. */
+export const cardShadow: ViewStyle = look.shadow;
+
+/**
+ * The wash a tab carries, so sections are told apart by colour and not only by
+ * their labels. Read at use, so a theme flip redraws it.
+ */
+export function sectionTint(section: 'home' | 'duas' | 'memories' | 'sadaqah'): string {
+  return activePalette === nightColors ? look.nightTints[section] : look.tints[section];
+}
+
+/**
+ * The colours of the strip at the top of a screen: the page itself, a tinted
+ * band, or a full-bleed colour block that the text has to sit on.
+ */
+export function heroColors(section: 'home' | 'duas' | 'memories' | 'sadaqah'): {
+  background: string;
+  text: string;
+  soft: string;
+  rule: string;
+} {
+  const c = activePalette;
+  if (look.header === 'block') {
+    return { background: c.block, text: c.onBlock, soft: 'rgba(255,255,255,0.74)', rule: 'rgba(255,255,255,0.22)' };
+  }
+  if (look.header === 'band') {
+    return { background: sectionTint(section), text: c.text, soft: c.textSecondary, rule: c.border };
+  }
+  return { background: 'transparent', text: c.text, soft: c.textSecondary, rule: c.border };
+}
 
 function buildTypography(c: Palette): Record<string, TextStyle> {
   const align: TextStyle['textAlign'] = activeDirection === 'rtl' ? 'right' : 'left';
   return {
   screenTitle: {
-    fontFamily: fonts.bold,
-    fontSize: 24,
-    lineHeight: 34,
+    fontFamily: look.heading.font === 'amiri' ? fonts.duaBold : fonts.bold,
+    fontSize: look.heading.size,
+    lineHeight: look.heading.lineHeight,
     color: c.text,
     textAlign: align,
     writingDirection: activeDirection,

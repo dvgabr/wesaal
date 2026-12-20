@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 
-import {themedStyles, cardShadow, radii, rtl} from '../theme';
+import {cardShadow, direction, radii, rtl, themedStyles} from '../theme';
 
 interface CardProps {
   children: ReactNode;
@@ -10,6 +10,12 @@ interface CardProps {
   tone?: 'surface' | 'tile';
 }
 
+/**
+ * A card: the surface everything sits on.
+ *
+ * How it is drawn belongs to the direction. `classic` is a white panel with a
+ * hairline; `riwaq` is squarer, flat, and ringed in its own warm border.
+ */
 export function Card({ children, style, padded = true, tone = 'surface' }: CardProps) {
   return (
     <View
@@ -29,9 +35,10 @@ const styles = themedStyles((c) => ({
   card: {
     ...rtl,
     backgroundColor: c.surface,
-    borderRadius: radii.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: c.divider,
+    borderRadius: direction.card.radius === 'xl' ? radii.xl : radii.lg,
+    borderWidth: direction.card.borderWidth,
+    borderColor: direction.card.borderWidth ? c.border : 'transparent',
+    overflow: 'hidden',
     ...cardShadow,
   },
   tile: {

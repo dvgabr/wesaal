@@ -1,16 +1,17 @@
 import { format, parseISO } from 'date-fns';
-import { ar } from 'date-fns/locale';
+import { dateLocale } from '../utils/dateLocale';
 import { Heart, Pencil } from 'lucide-react-native';
 import {Image, Pressable, Text, View} from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
-import { MEMORY_TAGS, type Memory } from '../store/types';
+import type { Memory } from '../store/types';
 import {themedStyles, colors, fonts, activeTextDirection, activeTextAlign} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { Card } from './Card';
 import { PressableScale } from './PressableScale';
 import { VoicePlayback } from './VoicePlayback';
 import { useTranslation } from '../i18n/useTranslation';
+import type { StringKey } from '../i18n/strings';
 
 interface MemoryCardProps {
   memory: Memory;
@@ -21,14 +22,14 @@ interface MemoryCardProps {
   onEdit?: () => void;
 }
 
-function formatMemoryDate(iso: string): string {
+function formatMemoryDate(iso: string, language: 'ar' | 'en'): string {
   const parsed = parseISO(iso);
   if (Number.isNaN(parsed.getTime())) return '';
-  return format(parsed, 'd MMMM yyyy', { locale: ar });
+  return format(parsed, 'd MMMM yyyy', { locale: dateLocale(language) });
 }
 
 export function MemoryCard({ memory, onPress, onToggleFavorite, onEdit }: MemoryCardProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const format = useDigits();
   const favorite = memory.favorite === true;
   const tags = memory.customTags ?? [];
@@ -82,12 +83,12 @@ export function MemoryCard({ memory, onPress, onToggleFavorite, onEdit }: Memory
             {memory.title || t('ui.memory')}
           </Text>
 
-          <Text style={styles.date}>{format(formatMemoryDate(memory.createdAt))}</Text>
+          <Text style={styles.date}>{format(formatMemoryDate(memory.createdAt, language))}</Text>
         </View>
 
         {memory.tag && memory.tag !== 'other' ? (
           <Text style={styles.tag}>
-            {MEMORY_TAGS.find((item) => item.key === memory.tag)?.label ?? ''}
+            {t(`memoryTag.${memory.tag}` as StringKey)}
           </Text>
         ) : null}
 

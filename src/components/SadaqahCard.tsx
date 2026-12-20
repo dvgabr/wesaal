@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns';
-import { ar } from 'date-fns/locale';
+import { dateLocale } from '../utils/dateLocale';
 import {
   BookOpen,
   Droplets,
@@ -54,9 +54,11 @@ interface SadaqahCardProps {
   onDelete: (id: string) => void;
 }
 
-function formatDay(iso: string): string {
+function formatDay(iso: string, language: 'ar' | 'en'): string {
   const parsed = parseISO(iso);
-  return Number.isNaN(parsed.getTime()) ? '' : format(parsed, 'd MMMM yyyy', { locale: ar });
+  return Number.isNaN(parsed.getTime())
+    ? ''
+    : format(parsed, 'd MMMM yyyy', { locale: dateLocale(language) });
 }
 
 /**
@@ -265,7 +267,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
               </View>
               <View style={styles.entryBody}>
                 <Text style={styles.entryTitle}>{detail ? `${label} · ${detail}` : label}</Text>
-                <Text style={styles.entryDate}>{format(formatDay(entry.createdAt))}</Text>
+                <Text style={styles.entryDate}>{format(formatDay(entry.createdAt, language))}</Text>
                 {entry.note ? <Text style={styles.entryNote}>{entry.note}</Text> : null}
               </View>
               <PressableScale

@@ -61,7 +61,7 @@
     "web": "expo start --web",
     "export:web": "expo export --platform web --output-dir dist",
     "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json",
-    "test": "tsx tests/content.test.ts && tsx tests/store.test.ts && tsx tests/defaults.test.ts && tsx tests/rtl.test.ts && tsx tests/routes.test.ts && tsx tests/time.test.ts && tsx tests/currency.test.ts && tsx tests/anniversary.test.ts && tsx tests/backupSchedule.test.ts && tsx tests/a11y.test.ts && tsx tests/state.test.ts && tsx tests/db.test.ts && tsx tests/settingsFields.test.ts && tsx tests/memoryTags.test.ts && tsx tests/goals.test.ts && tsx tests/safeArea.test.ts && tsx tests/khatma.test.ts && tsx tests/hajj.test.ts && tsx tests/memorialCard.test.ts && tsx tests/i18n.test.ts && tsx tests/textCard.test.ts && tsx tests/textDirection.test.ts"
+    "test": "tsx tests/content.test.ts && tsx tests/store.test.ts && tsx tests/defaults.test.ts && tsx tests/rtl.test.ts && tsx tests/routes.test.ts && tsx tests/time.test.ts && tsx tests/currency.test.ts && tsx tests/anniversary.test.ts && tsx tests/backupSchedule.test.ts && tsx tests/a11y.test.ts && tsx tests/state.test.ts && tsx tests/db.test.ts && tsx tests/settingsFields.test.ts && tsx tests/memoryTags.test.ts && tsx tests/goals.test.ts && tsx tests/safeArea.test.ts && tsx tests/khatma.test.ts && tsx tests/hajj.test.ts && tsx tests/memorialCard.test.ts && tsx tests/i18n.test.ts && tsx tests/textCard.test.ts && tsx tests/textDirection.test.ts && tsx tests/parity.test.ts"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

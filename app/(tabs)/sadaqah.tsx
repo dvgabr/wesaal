@@ -1,5 +1,5 @@
 import { format as formatDate } from 'date-fns';
-import { ar } from 'date-fns/locale';
+import { dateLocale } from '../../src/utils/dateLocale';
 import { useMemo } from 'react';
 import { ScrollView, Text } from 'react-native';
 
@@ -25,7 +25,7 @@ import { themedStyles, fonts, activeTextDirection} from '../../src/theme';
 export default function SadaqahScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const memorial = useActiveMemorial();
   const { showSadaqahGoals, showKhatmaCard, showHajjCard } = useMemorialStore(
     (state) => state.settings,
@@ -65,7 +65,7 @@ export default function SadaqahScreen() {
   );
 
   // The same date the rest of the app writes, in the user's own digits.
-  const today = format(formatDate(new Date(), 'd MMMM yyyy', { locale: ar }));
+  const today = format(formatDate(new Date(), 'd MMMM yyyy', { locale: dateLocale(language) }));
 
   const subtitle = !memorial
     ? t('sadaqah.addFirst')

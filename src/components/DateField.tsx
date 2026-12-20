@@ -1,6 +1,6 @@
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { format, parseISO } from 'date-fns';
-import { ar, enUS } from 'date-fns/locale';
+import { dateLocale } from '../utils/dateLocale';
 import { CalendarDays } from 'lucide-react-native';
 import { createElement, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -21,7 +21,7 @@ function formatReadable(value: string, language: 'ar' | 'en'): string | null {
   if (!value) return null;
   const parsed = parseISO(value);
   if (Number.isNaN(parsed.getTime())) return null;
-  return format(parsed, 'd MMMM yyyy', { locale: language === 'en' ? enUS : ar });
+  return format(parsed, 'd MMMM yyyy', { locale: dateLocale(language) });
 }
 
 export function DateField({ label, value, onChange, maximumDate }: DateFieldProps) {
@@ -90,7 +90,7 @@ export function DateField({ label, value, onChange, maximumDate }: DateFieldProp
             display={Platform.OS === 'ios' ? 'spinner' : 'default'}
             maximumDate={maximumDate}
             onChange={handleChange}
-            locale="ar"
+            locale={language === 'en' ? 'en' : 'ar'}
           />
         </View>
       ) : null}

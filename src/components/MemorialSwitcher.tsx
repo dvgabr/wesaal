@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Memorial } from '../store/types';
 import {themedStyles, colors, fonts, radii, activeTextDirection, activeTextAlign} from '../theme';
 import { PressableScale } from './PressableScale';
+import { useHeroDark } from './HeroDarkContext';
 import { useTranslation } from '../i18n/useTranslation';
 
 interface MemorialSwitcherProps {
@@ -29,6 +30,7 @@ export function MemorialSwitcher({
   onSeeAll,
 }: MemorialSwitcherProps) {
   const { t } = useTranslation();
+  const onDark = useHeroDark();
   if (memorials.length === 0) return null;
   const active = memorials.find((memorial) => memorial.id === activeId) ?? memorials[0];
 
@@ -50,8 +52,21 @@ export function MemorialSwitcher({
               accessibilityState={{ selected }}
               accessibilityLabel={t('switcher.choose', { name: memorial.name })}
             >
-              <View style={[styles.chip, selected && styles.chipActive]}>
-                <Text style={[styles.label, selected && styles.labelActive]} numberOfLines={1}>
+              <View
+                style={[
+                  styles.chip,
+                  onDark && styles.chipOnDark,
+                  selected && (onDark ? styles.chipActiveOnDark : styles.chipActive),
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.label,
+                    onDark && styles.labelOnDark,
+                    selected && (onDark ? styles.labelActiveOnDark : styles.labelActive),
+                  ]}
+                  numberOfLines={1}
+                >
                   {memorial.name}
                 </Text>
               </View>
@@ -60,9 +75,9 @@ export function MemorialSwitcher({
         })}
 
         <PressableScale onPress={onAdd} haptic accessibilityRole="button" accessibilityLabel={t('switcher.addRecord')}>
-          <View style={styles.addChip}>
-            <Plus size={14} color={colors.primary} strokeWidth={2.1} />
-            <Text style={styles.addLabel}>{t('switcher.add')}</Text>
+          <View style={[styles.addChip, onDark && styles.pillOnDark]}>
+            <Plus size={14} color={onDark ? colors.onBlock : colors.primary} strokeWidth={2.1} />
+            <Text style={[styles.addLabel, onDark && styles.labelOnDark]}>{t('switcher.add')}</Text>
           </View>
         </PressableScale>
 
@@ -73,9 +88,11 @@ export function MemorialSwitcher({
             accessibilityRole="button"
             accessibilityLabel={t('switcher.seeAll')}
           >
-            <View style={styles.seeAll}>
-              <Users size={13} color={colors.textSecondary} strokeWidth={1.9} />
-              <Text style={styles.seeAllLabel}>{t('switcher.seeAll')}</Text>
+            <View style={[styles.seeAll, onDark && styles.pillOnDark]}>
+              <Users size={13} color={onDark ? colors.onBlock : colors.textSecondary} strokeWidth={1.9} />
+              <Text style={[styles.seeAllLabel, onDark && styles.labelOnDark]}>
+                {t('switcher.seeAll')}
+              </Text>
             </View>
           </PressableScale>
         ) : null}
@@ -88,8 +105,8 @@ export function MemorialSwitcher({
           accessibilityLabel={t('switcher.edit', { name: active.name })}
           scaleTo={0.94}
         >
-          <View style={styles.editButton}>
-            <Pencil size={13} color={colors.textSecondary} strokeWidth={1.9} />
+          <View style={[styles.editButton, onDark && styles.pillOnDark]}>
+            <Pencil size={13} color={onDark ? colors.onBlock : colors.textSecondary} strokeWidth={1.9} />
           </View>
         </PressableScale>
       ) : null}
@@ -110,6 +127,17 @@ const styles = themedStyles((c) => ({
     maxWidth: 160,
   },
   chipActive: { backgroundColor: c.primary, borderColor: c.primary },
+  chipOnDark: {
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  chipActiveOnDark: { backgroundColor: c.accent, borderColor: c.accent },
+  pillOnDark: {
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderColor: 'rgba(255,255,255,0.24)',
+  },
+  labelOnDark: { color: c.onBlock },
+  labelActiveOnDark: { fontFamily: fonts.semibold, color: c.primary },
   label: {
     textAlign: activeTextAlign(),
     fontFamily: fonts.medium,

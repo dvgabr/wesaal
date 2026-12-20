@@ -6,7 +6,7 @@
  * are written in all come from the records themselves.
  */
 import { format as formatDate, parseISO } from 'date-fns';
-import { ar } from 'date-fns/locale';
+import { dateLocale } from './dateLocale';
 
 import type { HajjKind, HajjRecord } from '../store/types';
 
@@ -29,10 +29,14 @@ export function sortHajjRecords(records: HajjRecord[]): HajjRecord[] {
 }
 
 /** «١٩ ديسمبر ٢٠٢٦», in the user's own digits; the raw day if it will not parse. */
-export function hajjDayLabel(value: string, digits: (input: number | string) => string): string {
+export function hajjDayLabel(
+  value: string,
+  digits: (input: number | string) => string,
+  language: 'ar' | 'en' = 'ar',
+): string {
   const parsed = parseISO(value);
   if (Number.isNaN(parsed.getTime())) return value;
-  return digits(formatDate(parsed, 'd MMMM yyyy', { locale: ar }));
+  return digits(formatDate(parsed, 'd MMMM yyyy', { locale: dateLocale(language) }));
 }
 
 export interface HajjCounts {

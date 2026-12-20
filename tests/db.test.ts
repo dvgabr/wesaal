@@ -260,12 +260,18 @@ async function run(): Promise<void> {
   await migrate(handle as any);
 
   const legacy = [
-    memory({ id: 'legacy_1', title: 'من النسخة القديمة' }),
+    memory({ id: 'legacy_1', title: 'من النسخة القديمة', customTags: ['المطبخ', 'صوتها'] }),
     memory({ id: 'legacy_2', title: 'ذكرى تانية', createdAt: '2026-11-01T08:00:00.000Z' }),
   ];
 
   const firstRun = await importLegacyMemories(handle, legacy);
   check('the first run imports them', firstRun.status === 'imported' && firstRun.inserted === 2, JSON.stringify(firstRun));
+  // The tags came with the memory: a phone that already had memories keeps
+  // the ones it typed, or the tag filter opens with nothing in it.
+  const importedRows = await listMemoriesForMemorial(handle, 'm1');
+  const importedTags = importedRows.find((row) => row.id === 'legacy_1')?.customTags ?? [];
+  check('the import carries the memory\'s tags with it', importedTags.length === 2, JSON.stringify(importedRows.map((row) => [row.id, row.customTags])));
+  check('and a memory that had no tags gains none', (importedRows.find((row) => row.id === 'legacy_2')?.customTags ?? []).length === 0);
   check('the marker is written', (await readSetting(handle, LEGACY_MEMORIES_MARKER)) !== null);
 
   const secondRun = await importLegacyMemories(handle, legacy);

@@ -3,7 +3,7 @@ import {Text, View} from 'react-native';
 
 import { useTranslation } from '../i18n/useTranslation';
 import { useDigits } from '../hooks/useDigits';
-import {themedStyles, fonts, activeTextDirection} from '../theme';
+import {direction, radii, themedStyles, fonts, activeTextDirection} from '../theme';
 import { getElapsedBreakdown } from '../utils/time';
 
 interface ElapsedGridProps {
@@ -92,8 +92,9 @@ const styles = themedStyles((c) => ({
   },
   cell: {
     flex: 1,
-    backgroundColor: c.tile,
-    borderRadius: 14,
+    backgroundColor:
+      direction.tile === 'ink' ? c.primary : direction.tile === 'tint' ? c.primaryFaint : c.tile,
+    borderRadius: direction.tile === 'ink' ? radii.md : 14,
     paddingVertical: 12,
     paddingHorizontal: 4,
     alignItems: 'center',
@@ -102,7 +103,7 @@ const styles = themedStyles((c) => ({
   value: {
     fontFamily: fonts.bold,
     lineHeight: 30,
-    color: c.primary,
+    color: direction.tile === 'ink' ? c.onPrimary : c.primary,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
     writingDirection: activeTextDirection(),
@@ -111,7 +112,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.medium,
     fontSize: 11,
     lineHeight: 18,
-    color: c.textSecondary,
+    color: direction.tile === 'ink' ? c.onPrimary : c.textSecondary,
     textAlign: 'center',
     writingDirection: activeTextDirection(),
   },

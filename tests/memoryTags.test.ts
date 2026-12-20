@@ -12,6 +12,7 @@ import {
   MAX_TAG_LENGTH,
   allTagsOf,
   hasTag,
+  tagCountsOf,
   normalizeTag,
   normalizeTags,
   tagKey,
@@ -67,6 +68,14 @@ check('and the list is sorted in Arabic', tags.join('|') === [...tags].sort((x, 
 check('a memory matches its tag however it was typed', hasTag(memory('c', ['أمي']), 'امي'));
 check('and does not match another tag', !hasTag(memory('d', ['أمي']), 'أبيه'));
 check('a memory with no tags matches nothing', !hasTag(memory('e', []), 'أي شيء'));
+
+// ── the filter rail's counts ─────────────────────────────────────────────
+const counted = tagCountsOf([memory('a', ['صوته', 'المطبخ']), memory('b', ['المطبخ']), memory('c', [])]);
+check('a tag counts every memory that carries it', counted.find((e) => e.tag === 'المطبخ')?.count === 2, JSON.stringify(counted));
+check('a tag on one memory counts once', counted.find((e) => e.tag === 'صوته')?.count === 1);
+check('a memory with no tags adds no tag to the rail', counted.length === 2, JSON.stringify(counted));
+check('the same tag twice on one memory counts once', tagCountsOf([memory('d', ['أمي', 'امي'])]).length === 1);
+check('the rail lists the same tags the cards print', counted.map((e) => e.tag).join('|') === allTagsOf([memory('a', ['صوته', 'المطبخ']), memory('b', ['المطبخ']), memory('c', [])]).join('|'));
 
 // ── through a backup file ────────────────────────────────────────────────
 const payload = {

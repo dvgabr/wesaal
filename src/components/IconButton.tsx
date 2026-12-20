@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import {themedStyles, radii} from '../theme';
+import {direction, themedStyles, radii} from '../theme';
 import { PressableScale } from './PressableScale';
 
 interface IconButtonProps {
@@ -30,7 +30,11 @@ export function IconButton({
       <View
         style={[
           styles.base,
-          { width: size, height: size, borderRadius: radii.md },
+          {
+            width: size,
+            height: size,
+            borderRadius: direction.iconChip === 'circle' ? radii.pill : radii.md,
+          },
           tone === 'tile' && styles.tile,
           tone === 'surface' && styles.surface,
         ]}
