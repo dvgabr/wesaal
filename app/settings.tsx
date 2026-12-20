@@ -43,5 +43,5 @@ export default function SettingsScreen() {
 }
 
 const styles = themedStyles(() => ({
-  content: { paddingHorizontal: 20, paddingBottom: 34, gap: 12 },
+  content: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 34, gap: 12 },
 }));

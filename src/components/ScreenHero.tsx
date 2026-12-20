@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
-import {direction, heroColors, rtl, themedStyles} from '../theme';
+import {direction, heroColors, rtl, themedStyles, type HeroSection} from '../theme';
 import { HeroDarkContext } from './HeroDarkContext';
 
-type Section = 'home' | 'duas' | 'memories' | 'sadaqah';
-
 interface ScreenHeroProps {
-  section: Section;
+  section: HeroSection;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 }

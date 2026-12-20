@@ -137,10 +137,10 @@ export const CARD_THEMES: Record<CardThemeKey, CardPalette> = {
   },
   blue: {
     label: 'أزرق',
-    background: '#2B5672',
-    border: '#C9DCE9',
+    background: '#041b2b',
+    border: '#65fe91',
     text: '#FFFFFF',
-    accent: '#D8E6F0',
+    accent: '#e6b932',
     muted: '#D6E4EE',
   },
 };

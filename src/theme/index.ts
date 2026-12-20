@@ -143,15 +143,21 @@ export const cardShadow: ViewStyle = look.shadow;
  * The wash a tab carries, so sections are told apart by colour and not only by
  * their labels. Read at use, so a theme flip redraws it.
  */
-export function sectionTint(section: 'home' | 'duas' | 'memories' | 'sadaqah'): string {
-  return activePalette === nightColors ? look.nightTints[section] : look.tints[section];
+export function sectionTint(section: HeroSection): string {
+  // Settings is not a tab, so it borrows the home wash; only its own block
+  // colour matters, and that is the direction's, not a section's.
+  const key = section === 'settings' ? 'home' : section;
+  return activePalette === nightColors ? look.nightTints[key] : look.tints[key];
 }
+
+/** The screens that open on a strip: the four tabs, and the settings stack. */
+export type HeroSection = 'home' | 'duas' | 'memories' | 'sadaqah' | 'settings';
 
 /**
  * The colours of the strip at the top of a screen: the page itself, a tinted
  * band, or a full-bleed colour block that the text has to sit on.
  */
-export function heroColors(section: 'home' | 'duas' | 'memories' | 'sadaqah'): {
+export function heroColors(section: HeroSection): {
   background: string;
   text: string;
   soft: string;

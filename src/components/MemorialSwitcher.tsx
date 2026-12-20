@@ -137,7 +137,7 @@ const styles = themedStyles((c) => ({
     borderColor: 'rgba(255,255,255,0.24)',
   },
   labelOnDark: { color: c.onBlock },
-  labelActiveOnDark: { fontFamily: fonts.semibold, color: c.primary },
+  labelActiveOnDark: { fontFamily: fonts.semibold, color: c.onAccent },
   label: {
     textAlign: activeTextAlign(),
     fontFamily: fonts.medium,

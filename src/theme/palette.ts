@@ -21,6 +21,15 @@ export const baseLight = {
   /** The fill of a full-bleed header block, and the ink that reads on it. */
   block: '#2D5A4C',
   onBlock: '#FFFFFF',
+  /** The ink that reads on an accent fill, such as the selected memorial chip. */
+  onAccent: '#1E2926',
+  /**
+   * The elapsed counter's tiles are their own surface: at night a wall of six
+   * filled tiles is a decision, not a detail, so the fill and the numeral are
+   * named here and can be flipped in one place.
+   */
+  counterFill: '#2D5A4C',
+  counterInk: '#FFFFFF',
   text: '#1E2926',
   textSecondary: '#59615E',
   textMuted: '#666D69',
@@ -55,6 +64,9 @@ export const baseNight: Palette = {
   /** At night the block is a panel of its own, not the fill of a button. */
   block: '#1B2A33',
   onBlock: '#F2F5F3',
+  onAccent: '#17212B',
+  counterFill: '#1F2C3A',
+  counterInk: '#2cc18f',
 
   text: '#F5F5F5',
   textSecondary: '#A8B5C2',

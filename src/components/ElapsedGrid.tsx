@@ -87,13 +87,17 @@ const styles = themedStyles((c) => ({
     gap: 8,
   },
   row: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     gap: 8,
   },
   cell: {
     flex: 1,
     backgroundColor:
-      direction.tile === 'ink' ? c.primary : direction.tile === 'tint' ? c.primaryFaint : c.tile,
+      direction.tile === 'ink'
+        ? c.counterFill
+        : direction.tile === 'tint'
+          ? c.primaryFaint
+          : c.tile,
     borderRadius: direction.tile === 'ink' ? radii.md : 14,
     paddingVertical: 12,
     paddingHorizontal: 4,
@@ -103,7 +107,7 @@ const styles = themedStyles((c) => ({
   value: {
     fontFamily: fonts.bold,
     lineHeight: 30,
-    color: direction.tile === 'ink' ? c.onPrimary : c.primary,
+    color: direction.tile === 'ink' ? c.counterInk : c.primary,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
     writingDirection: activeTextDirection(),
@@ -112,7 +116,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.medium,
     fontSize: 11,
     lineHeight: 18,
-    color: direction.tile === 'ink' ? c.onPrimary : c.textSecondary,
+    color: direction.tile === 'ink' ? c.counterInk : c.textSecondary,
     textAlign: 'center',
     writingDirection: activeTextDirection(),
   },

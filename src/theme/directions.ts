@@ -78,8 +78,8 @@ export const DIRECTIONS: Record<DirectionId, DirectionSpec> = {
       primary: '#123F35',
       primarySoft: '#D6E2DC',
       primaryFaint: '#E6EEE9',
-      accent: '#C0892E',
-      accentText: '#8A5F14',
+      accent: '#0eb18e',
+      accentText: '#075645',
       accentSoft: '#F4E8CE',
       border: '#E3DBC9',
       divider: '#EEE8DA',
@@ -88,29 +88,44 @@ export const DIRECTIONS: Record<DirectionId, DirectionSpec> = {
       textMuted: '#6E786F',
       block: '#123F35',
       onBlock: '#FFFFFF',
+      onAccent: '#123F35',
+      counterFill: '#123F35',
+      counterInk: '#FFFFFF',
     },
     night: {
-      background: '#101A17',
-      surface: '#18241F',
-      tile: '#21302A',
-      // At night the pine is the page, so the ink has to be the light one:
-      // the numbers, the links and the active chip are read in a pale sage.
-      primary: '#9BCBB6',
-      primarySoft: '#24382F',
-      primaryFaint: '#1C2C25',
-      onPrimary: '#0E1A16',
-      accent: '#D9A54A',
-      accentText: '#E3B968',
-      accentSoft: '#2E2718',
-      text: '#F1EDE3',
-      textSecondary: '#B7BDB2',
-      textMuted: '#9AA69B',
-      border: '#2C3B33',
-      divider: '#22302A',
-      // The block sits a step above the page, so the screen still opens on a
-      // panel and not on a slightly different shade of the same dark.
-      block: '#1B3A31',
-      onBlock: '#F4EFE3',
+      // The dark theme keeps رواق's design and borrows تركيز's colours, which
+      // is what he asked for: charcoal surfaces instead of pine, a honey fill,
+      // warm white ink, neutral grey for the quiet text. Pine is a day colour
+      // here: at night there is no green on the screen at all.
+      background: '#12171A',
+      surface: '#1A2126',
+      tile: '#212A30',
+      primary: '#36c497',
+      primarySoft: '#2E3A42',
+      primaryFaint: '#1F272C',
+      onPrimary: '#12171A',
+      // تركيز carried a mint as its second colour, but the render he pointed at
+      // showed charcoal and honey only, and he asked for nothing green at
+      // night, so the accent is the same honey held a shade softer.
+      accent: '#24e2a6',
+      accentText: '#12ca90',
+      accentSoft: '#1a3333',
+      text: '#F2F4F5',
+      textSecondary: '#A7B4BC',
+      textMuted: '#8695A0',
+      border: '#26323A',
+      divider: '#1F2A31',
+      // The block is a panel a step above the page, so a screen still opens on
+      // something rather than on a slightly different shade of the same dark.
+      block: '#232C34',
+      onBlock: '#F5F1E8',
+      onAccent: '#12171A',
+      // The quiet counter: a charcoal tile one step above the card with the
+      // numerals in honey. He chose this over the filled wall of tiles; the
+      // other way is the same two tokens with the values swapped in:
+      // counterFill: '#E8B44A', counterInk: '#12171A'.
+      counterFill: '#212A30',
+      counterInk: '#12b783',
     },
     radii: { sm: 10, md: 12, lg: 16, xl: 22, pill: 999 },
     shadow: flatShadow,
@@ -120,17 +135,10 @@ export const DIRECTIONS: Record<DirectionId, DirectionSpec> = {
     iconChip: 'rounded',
     heading: { font: 'amiri', size: 27, lineHeight: 42 },
     tints: { home: '#E6EEE9', duas: '#F4E8CE', memories: '#EFEADD', sadaqah: '#E6EEE9' },
-    nightTints: { home: '#1B2A24', duas: '#2E2718', memories: '#1E2C26', sadaqah: '#1B2A24' },
+    nightTints: { home: '#232C34', duas: '#2A2F33', memories: '#242A31', sadaqah: '#232C34' },
     chipSelected: 'primary',
-  },  /**
-   * مجلة: a printed page. A huge name set in Amiri, hairline rules instead of
-   * boxes, a date gutter down the side, and navigation as a slim rail rather
-   * than a bar you tap at the bottom.
-   */  /**
-   * تركيز: one thing at a time, at night. A single full-bleed hero, huge
-   * numerals, a dark surface with one warm accent, and a dock of round buttons
-   * instead of a bar.
-   */};
+  },
+};
 
 export const ACTIVE_DIRECTION_ID: DirectionId =
   (process.env.EXPO_PUBLIC_DIRECTION as DirectionId | undefined) &&

@@ -1,65 +1,82 @@
 import { useRouter } from 'expo-router';
-import { ArrowRight, Check } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
+import {
+  colors,
+  fonts,
+  heroColors,
+  themedStyles,
+  typography,
+  activeTextDirection,
+  activeTextAlign,
+} from '../../theme';
 import { useTranslation } from '../../i18n/useTranslation';
+import { ScreenHero } from '../ScreenHero';
 
-/** Top bar of the settings screen: back, title, and the autosave note. */
+/**
+ * The top of the settings screen: the way back, the title, and the autosave
+ * note. On رواق it opens on the same colour block every other screen opens
+ * on, with the title in Amiri, so settings reads as part of the app rather
+ * than as a utility page behind it.
+ */
 export function SettingsHeader() {
-  const { t } = useTranslation();
+  const { t, dir } = useTranslation();
   const router = useRouter();
+  const hero = heroColors('settings');
+  // The block is only there when the direction draws one; on a plain header
+  // the pill has to be the page's own quiet fill instead of a white wash.
+  const onBlock = hero.background !== 'transparent';
 
   return (
-    <View style={styles.header}>
-      <View style={styles.titleBlock}>
-        <Pressable
-          onPress={() => router.back()}
-          style={styles.backRow}
-          accessibilityRole="button"
-          accessibilityLabel={t('settings.back')}
-          hitSlop={8}
-        >
-          <ArrowRight size={18} color={colors.text} strokeWidth={2} />
-          <Text style={styles.backLabel}>{t('settings.title')}</Text>
-        </Pressable>
-        <Text style={styles.subtitle}>{t('settings.subtitle')}</Text>
-      </View>
+    <ScreenHero section="settings" style={styles.hero}>
+      <View style={styles.row}>
+        <View style={styles.titleBlock}>
+          <Pressable
+            onPress={() => router.back()}
+            style={styles.backRow}
+            accessibilityRole="button"
+            accessibilityLabel={t('settings.back')}
+            hitSlop={8}
+          >
+            {dir === 'ltr' ? (
+              <ArrowLeft size={18} color={hero.text} strokeWidth={2} />
+            ) : (
+              <ArrowRight size={18} color={hero.text} strokeWidth={2} />
+            )}
+            <Text style={[typography.screenTitle, { color: hero.text }]}>{t('settings.title')}</Text>
+          </Pressable>
+          <Text style={[styles.subtitle, { color: hero.soft }]}>{t('settings.subtitle')}</Text>
+        </View>
 
-      <View style={styles.savedPill}>
-        <Check size={11} color={colors.primary} strokeWidth={2.4} />
-        <Text style={styles.savedHint}>{t('settings.autosaved')}</Text>
+        <View style={[styles.savedPill, onBlock && styles.savedPillOnBlock]}>
+          <Check size={11} color={onBlock ? hero.text : colors.primary} strokeWidth={2.4} />
+          <Text style={[styles.savedHint, { color: onBlock ? hero.text : colors.primary }]}>
+            {t('settings.autosaved')}
+          </Text>
+        </View>
       </View>
-    </View>
+    </ScreenHero>
   );
 }
 
 const styles = themedStyles((c) => ({
-  header: {
+  // The header sits outside the padded list, so the block does not pull
+  // itself outwards the way it does inside a screen's content padding.
+  hero: { marginHorizontal: 0, marginTop: 0, paddingBottom: 18, gap: 10 },
+  row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 12,
-    paddingHorizontal: 20,
-    paddingTop: 6,
-    paddingBottom: 10,
   },
   titleBlock: { flex: 1, gap: 2 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  backLabel: {
-    textAlign: activeTextAlign(),
-    fontFamily: fonts.bold,
-    fontSize: 19,
-    lineHeight: 30,
-    color: c.text,
-    writingDirection: activeTextDirection(),
-  },
   subtitle: {
     textAlign: activeTextAlign(),
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 19,
-    color: c.textMuted,
     writingDirection: activeTextDirection(),
   },
   savedPill: {
@@ -72,14 +89,17 @@ const styles = themedStyles((c) => ({
     borderColor: c.primarySoft,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    marginTop: 4,
+    marginTop: 6,
+  },
+  savedPillOnBlock: {
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderColor: 'rgba(255,255,255,0.26)',
   },
   savedHint: {
     textAlign: activeTextAlign(),
     fontFamily: fonts.medium,
     fontSize: 10.5,
     lineHeight: 16,
-    color: c.primary,
     writingDirection: activeTextDirection(),
   },
 }));

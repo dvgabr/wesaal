@@ -30,10 +30,10 @@ export const CARD_LINE_MAX = 2.4;
 export const CARD_LINE_STEP = 0.1;
 
 export const DEFAULT_CARD_TYPE: CardTypeOptions = {
-  family: 'amiri',
-  size: 14,
-  align: 'right',
-  lineHeight: 1.4,
+  family: 'cairo',
+  size: 16,
+  align: 'center',
+  lineHeight: 1.6,
 };
 
 export const CARD_FAMILIES: Record<CardFamily, string> = {
@@ -58,7 +58,7 @@ const ALIGN_KEYS: { key: CardAlign; label: StringKey }[] = [
   { key: 'right', label: 'card.alignRight' },
   { key: 'center', label: 'card.alignCenter' },
   { key: 'left', label: 'card.alignLeft' },
-  { key: 'justify', label: 'card.alignJustify' },
+  // { key: 'justify', label: 'card.alignJustify' },
 ];
 
 /** The four glyphs the alignment row shows: bars set the way the text will sit. */
