@@ -9,6 +9,7 @@ import { Card } from '../../src/components/Card';
 import { MemoryModal } from '../../src/components/MemoryModal';
 import { PrimaryButton } from '../../src/components/PrimaryButton';
 import { SettingsPage } from '../../src/components/SettingsPage';
+import { useTranslation } from '../../src/i18n/useTranslation';
 import { useDigits } from '../../src/hooks/useDigits';
 import { useMemory } from '../../src/hooks/useMemory';
 import { VoicePlayback } from '../../src/components/VoicePlayback';
@@ -23,6 +24,7 @@ import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from
  * words are plain text, and «تعديل» opens the same sheet the app always used.
  */
 export default function MemoryScreen() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const format = useDigits();
@@ -34,7 +36,7 @@ export default function MemoryScreen() {
 
   if (!ready) {
     return (
-      <SettingsPage title="ذكرى">
+      <SettingsPage title={t('memoryScreen.title')}>
         <View style={styles.loading} />
       </SettingsPage>
     );
@@ -42,17 +44,17 @@ export default function MemoryScreen() {
 
   if (!memory) {
     return (
-      <SettingsPage title="ذكرى" subtitle="مش موجودة">
+      <SettingsPage title={t('memoryScreen.title')} subtitle={t('memoryScreen.missing')}>
         <Card style={styles.missing}>
-          <Text style={styles.missingTitle}>{error ?? 'الذكرى دي مش موجودة على الجهاز.'}</Text>
-          <PrimaryButton label="ارجع للذكريات" onPress={() => router.back()} />
+          <Text style={styles.missingTitle}>{error ?? t('memoryScreen.missingBody')}</Text>
+          <PrimaryButton label={t('memoryScreen.back')} onPress={() => router.back()} />
         </Card>
       </SettingsPage>
     );
   }
 
   return (
-    <SettingsPage title={memory.title.trim() || 'ذكرى'} subtitle={date}>
+    <SettingsPage title={memory.title.trim() || t('memoryScreen.title')} subtitle={date}>
       <Card style={styles.card}>
         <View style={styles.meta}>
           <Text style={styles.date}>{date}</Text>
@@ -79,7 +81,7 @@ export default function MemoryScreen() {
         {memory.body.trim() ? (
           <Text style={styles.body}>{memory.body}</Text>
         ) : (
-          <Text style={styles.bodyEmpty}>مفيش كلام محفوظ مع الذكرى دي.</Text>
+          <Text style={styles.bodyEmpty}>{t('memoryScreen.noBody')}</Text>
         )}
 
         {memory.audioUri ? (
@@ -87,7 +89,7 @@ export default function MemoryScreen() {
         ) : null}
       </Card>
 
-      <PrimaryButton label="تعديل الذكرى" onPress={() => setEditing(true)} />
+      <PrimaryButton label={t('memoryScreen.edit')} onPress={() => setEditing(true)} />
 
       <MemoryModal
         visible={editing}

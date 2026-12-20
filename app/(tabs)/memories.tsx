@@ -131,7 +131,7 @@ export default function MemoriesScreen() {
       userName,
       printedOn: format(new Date().toLocaleDateString('ar-EG')),
       format,
-    });
+    }, language);
     setExporting(false);
     setBookNote(result.message);
   };

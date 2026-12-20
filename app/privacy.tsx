@@ -2,6 +2,7 @@ import { Text } from 'react-native';
 
 import { Card } from '../src/components/Card';
 import { SettingsPage } from '../src/components/SettingsPage';
+import { useTranslation } from '../src/i18n/useTranslation';
 import { useMemorialStore } from '../src/store/useMemorialStore';
 import { fonts, themedStyles, activeTextDirection, activeTextAlign} from '../src/theme';
 
@@ -10,75 +11,51 @@ import { fonts, themedStyles, activeTextDirection, activeTextAlign} from '../src
  * Every claim here can be checked against the code: there is no account, no
  * server, no analytics library, and the only file that ever leaves the phone is
  * one the user makes themselves and encrypts.
+ *
+ * The words live in the two language tables, so the screen says the same thing
+ * in English as it does in Arabic.
  */
 export default function PrivacyScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
+  const { t } = useTranslation();
 
   return (
-    <SettingsPage title="الخصوصية" subtitle="إيه اللي بيتحفظ، وفين، ومين بيشوفه">
+    <SettingsPage title={t('privacy.title')} subtitle={t('privacy.subtitle')}>
       <Card style={styles.section}>
-        <Text style={styles.title}>كل حاجة على جهازك</Text>
-        <Text style={styles.body}>
-          السجلات، والذكريات وصورها، والرسائل اللي مش اتبعتت، وسجل الصدقات، وعدّاد السبحة — كلها
-          بتتحفظ في قاعدة بيانات جوه التطبيق على جهازك.
-        </Text>
-        <Text style={styles.body}>
-          مفيش حساب، ومفيش تسجيل دخول، ومفيش خادم بيستقبل بياناتك. إحنا مش بنقدر نشوف حاجة من اللي
-          بتكتبه.
-        </Text>
+        <Text style={styles.title}>{t('privacy.deviceTitle')}</Text>
+        <Text style={styles.body}>{t('privacy.deviceBody')}</Text>
+        <Text style={styles.body}>{t('privacy.deviceBodyTwo')}</Text>
       </Card>
 
       <Card style={styles.section}>
-        <Text style={styles.title}>النسخة الاحتياطية</Text>
-        <Text style={styles.body}>
-          الملف بيتشفّر على جهازك بمعيار AES-256-GCM، والمفتاح بيتولّد من كلمة مرورك. الكلمة مش
-          بتتخزن ولا بتتبعت لأي مكان، ولو نسيتها الملف مش هيتفتح — مفيش استرجاع.
-        </Text>
-        <Text style={styles.body}>
-          الصور المرفقة بالذكريات بتتحط جوه نفس الملف. الصورة الأكبر من ٢ ميجا بتتخطى، والمجموع
-          بيتوقف عند ٢٠ ميجا، عشان الملف يفضل بحجم ينفع يتحفظ ويتبعت.
-        </Text>
-        <Text style={styles.body}>
-          الملف بيتحفظ عندك انت — في الملفات أو على درايف أو أي مكان تختاره. إحنا مش بنستلم نسخة
-          منه.
-        </Text>
+        <Text style={styles.title}>{t('privacy.backupTitle')}</Text>
+        <Text style={styles.body}>{t('privacy.backupCrypto')}</Text>
+        <Text style={styles.body}>{t('privacy.backupPhotos')}</Text>
+        <Text style={styles.body}>{t('privacy.backupWhere')}</Text>
       </Card>
 
       <Card style={styles.section}>
-        <Text style={styles.title}>الأذونات، وليه كل واحد منها</Text>
-        <Text style={styles.bullet}>• الإشعارات: عشان التذكيرات المحلية تظهر على جهازك.</Text>
-        <Text style={styles.bullet}>• الصور: لما تختار صورة تحطها مع ذكرى.</Text>
-        <Text style={styles.bullet}>
-          • البصمة أو الوجه: عشان قفل الشاشة. التحقق بيحصل على الجهاز، ومفيش أي حاجة بتطلع منه.
-        </Text>
-        <Text style={styles.body}>
-          كل إذن بتقدر تلغيه من إعدادات الجهاز، والتطبيق بيكمل شغله من غيره.
-        </Text>
+        <Text style={styles.title}>{t('privacy.permsTitle')}</Text>
+        <Text style={styles.bullet}>{t('privacy.permNotifications')}</Text>
+        <Text style={styles.bullet}>{t('privacy.permPhotos')}</Text>
+        <Text style={styles.bullet}>{t('privacy.permBiometrics')}</Text>
+        <Text style={styles.body}>{t('privacy.permsFooter')}</Text>
       </Card>
 
       <Card style={styles.section}>
-        <Text style={styles.title}>القفل بالبصمة</Text>
-        <Text style={styles.body}>
-          القفل بيحمي فتح شاشة الذكريات والرسائل على الجهاز ده. هو مش تشفير للبيانات، ومش بيأثر على
-          النسخة الاحتياطية: الملف محمي بكلمة مروره لوحده.
-        </Text>
+        <Text style={styles.title}>{t('privacy.lockTitle')}</Text>
+        <Text style={styles.body}>{t('privacy.lockBody')}</Text>
       </Card>
 
       <Card style={styles.section}>
-        <Text style={styles.title}>الحذف</Text>
-        <Text style={styles.body}>
-          لما تحذف سجل، ذكرياته ورسائله وصدقاته بتتمسح من قاعدة البيانات على جهازك، ومفيش نسخة
-          عندنا ترجّعها. لو عندك نسخة احتياطية قديمة، النسخة دي بتفضل زي ما هي لحد ما تمسحها انت.
-        </Text>
+        <Text style={styles.title}>{t('privacy.deleteTitle')}</Text>
+        <Text style={styles.body}>{t('privacy.deleteBody')}</Text>
       </Card>
 
       <Card style={styles.section}>
-        <Text style={styles.title}>مفيش تتبع ولا إعلانات</Text>
-        <Text style={styles.body}>
-          التطبيق مافيهوش أدوات تحليلات ولا إعلانات ولا مكتبات بتتابع استخدامك. مفيش تقارير بتتبعت
-          عن اللي بتعمله جواه.
-        </Text>
+        <Text style={styles.title}>{t('privacy.trackingTitle')}</Text>
+        <Text style={styles.body}>{t('privacy.trackingBody')}</Text>
       </Card>
     </SettingsPage>
   );

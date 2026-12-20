@@ -183,12 +183,16 @@ export default function HomeScreen() {
     // The memories live in the database now, so the count is a query, not a
     // filter over the store.
     const memories = await countMemoriesOf(id);
-    const question = deletionMessage(target.name, {
-      memories,
-      letters: snapshot.letters.filter((item) => item.memorialId === id).length,
-      sadaqah: snapshot.sadaqah.filter((item) => item.memorialId === id).length,
-      tasbih: snapshot.tasbihByMemorial[id]?.overall ?? 0,
-    });
+    const question = deletionMessage(
+      target.name,
+      {
+        memories,
+        letters: snapshot.letters.filter((item) => item.memorialId === id).length,
+        sadaqah: snapshot.sadaqah.filter((item) => item.memorialId === id).length,
+        tasbih: snapshot.tasbihByMemorial[id]?.overall ?? 0,
+      },
+      language,
+    );
     const remove = async () => {
       await deleteMemoriesOf(id);
       deleteMemorial(id);
@@ -198,9 +202,9 @@ export default function HomeScreen() {
       if (typeof window !== 'undefined' && window.confirm(question)) void remove();
       return;
     }
-    Alert.alert('حذف السجل', question, [
-      { text: 'إلغاء', style: 'cancel' },
-      { text: 'حذف', style: 'destructive', onPress: () => void remove() },
+    Alert.alert(t('home.deleteTitle'), question, [
+      { text: t('home.cancel'), style: 'cancel' },
+      { text: t('home.delete'), style: 'destructive', onPress: () => void remove() },
     ]);
   };
 
@@ -286,8 +290,10 @@ export default function HomeScreen() {
               <View style={[styles.badge, anniversary.daysAway === 0 && styles.badgeToday]}>
                 <Text style={[styles.badgeText, anniversary.daysAway === 0 && styles.badgeTextToday]}>
                   {anniversary.daysAway === 0
-                    ? 'ذكرى الرحيل اليوم'
-                    : `ذكرى الرحيل بعد ${digits(dayCountLabel(anniversary.daysAway))}`}
+                    ? t('home.anniversaryToday')
+                    : t('home.anniversaryIn', {
+                        days: digits(dayCountLabel(anniversary.daysAway, language)),
+                      })}
                 </Text>
               </View>
             ) : null}

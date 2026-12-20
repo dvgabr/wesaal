@@ -7,6 +7,7 @@ import { AddMemorialModal } from '../src/components/AddMemorialModal';
 import { PressableScale } from '../src/components/PressableScale';
 import { PrimaryButton } from '../src/components/PrimaryButton';
 import { Screen } from '../src/components/Screen';
+import { useTranslation } from '../src/i18n/useTranslation';
 import { ScreenHeader } from '../src/components/ScreenHeader';
 import { useDigits } from '../src/hooks/useDigits';
 import { useMemorialStats } from '../src/hooks/useMemorialStats';
@@ -25,6 +26,7 @@ import { calendarDaysBetween, parseDeathDate } from '../src/utils/time';
  * screen stays for quick changes; this is the view where they are all together.
  */
 export default function MemorialsScreen() {
+  const { t, language } = useTranslation();
   const router = useRouter();
   const memorials = useMemorialStore((state) => state.memorials);
   const activeMemorialId = useMemorialStore((state) => state.activeMemorialId);
@@ -43,11 +45,11 @@ export default function MemorialsScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <ScreenHeader title="الاحباب" subtitle="كل من تحب أن تذكرهم، في مكان واحد." />
+        <ScreenHeader title={t('people.title')} subtitle={t('people.subtitle')} />
       </View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {memorials.length === 0 ? (
-          <Text style={styles.empty}>لسه ما أضفتش حد. ابدأ من هنا.</Text>
+          <Text style={styles.empty}>{t('people.empty')}</Text>
         ) : null}
 
         {memorials.map((memorial) => {
@@ -62,14 +64,14 @@ export default function MemorialsScreen() {
               onPress={() => open(memorial)}
               haptic
               accessibilityRole="button"
-              accessibilityLabel={`افتح ذكرى ${memorial.name}`}
+              accessibilityLabel={t('people.openA11y', { name: memorial.name })}
               style={[styles.card, active && styles.cardActive]}
             >
               <View style={styles.cardHead}>
                 <View style={styles.cardTitles}>
                   <Text style={styles.name}>{memorial.name}</Text>
                   <Text style={styles.relationship}>
-                    {memorial.relationship || 'في ذكراك'} {active ? '· المفتوح الآن' : ''}
+                    {memorial.relationship || t('people.title')} {active ? `· ${t('people.openNow')}` : ''}
                   </Text>
                 </View>
                 <ChevronLeft size={18} color={colors.textMuted} strokeWidth={1.9} />
@@ -78,15 +80,15 @@ export default function MemorialsScreen() {
               <View style={styles.figures}>
                 <View style={styles.figure}>
                   <Text style={styles.figureValue}>{days === null ? '—' : format(days)}</Text>
-                  <Text style={styles.figureLabel}>يوم من الرحيل</Text>
+                  <Text style={styles.figureLabel}>{t('people.daysLabel')}</Text>
                 </View>
                 <View style={styles.figure}>
                   <Text style={styles.figureValue}>{format(memories)}</Text>
-                  <Text style={styles.figureLabel}>ذكرى مكتوبة</Text>
+                  <Text style={styles.figureLabel}>{t('people.memoriesLabel')}</Text>
                 </View>
                 <View style={styles.figure}>
                   <Text style={styles.figureValue}>{format(remembered)}</Text>
-                  <Text style={styles.figureLabel}>في {monthName(new Date())}</Text>
+                  <Text style={styles.figureLabel}>{t('people.inMonth', { month: monthName(new Date(), language) })}</Text>
                 </View>
               </View>
             </PressableScale>
@@ -94,7 +96,7 @@ export default function MemorialsScreen() {
         })}
 
         <PrimaryButton
-          label="أضف رفيقًا"
+          label={t('people.addCompanion')}
           variant="quiet"
           onPress={() => setAdding(true)}
           icon={<Plus size={16} color={colors.primary} strokeWidth={1.9} />}

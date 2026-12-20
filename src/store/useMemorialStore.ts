@@ -29,6 +29,7 @@ import {
   withBiometricDefaults,
   withNotificationDefaults,
   withScalarDefaults,
+  withSettingsDefaults,
 } from './defaults';
 import type {
   BiometricSettings,
@@ -43,6 +44,7 @@ import type {
   SadaqahGoal,
   SadaqahKind,
   SadaqahPeriod,
+  SettingsScrollState,
   TasbihCount,
   ThemeName,
   UserProfile,
@@ -82,6 +84,8 @@ export interface MemorialState {
   readById: Record<string, number>;
   dua: { index: number; rotatedAt: number };
   notifications: NotificationSettings;
+  /** Which optional cards the home screen shows; one saved object, repaired on read. */
+  settings: SettingsScrollState;
   theme: ThemeName;
   /** The language the app speaks; what the user wrote is never translated. */
   language: Language;
@@ -124,6 +128,7 @@ export interface MemorialState {
   setLanguage: (language: Language) => void;
   setCurrency: (currency: CurrencyCode) => void;
   setNotifications: (patch: Partial<NotificationSettings>) => void;
+  setSettings: (patch: Partial<SettingsScrollState>) => void;
   setBiometrics: (patch: Partial<BiometricSettings>) => void;
   rememberMessage: (id: string) => void;
   noteRemembrance: () => void;
@@ -538,7 +543,7 @@ export const useMemorialStore = create<MemorialState>()(
       },
 
       restoreFromBackup: async (payload) => {
-        const result = validateBackupPayload(payload);
+        const result = validateBackupPayload(payload, get().language);
         if (!result.ok) return { ok: false, errors: result.errors };
 
         // The memories are written first: if the database refuses the file, the
@@ -698,6 +703,7 @@ function snapshotOf(state: MemorialState): PersistedAppState {
     readById: state.readById,
     dua: state.dua,
     notifications: state.notifications,
+    settings: state.settings,
     theme: state.theme,
     language: state.language,
     currency: state.currency,

@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { Card } from '../src/components/Card';
 import { SettingsPage } from '../src/components/SettingsPage';
 import { DEDICATION } from '../src/data/contacts';
+import { useTranslation } from '../src/i18n/useTranslation';
 import { useMemorialStore } from '../src/store/useMemorialStore';
 import { fonts, themedStyles, activeTextDirection, activeTextAlign} from '../src/theme';
 
@@ -13,38 +14,31 @@ import { fonts, themedStyles, activeTextDirection, activeTextAlign} from '../src
 export default function AboutScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
+  const { t } = useTranslation();
 
   return (
-    <SettingsPage title="من نحن" subtitle="لماذا وُجد وصال">
+    <SettingsPage title={t('aboutPage.title')} subtitle={t('aboutPage.subtitle')}>
       <Card style={styles.dedicationCard}>
-        <Text style={styles.dedicationLabel}>صدقة جارية</Text>
+        <Text style={styles.dedicationLabel}>{t('aboutPage.dedicationLabel')}</Text>
         <View style={styles.rule} />
         <Text style={styles.dedication}>{DEDICATION}</Text>
       </Card>
 
       <Card style={styles.section}>
-        <Text style={styles.title}>إيه اللي بيعمله التطبيق</Text>
-        <Text style={styles.body}>
-          وصال مكان هادي تحفظ فيه ذكرى من رحلوا: عدّاد الوقت من الرحيل، وأدعية مناسبة، وسبحة
-          استغفار، وذكريات مكتوبة بالصور، ورسائل لم تُرسَل، وسجل للصدقات اللي أهديتها.
-        </Text>
-        <Text style={styles.body}>
-          الفكرة إن الذكرى تفضل قريبة، واللي بتحبه يوصل له دعاء كل ما تفتح التطبيق — من غير
-          ضجة، ومن غير ما حد يطلب منك حاجة.
-        </Text>
+        <Text style={styles.title}>{t('aboutPage.whatTitle')}</Text>
+        <Text style={styles.body}>{t('aboutPage.whatBodyOne')}</Text>
+        <Text style={styles.body}>{t('aboutPage.whatBodyTwo')}</Text>
       </Card>
 
       <Card style={styles.section}>
-        <Text style={styles.title}>وعدنا</Text>
-        <Text style={styles.bullet}>• مفيش حساب ولا تسجيل دخول.</Text>
-        <Text style={styles.bullet}>• مفيش سيرفر: كل حاجة على جهازك، ومحدش بيشوفها غيرك.</Text>
-        <Text style={styles.bullet}>
-          • لو خدت نسخة احتياطية، بتتشفّر بكلمة مرورك قبل ما تسيب الجهاز.
-        </Text>
-        <Text style={styles.bullet}>• مفيش إعلانات ولا تتبع.</Text>
+        <Text style={styles.title}>{t('aboutPage.promiseTitle')}</Text>
+        <Text style={styles.bullet}>{t('aboutPage.promiseOne')}</Text>
+        <Text style={styles.bullet}>{t('aboutPage.promiseTwo')}</Text>
+        <Text style={styles.bullet}>{t('aboutPage.promiseThree')}</Text>
+        <Text style={styles.bullet}>{t('aboutPage.promiseFour')}</Text>
       </Card>
 
-      <Text style={styles.footer}>صُنع بمحبة، لكل من فقد عزيزًا.</Text>
+      <Text style={styles.footer}>{t('aboutPage.footer')}</Text>
     </SettingsPage>
   );
 }

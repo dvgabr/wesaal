@@ -13,6 +13,8 @@ import { gcm } from '@noble/ciphers/aes.js';
 import { pbkdf2 } from '@noble/hashes/pbkdf2.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 
+import { translate, type Language } from '../i18n/strings';
+
 export const BACKUP_FORMAT = 'dhikra-backup';
 export const BACKUP_VERSION = 1;
 export const PBKDF2_ITERATIONS = 120_000;
@@ -73,9 +75,9 @@ function deriveKey(password: string, salt: Uint8Array, iterations: number): Uint
   return pbkdf2(sha256, password.normalize('NFKC'), salt, { c: iterations, dkLen: 32 });
 }
 
-function assertPassword(password: string): void {
+function assertPassword(password: string, language: Language): void {
   if (password.trim().length < 8) {
-    throw new BackupError('كلمة المرور يجب أن تكون ٨ أحرف على الأقل.');
+    throw new BackupError(translate(language, 'backup.passwordShort'));
   }
 }
 
@@ -83,14 +85,15 @@ export function encryptBackup(
   data: unknown,
   password: string,
   random: RandomBytes,
+  language: Language = 'ar',
   iterations: number = PBKDF2_ITERATIONS,
 ): string {
-  assertPassword(password);
+  assertPassword(password, language);
 
   const salt = random(SALT_BYTES);
   const nonce = random(NONCE_BYTES);
   if (salt.length !== SALT_BYTES || nonce.length !== NONCE_BYTES) {
-    throw new BackupError('مصدر الأرقام العشوائية أعاد طولًا غير متوقع.');
+    throw new BackupError(translate(language, 'backupCrypto.randomLength'));
   }
 
   const key = deriveKey(password, salt, iterations);
@@ -108,28 +111,32 @@ export function encryptBackup(
   return JSON.stringify(file, null, 2);
 }
 
-export function decryptBackup(serialized: string, password: string): unknown {
+export function decryptBackup(
+  serialized: string,
+  password: string,
+  language: Language = 'ar',
+): unknown {
   let parsed: EncryptedBackupFile;
   try {
     parsed = JSON.parse(serialized) as EncryptedBackupFile;
   } catch {
-    throw new BackupError('الملف ليس نسخة احتياطية صالحة.');
+    throw new BackupError(translate(language, 'backupCrypto.notValid'));
   }
 
   if (parsed?.format !== BACKUP_FORMAT) {
-    throw new BackupError('هذا الملف ليس نسخة احتياطية من ذكرى.');
+    throw new BackupError(translate(language, 'backupCrypto.notOurs'));
   }
   if (parsed.version !== BACKUP_VERSION) {
-    throw new BackupError('إصدار النسخة الاحتياطية غير مدعوم.');
+    throw new BackupError(translate(language, 'backupCrypto.badVersion'));
   }
   if (parsed.kdf?.name !== 'PBKDF2-SHA256' || parsed.cipher?.name !== 'AES-256-GCM') {
-    throw new BackupError('طريقة التشفير في هذا الملف غير معروفة.');
+    throw new BackupError(translate(language, 'backupCrypto.unknownCipher'));
   }
 
   const salt = base64ToBytes(parsed.kdf.salt);
   const nonce = base64ToBytes(parsed.cipher.nonce);
   if (salt.length !== SALT_BYTES || nonce.length !== NONCE_BYTES) {
-    throw new BackupError('الملف تالف: بيانات التشفير غير مكتملة.');
+    throw new BackupError(translate(language, 'backupCrypto.corrupt'));
   }
 
   const key = deriveKey(password, salt, parsed.kdf.iterations);
@@ -140,12 +147,12 @@ export function decryptBackup(serialized: string, password: string): unknown {
     opened = gcm(key, nonce).decrypt(sealed);
   } catch {
     // GCM cannot tell a wrong key from a modified file, and neither can we.
-    throw new BackupError('كلمة المرور غير صحيحة، أو أن الملف تعرّض للتعديل.');
+    throw new BackupError(translate(language, 'backupCrypto.wrongPassword'));
   }
 
   try {
     return JSON.parse(new TextDecoder().decode(opened)) as unknown;
   } catch {
-    throw new BackupError('محتوى النسخة الاحتياطية غير قابل للقراءة.');
+    throw new BackupError(translate(language, 'backupCrypto.unreadable'));
   }
 }

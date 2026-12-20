@@ -8,7 +8,11 @@
  *
  * Run with: npx tsx tests/i18n.test.ts
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { DEFAULT_SCALARS, withScalarDefaults } from '../src/store/defaults';
+import { validateBackupPayload } from '../src/utils/backupSchema';
 import {
   ISOLATE_END,
   ISOLATE_START,
@@ -94,6 +98,58 @@ check('a saved English comes back', withScalarDefaults({ language: 'en' }).langu
 check('a saved Arabic comes back', withScalarDefaults({ language: 'ar' }).language === 'ar');
 check('anything else falls back to Arabic', withScalarDefaults({ language: 'fr' }).language === 'ar');
 check('a state from before the switch comes back in Arabic', withScalarDefaults({}).language === 'ar');
+
+// ── screens with no words of their own ───────────────────────────────────
+// A screen's words belong in the tables above. This catches the defect that
+// shipped more than once: an Arabic sentence left inside a component, so the
+// English app shows Arabic. Comments are stripped first, because a note in
+// Arabic is for the next reader and never reaches the screen. The list grows
+// with each screen that is finished.
+const TRANSLATED_SCREENS = [
+  'app/privacy.tsx',
+  'app/backup.tsx',
+  'app/help.tsx',
+  'app/about.tsx',
+  'src/components/OnboardingSteps.tsx',
+  'src/components/LockCover.tsx',
+  'src/components/DuaCard.tsx',
+  'app/(tabs)/duas.tsx',
+  'app/(tabs)/sadaqah.tsx',
+  'src/components/MemorialSwitcher.tsx',
+  'src/components/TasbihCard.tsx',
+  'src/utils/memoryBook.ts',
+  'app/memorials.tsx',
+  'app/memory/[id].tsx',
+  'src/components/SettingsPage.tsx',
+  'src/utils/backupSchema.ts',
+  'src/utils/backupCrypto.ts',
+];
+const withoutComments = (source: string) =>
+  source
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '')
+    .replace(/\s\/\/.*$/gm, '');
+for (const file of TRANSLATED_SCREENS) {
+  const source = withoutComments(readFileSync(join(process.cwd(), file), 'utf8'));
+  const stray = source.split('\n').find((line) => arabicLetters.test(line)) ?? '';
+  check(`${file}: carries no Arabic of its own`, stray === '', stray.trim());
+}
+
+// A refusal the reader cannot read is worse than no refusal: the file is
+// rejected in the language the app is speaking, and the English carries no
+// Arabic at all.
+const englishRefusal = validateBackupPayload({}, 'en');
+check(
+  'a refused backup explains itself in English',
+  !englishRefusal.ok && !arabicLetters.test(englishRefusal.errors.join(' ')),
+  englishRefusal.ok ? 'accepted' : englishRefusal.errors.join(' | '),
+);
+const arabicRefusal = validateBackupPayload({}, 'ar');
+check(
+  'and in Arabic',
+  !arabicRefusal.ok && arabicLetters.test(arabicRefusal.errors.join(' ')),
+  arabicRefusal.ok ? 'accepted' : arabicRefusal.errors.join(' | '),
+);
 
 if (failures.length > 0) {
   console.log(`\n${failures.length} failed:`);

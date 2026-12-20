@@ -210,6 +210,7 @@ export async function saveAppState(
     readById: state.readById,
     dua: state.dua,
     notifications: state.notifications,
+    settings: state.settings,
     theme: state.theme,
     language: state.language,
     currency: state.currency,

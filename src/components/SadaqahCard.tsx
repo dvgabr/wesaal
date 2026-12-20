@@ -26,6 +26,7 @@ import {
 import {themedStyles, colors, fonts, activeTextDirection, activeTextAlign} from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { Card } from './Card';
+import { TranslatedText } from './TranslatedText';
 import { Field } from './Field';
 import { PressableScale } from './PressableScale';
 import { PrimaryButton } from './PrimaryButton';
@@ -235,7 +236,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
         />
 
         <PrimaryButton label={t('log.save')} onPress={record} disabled={!canSave} />
-        {saved ? <Text style={styles.saved}>{saved}</Text> : null}
+        {saved ? <TranslatedText style={styles.saved} text={saved} /> : null}
       </Card>
 
       {entries.length === 0 ? (

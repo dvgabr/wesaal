@@ -28,6 +28,13 @@ import {
 } from '../utils/memorialCard';
 import { SHARE_COPYRIGHT, SHARE_SLOGAN, shareText } from '../utils/share';
 import { CARD_THEMES } from './ShareableDuaCard';
+import {
+  CARD_FAMILIES,
+  CardTypeControls,
+  DEFAULT_CARD_TYPE,
+  fitChosenSize,
+  type CardTypeOptions,
+} from './cardTypeControls';
 import { PrimaryButton } from './PrimaryButton';
 import { PressableScale } from './PressableScale';
 
@@ -99,16 +106,25 @@ function MemorialCardView({
   width,
   height,
   cardRef,
+  typeOptions,
 }: {
   card: ReturnType<typeof composeMemorialCard>;
   palette: (typeof CARD_THEMES)[CardThemeKey];
   width: number;
   height: number;
   cardRef: React.RefObject<ComponentRef<typeof View> | null>;
+  typeOptions?: CardTypeOptions;
 }) {
   // One scale for the whole card, taken from the width it is drawn at.
   const s = width / 360;
-  const duaSize = Math.min(26 * s, Math.max(13, (height - 150 * s) / 9));
+  const cardType = typeOptions ?? DEFAULT_CARD_TYPE;
+  const duaSize = fitChosenSize({
+    text: card.dua ?? '',
+    contentWidth: width - 64 * s,
+    available: Math.max(0, height - 260 * s),
+    lineHeight: cardType.lineHeight,
+    wanted: cardType.size,
+  });
 
   return (
     <View
@@ -147,7 +163,16 @@ function MemorialCardView({
           <View style={styles.cardMiddle}>
             <View style={[styles.rule, { backgroundColor: palette.accent }]} />
             <Text
-              style={[styles.cardDua, { color: palette.text, fontSize: duaSize, lineHeight: duaSize * 1.5 }]}
+              style={[
+                styles.cardDua,
+                {
+                  color: palette.text,
+                  fontSize: duaSize,
+                  lineHeight: Math.round(duaSize * cardType.lineHeight * 10) / 10,
+                  fontFamily: CARD_FAMILIES[cardType.family],
+                  textAlign: cardType.align,
+                },
+              ]}
               numberOfLines={8}
               adjustsFontSizeToFit
             >
@@ -198,6 +223,7 @@ export function ShareableMemorialCard({
   const [fields, setFields] = useState<Record<MemorialCardField, boolean>>(DEFAULT_CARD_FIELDS);
   const [duaChoice, setDuaChoice] = useState<MemorialCardDua>('daily');
   const [themeKey, setThemeKey] = useState<CardThemeKey>('emerald');
+  const [cardType, setCardType] = useState<CardTypeOptions>(DEFAULT_CARD_TYPE);
   const [ratioKey, setRatioKey] = useState<RatioKey>('square');
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -312,6 +338,7 @@ export function ShareableMemorialCard({
             showsVerticalScrollIndicator={false}
           >
             <MemorialCardView
+              typeOptions={cardType}
               card={card}
               palette={palette}
               width={previewWidth}
@@ -356,6 +383,12 @@ export function ShareableMemorialCard({
             </View>
 
             <View style={styles.section}>
+              <CardTypeControls
+                value={cardType}
+                onChange={setCardType}
+                onInteract={() => setStatus(null)}
+              />
+
               <Text style={styles.sectionLabel}>اللون</Text>
               <View style={styles.themeRow}>
                 {CARD_THEME_KEYS.map((key) => {

@@ -1,6 +1,7 @@
 import { Check, Copy, RefreshCw, Share2 } from 'lucide-react-native';
 import {Text, View} from 'react-native';
 
+import { useTranslation } from '../i18n/useTranslation';
 import {themedStyles, colors, fonts, activeTextDirection, activeTextAlign} from '../theme';
 import { Card } from './Card';
 import { IconButton } from './IconButton';
@@ -15,21 +16,22 @@ interface DuaCardProps {
 }
 
 export function DuaCard({ text, source, copied, onNext, onCopy, onShare }: DuaCardProps) {
+  const { t } = useTranslation();
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
         <View style={styles.labelRow}>
           <View style={styles.dot} />
-          <Text style={styles.label}>دعاء اليوم</Text>
+          <Text style={styles.label}>{t('duaCard.label')}</Text>
         </View>
         <View style={styles.actions}>
           <IconButton
-            accessibilityLabel="دعاء آخر"
+            accessibilityLabel={t('duaCard.next')}
             onPress={onNext}
             icon={<RefreshCw size={16} color={colors.primary} strokeWidth={1.9} />}
           />
           <IconButton
-            accessibilityLabel="نسخ الدعاء"
+            accessibilityLabel={t('duaCard.copy')}
             onPress={onCopy}
             icon={
               copied ? (
@@ -40,7 +42,7 @@ export function DuaCard({ text, source, copied, onNext, onCopy, onShare }: DuaCa
             }
           />
           <IconButton
-            accessibilityLabel="مشاركة الدعاء"
+            accessibilityLabel={t('duaCard.share')}
             onPress={onShare}
             icon={<Share2 size={16} color={colors.primary} strokeWidth={1.9} />}
           />

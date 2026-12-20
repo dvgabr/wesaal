@@ -13,7 +13,7 @@ import { useTranslation } from '../../i18n/useTranslation';
 
 export function BackupSection() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const FACTS = [t('backup.factOne'), t('backup.factPassword'), t('backup.factPhotos')];
   const lastBackupAt = useMemorialStore((state) => state.lastBackupAt);
   const notifications = useMemorialStore((state) => state.notifications);
@@ -38,7 +38,9 @@ export function BackupSection() {
       </View>
 
       <Text style={[styles.age, nudge && styles.ageNudge]}>
-        {nudge ? backupNudgeLine(lastBackupAt) : backupAgeLabel(lastBackupAt)}
+        {nudge
+          ? backupNudgeLine(lastBackupAt, new Date(), language)
+          : backupAgeLabel(lastBackupAt, new Date(), language)}
       </Text>
 
       <View style={styles.cadenceBlock}>

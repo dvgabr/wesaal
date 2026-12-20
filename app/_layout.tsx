@@ -5,8 +5,8 @@ import {
   Cairo_600SemiBold,
   Cairo_700Bold,
 } from '@expo-google-fonts/cairo';
-import { ReemKufi_400Regular } from '@expo-google-fonts/reem-kufi';
-import { ScheherazadeNew_400Regular } from '@expo-google-fonts/scheherazade-new';
+import { ArefRuqaa_400Regular } from '@expo-google-fonts/aref-ruqaa';
+import { NotoNaskhArabic_400Regular } from '@expo-google-fonts/noto-naskh-arabic';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -38,8 +38,8 @@ export default function RootLayout() {
     Cairo_700Bold,
     Amiri_400Regular,
     Amiri_700Bold,
-    ReemKufi_400Regular,
-    ScheherazadeNew_400Regular,
+    ArefRuqaa_400Regular,
+    NotoNaskhArabic_400Regular,
   });
 
   const hasHydrated = useMemorialStore((state) => state.hasHydrated);

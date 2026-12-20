@@ -26,6 +26,11 @@ import {
   normalizeCardText,
 } from '../utils/textCard';
 import { CARD_THEMES, DuaShareCard } from './ShareableDuaCard';
+import {
+  CardTypeControls,
+  DEFAULT_CARD_TYPE,
+  type CardTypeOptions,
+} from './cardTypeControls';
 import { Field } from './Field';
 import { PrimaryButton } from './PrimaryButton';
 import { PressableScale } from './PressableScale';
@@ -91,6 +96,7 @@ export function ShareableFreeTextCard({ visible, onClose }: ShareableFreeTextCar
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [themeKey, setThemeKey] = useState<CardThemeKey>('emerald');
+  const [cardType, setCardType] = useState<CardTypeOptions>(DEFAULT_CARD_TYPE);
   const [ratioKey, setRatioKey] = useState<RatioKey>('square');
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -184,6 +190,7 @@ export function ShareableFreeTextCard({ visible, onClose }: ShareableFreeTextCar
           >
             <View ref={cardRef} collapsable={false}>
               <DuaShareCard
+                typeOptions={cardType}
                 title={cardTextTitle(title)}
                 text={body || 'اكتب النص هنا…'}
                 palette={palette}
@@ -256,6 +263,12 @@ export function ShareableFreeTextCard({ visible, onClose }: ShareableFreeTextCar
             </View>
 
             <View style={styles.section}>
+              <CardTypeControls
+                value={cardType}
+                onChange={setCardType}
+                onInteract={() => setStatus(null)}
+              />
+
               <Text style={styles.sectionLabel}>اللون</Text>
               <View style={styles.themeRow}>
                 {CARD_THEME_KEYS.map((key) => {

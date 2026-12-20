@@ -3,13 +3,23 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { ArrowRight, Download, Info, KeyRound, Lock, ShieldCheck, Upload } from 'lucide-react-native';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Download,
+  Info,
+  KeyRound,
+  Lock,
+  ShieldCheck,
+  Upload,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import {Alert, Platform, Pressable, ScrollView, Text, TextInput, View, type TextStyle} from 'react-native';
 
 import { Card } from '../src/components/Card';
 import { PrimaryButton } from '../src/components/PrimaryButton';
 import { Screen } from '../src/components/Screen';
+import { useTranslation } from '../src/i18n/useTranslation';
 import { useMemorialStore } from '../src/store/useMemorialStore';
 import {themedStyles, colors, fonts, radii, activeTextDirection, activeTextAlign} from '../src/theme';
 import { BackupError, decryptBackup, encryptBackup } from '../src/utils/backupCrypto';
@@ -52,12 +62,13 @@ export default function BackupScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
   const router = useRouter();
+  const { t, language, dir } = useTranslation();
   const exportPayload = useMemorialStore((state) => state.exportPayload);
   const restoreFromBackup = useMemorialStore((state) => state.restoreFromBackup);
   const lastBackupAt = useMemorialStore((state) => state.lastBackupAt);
   const markBackupDone = useMemorialStore((state) => state.markBackupDone);
 
-  const ageLabel = backupAgeLabel(lastBackupAt);
+  const ageLabel = backupAgeLabel(lastBackupAt, new Date(), language);
   const nudge = needsBackupNudge(lastBackupAt);
 
   const [password, setPassword] = useState('');
@@ -70,9 +81,9 @@ export default function BackupScreen() {
     password.length === 0
       ? null
       : password.trim().length < 8
-        ? 'كلمة المرور يجب أن تكون ٨ أحرف على الأقل.'
+        ? t('backup.passwordShort')
         : confirm.length > 0 && password !== confirm
-          ? 'الكلمتان غير متطابقتين.'
+          ? t('backup.passwordMismatch')
           : null;
 
   const canExport = password.trim().length >= 8 && password === confirm && !busy;
@@ -82,7 +93,7 @@ export default function BackupScreen() {
     setStatus(null);
     try {
       const payload = await exportPayload();
-      const sealed = encryptBackup(payload, password, randomBytes);
+      const sealed = encryptBackup(payload, password, randomBytes, language);
       const photoCount = payload.state.photos?.length ?? 0;
       const filename = `dhikra-backup-${new Date().toISOString().slice(0, 10)}.dhikra.json`;
 
@@ -98,8 +109,8 @@ export default function BackupScreen() {
           tone: 'ok',
           message:
             photoCount > 0
-              ? `تم تنزيل النسخة المشفّرة ومعاها ${photoCount} صورة.`
-              : 'تم تنزيل النسخة المشفّرة.',
+              ? t('backup.exportedWebPhotos', { count: photoCount })
+              : t('backup.exportedWeb'),
         });
       } else {
         // Written to a `.part` name and only renamed once the whole file is on
@@ -120,15 +131,15 @@ export default function BackupScreen() {
         if (await Sharing.isAvailableAsync()) {
           await Sharing.shareAsync(uri, {
             mimeType: 'application/json',
-            dialogTitle: 'نسخة وصال المشفّرة',
+            dialogTitle: t('backup.shareTitle'),
           });
         }
         setStatus({
           tone: 'ok',
           message:
             photoCount > 0
-              ? `تم إنشاء النسخة المشفّرة ومعاها ${photoCount} صورة.`
-              : 'تم إنشاء النسخة المشفّرة وحفظها.',
+              ? t('backup.exportedPhotos', { count: photoCount })
+              : t('backup.exported'),
         });
       }
       // Recorded only once the file is actually in the user's hands.
@@ -139,7 +150,7 @@ export default function BackupScreen() {
         message:
           error instanceof BackupError
             ? error.message
-            : 'تعذّر إنشاء النسخة الاحتياطية على هذا الجهاز.',
+            : t('backup.exportFailed'),
       });
     } finally {
       setBusy(false);
@@ -154,19 +165,19 @@ export default function BackupScreen() {
   const restoreFromText = (text: string) => {
     let payload: unknown;
     try {
-      payload = decryptBackup(text, restorePassword);
+      payload = decryptBackup(text, restorePassword, language);
     } catch (error) {
       setStatus({
         tone: 'error',
         message:
           error instanceof BackupError
             ? error.message
-            : 'تعذّرت قراءة الملف. تأكد أنه نسخة من وصال.',
+            : t('backup.readFailed'),
       });
       return;
     }
 
-    const preview = validateBackupPayload(payload);
+    const preview = validateBackupPayload(payload, language);
     if (!preview.ok) {
       setStatus({ tone: 'error', message: preview.errors.join(' · ') });
       return;
@@ -174,12 +185,12 @@ export default function BackupScreen() {
 
     const incoming = preview.value.state.memorials.length;
     const current = useMemorialStore.getState().memorials.length;
-    const question = `سيتم استبدال البيانات الحالية (${current} سجل) ببيانات النسخة (${incoming} سجل). لا يمكن التراجع بعد الاستعادة.`;
+    const question = t('backup.confirmQuestion', { current, incoming });
 
     const apply = async () => {
       const result = await restoreFromBackup(payload);
       if (result.ok) {
-        setStatus({ tone: 'ok', message: 'تمت الاستعادة. بياناتك الآن كما كانت في النسخة.' });
+        setStatus({ tone: 'ok', message: t('backup.restored') });
         setRestorePassword('');
       } else {
         setStatus({ tone: 'error', message: result.errors.join(' · ') });
@@ -189,24 +200,24 @@ export default function BackupScreen() {
     if (Platform.OS === 'web') {
       const agreed = typeof window === 'undefined' ? false : window.confirm(question);
       if (agreed) void apply();
-      else setStatus({ tone: 'ok', message: 'أُلغيت الاستعادة. لم يتغيّر أي شيء.' });
+      else setStatus({ tone: 'ok', message: t('backup.cancelled') });
       return;
     }
 
-    Alert.alert('تأكيد الاستعادة', question, [
+    Alert.alert(t('backup.confirmTitle'), question, [
       {
-        text: 'إلغاء',
+        text: t('backup.cancel'),
         style: 'cancel',
-        onPress: () => setStatus({ tone: 'ok', message: 'أُلغيت الاستعادة. لم يتغيّر شيء.' }),
+        onPress: () => setStatus({ tone: 'ok', message: t('backup.cancelled') }),
       },
-      { text: 'استعادة', style: 'destructive', onPress: () => void apply() },
+      { text: t('backup.restore'), style: 'destructive', onPress: () => void apply() },
     ]);
   };
 
   const handleRestore = async () => {
     setStatus(null);
     if (restorePassword.trim().length === 0) {
-      setStatus({ tone: 'error', message: 'أدخل كلمة المرور أولاً.' });
+      setStatus({ tone: 'error', message: t('backup.enterPassword') });
       return;
     }
     setBusy(true);
@@ -239,7 +250,7 @@ export default function BackupScreen() {
       }
       restoreFromText(await FileSystem.readAsStringAsync(asset.uri));
     } catch {
-      setStatus({ tone: 'error', message: 'تعذّر فتح الملف على هذا الجهاز.' });
+      setStatus({ tone: 'error', message: t('backup.openFailed') });
     } finally {
       setBusy(false);
     }
@@ -252,10 +263,14 @@ export default function BackupScreen() {
           onPress={() => router.back()}
           style={styles.backRow}
           accessibilityRole="button"
-          accessibilityLabel="رجوع"
+          accessibilityLabel={t('settings.back')}
         >
-          <ArrowRight size={18} color={colors.text} strokeWidth={2} />
-          <Text style={styles.backLabel}>النسخ الاحتياطي</Text>
+          {dir === 'ltr' ? (
+            <ArrowLeft size={18} color={colors.text} strokeWidth={2} />
+          ) : (
+            <ArrowRight size={18} color={colors.text} strokeWidth={2} />
+          )}
+          <Text style={styles.backLabel}>{t('backup.title')}</Text>
         </Pressable>
       </View>
 
@@ -266,53 +281,45 @@ export default function BackupScreen() {
             <Text style={styles.sectionTitle}>{ageLabel}</Text>
           </View>
           {nudge ? (
-            <Text style={styles.body}>{backupNudgeLine(lastBackupAt)}</Text>
+            <Text style={styles.body}>{backupNudgeLine(lastBackupAt, new Date(), language)}</Text>
           ) : (
-            <Text style={styles.body}>
-              النسخة الأخيرة شاملة. خد واحدة جديدة كل شهر، وكل مرة تضيف صور.
-            </Text>
+            <Text style={styles.body}>{t('backup.upToDate')}</Text>
           )}
         </Card>
 
         <Card style={styles.section}>
           <View style={styles.titleRow}>
             <ShieldCheck size={18} color={colors.primary} strokeWidth={1.8} />
-            <Text style={styles.sectionTitle}>ملف مشفّر بكلمة مرور</Text>
+            <Text style={styles.sectionTitle}>{t('backup.encryptedTitle')}</Text>
           </View>
-          <Text style={styles.body}>
-            يُشفَّر الملف على جهازك بمعيار AES-256-GCM، بمفتاح مشتق من كلمة مرورك. لا تُخزَّن الكلمة ولا تُرسَل إلى أي مكان. بدون الكلمة لا يمكن فتح النسخة.
-          </Text>
+          <Text style={styles.body}>{t('backup.encryptedBody')}</Text>
           <View style={styles.noteRow}>
             <Lock size={14} color={colors.textMuted} strokeWidth={1.8} />
-            <Text style={styles.note}>
-              قفل الشاشة ببصمة الجهاز شيء آخر: يحمي فتح التطبيق فقط، ولا يشفّر هذا الملف.
-            </Text>
+            <Text style={styles.note}>{t('backup.lockNote')}</Text>
           </View>
           <View style={styles.warning}>
             <KeyRound size={14} color={colors.warning} strokeWidth={2} />
             <Text style={styles.noteStrong}>
-              {Platform.OS === 'web'
-                ? 'الصور تُضمَّن في النسخة على الموبايل فقط؛ هنا تُحفظ الذكريات بنصوصها.'
-                : 'الصور المرفقة بالذكريات تُضمَّن في النسخة ومعاها ترجع. الصورة الأكبر من ٢ ميجا تُترك بره، والكل بيتوقف عند ٢٠ ميجا، عشان الملف يفضل ينفع يتبعت.'}
+              {Platform.OS === 'web' ? t('backup.photosWeb') : t('backup.photosNative')}
             </Text>
           </View>
         </Card>
 
         <Card style={styles.section}>
-          <Text style={styles.sectionTitle}>تصدير نسخة</Text>
+          <Text style={styles.sectionTitle}>{t('backup.exportTitle')}</Text>
           <PasswordInput
             value={password}
             onChangeText={setPassword}
-            placeholder="كلمة مرور (٨ أحرف على الأقل)"
+            placeholder={t('backup.passwordPlaceholder')}
           />
           <PasswordInput
             value={confirm}
             onChangeText={setConfirm}
-            placeholder="تأكيد كلمة المرور"
+            placeholder={t('backup.confirmPlaceholder')}
           />
           {passwordProblem ? <Text style={styles.error}>{passwordProblem}</Text> : null}
           <PrimaryButton
-            label="إنشاء نسخة مشفّرة"
+            label={t('backup.exportButton')}
             onPress={() => void handleExport()}
             disabled={!canExport}
             loading={busy}
@@ -321,18 +328,15 @@ export default function BackupScreen() {
         </Card>
 
         <Card style={styles.section}>
-          <Text style={styles.sectionTitle}>استعادة من ملف</Text>
-          <Text style={styles.body}>
-            الاستعادة تستبدل البيانات الحالية بالكامل، ولن تُكتب أي بيانات إن كان الملف ناقصًا أو
-            غير صالح.
-          </Text>
+          <Text style={styles.sectionTitle}>{t('backup.restoreTitle')}</Text>
+          <Text style={styles.body}>{t('backup.restoreBody')}</Text>
           <PasswordInput
             value={restorePassword}
             onChangeText={setRestorePassword}
-            placeholder="كلمة المرور المستخدمة عند التصدير"
+            placeholder={t('backup.restorePlaceholder')}
           />
           <PrimaryButton
-            label="اختيار ملف واستعادته"
+            label={t('backup.restoreButton')}
             variant="quiet"
             onPress={() => void handleRestore()}
             disabled={busy}

@@ -27,6 +27,7 @@ import type {
   HajjRecord,
   Khatma,
   NotificationSettings,
+  SettingsScrollState,
   ThemeName,
   UserProfile,
 } from './types';
@@ -304,6 +305,7 @@ export function withScalarDefaults(saved: unknown): PersistedScalars {
       rotatedAt: number(dua.rotatedAt, DEFAULT_SCALARS.dua.rotatedAt),
     },
     notifications: withNotificationDefaults(value.notifications),
+    settings: withSettingsDefaults(value.settings),
     theme: value.theme === 'night' ? 'night' : DEFAULT_SCALARS.theme,
     language: value.language === 'en' ? 'en' : DEFAULT_SCALARS.language,
     currency: readCurrency(value.currency),

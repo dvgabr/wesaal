@@ -12,6 +12,7 @@
  * Kept free of React Native and of the file system, so the arithmetic and the
  * wording can be tested without a device.
  */
+import { translate, type Language } from '../i18n/strings';
 
 /** One photo's bytes, before base64: about a 2 MB picture. */
 export const MAX_PHOTO_BYTES = 2_000_000;
@@ -80,14 +81,18 @@ export function backupAgeDays(lastBackupAt: string | null | undefined, now: Date
 }
 
 /** «آخر نسخة احتياطية: النهاردة» / «إمبارح» / «قبل 12 يوم» / «لسه ما عملتش نسخة». */
-export function backupAgeLabel(lastBackupAt: string | null | undefined, now: Date = new Date()): string {
+export function backupAgeLabel(
+  lastBackupAt: string | null | undefined,
+  now: Date = new Date(),
+  language: Language = 'ar',
+): string {
   const days = backupAgeDays(lastBackupAt, now);
-  if (days === null) return 'لسه ما عملتش نسخة احتياطية';
-  if (days === 0) return 'آخر نسخة احتياطية: النهاردة';
-  if (days === 1) return 'آخر نسخة احتياطية: إمبارح';
-  if (days === 2) return 'آخر نسخة احتياطية: قبل يومين';
-  if (days <= 10) return `آخر نسخة احتياطية: قبل ${days} أيام`;
-  return `آخر نسخة احتياطية: قبل ${days} يوم`;
+  if (days === null) return translate(language, 'backup.ageNever');
+  if (days === 0) return translate(language, 'backup.ageToday');
+  if (days === 1) return translate(language, 'backup.ageYesterday');
+  if (days === 2) return translate(language, 'backup.ageTwo');
+  if (days <= 10) return translate(language, 'backup.ageDays', { days });
+  return translate(language, 'backup.ageOne', { days });
 }
 
 /**
@@ -101,9 +106,13 @@ export function needsBackupNudge(lastBackupAt: string | null | undefined, now: D
 }
 
 /** The one sentence the nudge says, in the app's own voice. */
-export function backupNudgeLine(lastBackupAt: string | null | undefined, now: Date = new Date()): string {
+export function backupNudgeLine(
+  lastBackupAt: string | null | undefined,
+  now: Date = new Date(),
+  language: Language = 'ar',
+): string {
   const days = backupAgeDays(lastBackupAt, now);
-  if (days === null) return 'خد نسخة مشفّرة مرة واحدة، تبقى معاك لو حصل حاجة للموبايل.';
-  if (days >= BACKUP_NUDGE_DAYS) return `بقالك ${days} يوم من غير نسخة. خد نسخة جديدة تحفظ الذكريات والصور.`;
+  if (days === null) return translate(language, 'backup.nudgeNever');
+  if (days >= BACKUP_NUDGE_DAYS) return translate(language, 'backup.nudgeDays', { days });
   return '';
 }

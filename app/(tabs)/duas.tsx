@@ -9,6 +9,7 @@ import { IconButton } from '../../src/components/IconButton';
 import { Ornament } from '../../src/components/Ornament';
 import { PressableScale } from '../../src/components/PressableScale';
 import { Screen } from '../../src/components/Screen';
+import { TranslatedText } from '../../src/components/TranslatedText';
 import { ShareableDuaCard } from '../../src/components/ShareableDuaCard';
 import { ShareableFreeTextCard } from '../../src/components/ShareableFreeTextCard';
 import { DUAS, formatDua, type Dua } from '../../src/data/duas';
@@ -119,7 +120,9 @@ export default function DuasScreen() {
           >
             <View style={[styles.readPill, readCount > 0 && styles.readPillActive]}>
               <Check size={13} color={readCount > 0 ? colors.white : colors.primary} strokeWidth={2.2} />
-              <Text style={[styles.readLabel, readCount > 0 && styles.readLabelActive]}>قرأته</Text>
+              <Text style={[styles.readLabel, readCount > 0 && styles.readLabelActive]}>
+                {t('duas.readIt')}
+              </Text>
               {readCount > 0 ? <Text style={styles.readCount}>{readCount}</Text> : null}
             </View>
           </PressableScale>
@@ -198,13 +201,16 @@ export default function DuasScreen() {
             <Text style={styles.emptyTitle}>
               {t(onlyFavorites ? 'duas.emptyFavorites' : 'duas.emptyTitle')}
             </Text>
-            <Text style={styles.emptyHint}>
-              {onlyFavorites
-                ? memorial
-                  ? t('duas.emptyFavoritesHint', { name: memorial.name })
-                  : t('duas.emptyFavoritesHintPlain')
-                : t('duas.emptyHint')}
-            </Text>
+            <TranslatedText
+              style={styles.emptyHint}
+              text={
+                onlyFavorites
+                  ? memorial
+                    ? t('duas.emptyFavoritesHint', { name: memorial.name })
+                    : t('duas.emptyFavoritesHintPlain')
+                  : t('duas.emptyHint')
+              }
+            />
           </Card>
         }
         ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -260,10 +266,10 @@ const styles = themedStyles((c) => ({
   // The floating button sits on the end side of an RTL layout, which is the
   // left edge; `left` is physical on purpose, the same way the memories
   // screen's own button is placed.
-  fabWrap: { position: 'absolute', left: 8, bottom: 4 },
+  fabWrap: { position: 'absolute', start: 20, bottom: 20 },
   fab: {
-    width: 44,
-    height: 44,
+    width: 56,
+    height: 56,
     borderRadius: radii.lg + 8,
     backgroundColor: c.primary,
     alignItems: 'center',

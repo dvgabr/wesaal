@@ -181,8 +181,8 @@ export const fonts = {
   bold: 'Cairo_700Bold',
   dua: 'Amiri_400Regular',
   duaBold: 'Amiri_700Bold',
-  duaKufi: 'ReemKufi_400Regular',
-  duaNaskh: 'ScheherazadeNew_400Regular',
+  duaRuqaa: 'ArefRuqaa_400Regular',
+  duaNaskh: 'NotoNaskhArabic_400Regular',
 } as const;
 
 /** Soft elevation. Cards sit on the page rather than float above it. */

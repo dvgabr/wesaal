@@ -50,7 +50,7 @@ const EXCEPTIONS: Record<string, Exception> = {
     reason:
       'The dua and its source are Arabic text shown as they were written; the card around them follows the language.',
     writingDirection: 2,
-    textAlign: 2,
+    textAlign: 1,
     direction: 0,
     textAlignProp: 0,
   },

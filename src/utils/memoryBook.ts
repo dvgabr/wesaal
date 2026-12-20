@@ -8,6 +8,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
+import { translate, type Language } from '../i18n/strings';
 import type { Memory } from '../store/types';
 import { MAX_BOOK_PHOTOS, buildMemoryBookHtml, type MemoryBookInput } from './memoryBookHtml';
 
@@ -41,12 +42,15 @@ async function readPhotos(memories: Memory[]): Promise<Record<string, string>> {
  * On the web there is no system PDF printer behind this, so it says so instead
  * of failing silently.
  */
-export async function exportMemoryBook(input: Omit<MemoryBookInput, 'photos'>): Promise<{
+export async function exportMemoryBook(
+  input: Omit<MemoryBookInput, 'photos'>,
+  language: Language = 'ar',
+): Promise<{
   ok: boolean;
   message: string;
 }> {
   if (Platform.OS === 'web') {
-    return { ok: false, message: 'تصدير PDF يتم من التطبيق على الموبايل.' };
+    return { ok: false, message: translate(language, 'memoryBook.webOnly') };
   }
   try {
     const photos = await readPhotos(input.memories);
@@ -56,12 +60,12 @@ export async function exportMemoryBook(input: Omit<MemoryBookInput, 'photos'>): 
       await Sharing.shareAsync(uri, {
         mimeType: 'application/pdf',
         UTI: 'com.adobe.pdf',
-        dialogTitle: 'دفتر الذكريات',
+        dialogTitle: translate(language, 'memoryBook.shareTitle'),
       });
-      return { ok: true, message: 'الملف جاهز.' };
+      return { ok: true, message: translate(language, 'memoryBook.ready') };
     }
-    return { ok: true, message: `الملف محفوظ على الجهاز: ${uri}` };
+    return { ok: true, message: translate(language, 'memoryBook.saved', { uri }) };
   } catch {
-    return { ok: false, message: 'تعذّر إنشاء الملف. جرّب مرة أخرى.' };
+    return { ok: false, message: translate(language, 'memoryBook.failed') };
   }
 }

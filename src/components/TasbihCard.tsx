@@ -38,7 +38,7 @@ export function TasbihCard({ session, overall, onTap, onReset }: TasbihCardProps
           haptic
           scaleTo={0.95}
           accessibilityRole="button"
-          accessibilityLabel="تسبيحة"
+          accessibilityLabel={t('tasbih.countA11y')}
         >
           <View style={styles.halo}>
             <View style={styles.circle}>

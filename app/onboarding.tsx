@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useState } from 'react';
 import {Pressable, ScrollView, Text, View} from 'react-native';
 
@@ -7,6 +7,7 @@ import { Ornament } from '../src/components/Ornament';
 import { PrimaryButton } from '../src/components/PrimaryButton';
 import { Screen } from '../src/components/Screen';
 import { genderForRelationship } from '../src/data/relationships';
+import { useTranslation } from '../src/i18n/useTranslation';
 import { useMemorialStore } from '../src/store/useMemorialStore';
 import {themedStyles, colors, fonts, activeTextDirection, activeTextAlign} from '../src/theme';
 import type { Gender } from '../src/utils/text';
@@ -14,6 +15,7 @@ import type { Gender } from '../src/utils/text';
 export default function OnboardingScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
+  const { t, dir } = useTranslation();
   const completeOnboarding = useMemorialStore((state) => state.completeOnboarding);
 
   const [step, setStep] = useState(0);
@@ -61,16 +63,20 @@ export default function OnboardingScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.topRow}>
-          <Text style={styles.brand}>وصال</Text>
+          <Text style={styles.brand}>{t('app.name')}</Text>
           {step > 0 ? (
             <Pressable
               onPress={() => setStep(0)}
               style={styles.backRow}
               accessibilityRole="button"
-              accessibilityLabel="رجوع"
+              accessibilityLabel={t('settings.back')}
             >
-              <ChevronRight size={16} color={colors.textSecondary} strokeWidth={2} />
-              <Text style={styles.backLabel}>رجوع</Text>
+              {dir === 'ltr' ? (
+                <ChevronLeft size={16} color={colors.textSecondary} strokeWidth={2} />
+              ) : (
+                <ChevronRight size={16} color={colors.textSecondary} strokeWidth={2} />
+              )}
+              <Text style={styles.backLabel}>{t('settings.back')}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -99,17 +105,17 @@ export default function OnboardingScreen() {
 
         <View style={styles.quoteBlock}>
           <Ornament width={34} />
-          <Text style={styles.quote}>الدعاء هديةٌ لا تنقطع لمن رحل.</Text>
+          <Text style={styles.quote}>{t('onboarding.quote')}</Text>
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
         <PrimaryButton
-          label={step === 0 ? 'التالي' : 'ابدأ رحلة الدعاء'}
+          label={step === 0 ? t('onboarding.next') : t('onboarding.start')}
           onPress={handleNext}
           disabled={!canContinue}
         />
-        <Text style={styles.privacy}>بياناتك تبقى على جهازك، ولا تُرسل إلى أي مكان.</Text>
+        <Text style={styles.privacy}>{t('onboarding.privacy')}</Text>
       </View>
     </Screen>
   );

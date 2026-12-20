@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
-import { ArrowRight } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../theme';
+import { useTranslation } from '../i18n/useTranslation';
 import { Screen } from './Screen';
 
 interface SettingsPageProps {
@@ -21,6 +22,7 @@ interface SettingsPageProps {
  */
 export function SettingsPage({ title, subtitle, children }: SettingsPageProps) {
   const router = useRouter();
+  const { t, dir } = useTranslation();
   // The page runs to the bottom of the screen, so its last card has to clear
   // the phone's own navigation bar.
   const insets = useSafeAreaInsets();
@@ -31,9 +33,13 @@ export function SettingsPage({ title, subtitle, children }: SettingsPageProps) {
           onPress={() => router.back()}
           style={styles.backRow}
           accessibilityRole="button"
-          accessibilityLabel="رجوع"
+          accessibilityLabel={t('settings.back')}
         >
-          <ArrowRight size={18} color={colors.text} strokeWidth={2} />
+          {dir === 'ltr' ? (
+            <ArrowLeft size={18} color={colors.text} strokeWidth={2} />
+          ) : (
+            <ArrowRight size={18} color={colors.text} strokeWidth={2} />
+          )}
           <Text style={styles.backLabel}>{title}</Text>
         </Pressable>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}

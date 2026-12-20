@@ -1,6 +1,8 @@
 import {Text, View} from 'react-native';
 
 import { RELATIONSHIPS } from '../data/relationships';
+import type { StringKey } from '../i18n/strings';
+import { useTranslation } from '../i18n/useTranslation';
 import {themedStyles, fonts, activeTextDirection, activeTextAlign} from '../theme';
 import type { Gender } from '../utils/text';
 import { DateField } from './DateField';
@@ -8,9 +10,9 @@ import { Dropdown } from './Dropdown';
 import { Field } from './Field';
 import { SegmentedControl } from './SegmentedControl';
 
-const GENDER_SEGMENTS: { key: Gender; label: string }[] = [
-  { key: 'male', label: 'ذكر' },
-  { key: 'female', label: 'أنثى' },
+const GENDER_SEGMENTS: { key: Gender; label: StringKey }[] = [
+  { key: 'male', label: 'onboarding.male' },
+  { key: 'female', label: 'onboarding.female' },
 ];
 
 export function StepProgress({ current, total = 2 }: { current: number; total?: number }) {
@@ -34,32 +36,32 @@ interface UserStepProps {
 }
 
 export function UserStep({ name, gender, onNameChange, onGenderChange }: UserStepProps) {
+  const { t } = useTranslation();
+  const segments = GENDER_SEGMENTS.map((item) => ({ key: item.key, label: t(item.label) }));
   return (
     <View style={styles.step}>
       <View style={styles.stepHeader}>
-        <Text style={styles.stepTitle}>لنتعرّف عليك</Text>
-        <Text style={styles.stepHint}>اسمك يظهر في الترحيب وفي تذكيرات لطيفة.</Text>
+        <Text style={styles.stepTitle}>{t('onboarding.userTitle')}</Text>
+        <Text style={styles.stepHint}>{t('onboarding.userHint')}</Text>
       </View>
 
       <Field
-        label="اسمك"
+        label={t('onboarding.nameLabel')}
         value={name}
         onChangeText={onNameChange}
-        placeholder="مثال: أحمد"
+        placeholder={t('onboarding.namePlaceholder')}
         maxLength={30}
       />
 
       <View style={styles.fieldBlock}>
-        <Text style={styles.fieldLabel}>جنسك</Text>
+        <Text style={styles.fieldLabel}>{t('onboarding.genderLabel')}</Text>
         <SegmentedControl
-          segments={GENDER_SEGMENTS}
+          segments={segments}
           value={gender}
           onChange={onGenderChange}
-          accessibilityLabel="الصيغة المناسبة"
+          accessibilityLabel={t('onboarding.formLabel')}
         />
-        <Text style={styles.fieldHelper}>
-          يساعدنا في صياغة الأدعية والتذكيرات بصيغة المخاطَب الصحيحة.
-        </Text>
+        <Text style={styles.fieldHelper}>{t('onboarding.genderHint')}</Text>
       </View>
     </View>
   );
@@ -86,43 +88,41 @@ export function DeceasedStep({
   onGenderChange,
   onDateChange,
 }: DeceasedStepProps) {
+  const { t } = useTranslation();
+  const segments = GENDER_SEGMENTS.map((item) => ({ key: item.key, label: t(item.label) }));
   return (
     <View style={styles.step}>
       <View style={styles.stepHeader}>
-        <Text style={styles.stepTitle}>من تحب أن تدعو له؟</Text>
-        <Text style={styles.stepHint}>
-          كل دعاء في التطبيق سيُصاغ بصيغة تناسبه، وستبدأ منه رحلة الدعاء.
-        </Text>
+        <Text style={styles.stepTitle}>{t('onboarding.deceasedTitle')}</Text>
+        <Text style={styles.stepHint}>{t('onboarding.deceasedHint')}</Text>
       </View>
 
       <Field
-        label="الاسم الذي تحب أن تراه"
+        label={t('onboarding.deceasedNameLabel')}
         value={name}
         onChangeText={onNameChange}
-        placeholder="مثال: أبي، جدتي، محمد"
+        placeholder={t('onboarding.deceasedNamePlaceholder')}
         maxLength={30}
       />
 
       <Dropdown
-        label="صلة القرابة"
-        accessibilityLabel="صلة القرابة"
+        label={t('onboarding.relationshipLabel')}
+        accessibilityLabel={t('onboarding.relationshipLabel')}
         value={relationship}
         options={RELATIONSHIPS.map((item) => ({ value: item.label, label: item.label }))}
         onChange={onRelationshipChange}
       />
 
       <View style={styles.fieldBlock}>
-        <Text style={styles.fieldLabel}>الصيغة المناسبة</Text>
-        <SegmentedControl segments={GENDER_SEGMENTS} value={gender} onChange={onGenderChange} />
+        <Text style={styles.fieldLabel}>{t('onboarding.formLabel')}</Text>
+        <SegmentedControl segments={segments} value={gender} onChange={onGenderChange} />
         <Text style={styles.fieldHelper}>
-          {gender === 'female'
-            ? 'ستُصاغ الأدعية بصيغة المؤنث: لها، وارحمها.'
-            : 'ستُصاغ الأدعية بصيغة المذكر: له، وارحمه.'}
+          {gender === 'female' ? t('onboarding.femaleForm') : t('onboarding.maleForm')}
         </Text>
       </View>
 
       <DateField
-        label="تاريخ الوفاة"
+        label={t('onboarding.deathDateLabel')}
         value={dateOfDeath}
         onChange={onDateChange}
         maximumDate={new Date()}

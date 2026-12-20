@@ -48,7 +48,7 @@ export function MemorialSwitcher({
               haptic
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              accessibilityLabel={`اختيار ${memorial.name}`}
+              accessibilityLabel={t('switcher.choose', { name: memorial.name })}
             >
               <View style={[styles.chip, selected && styles.chipActive]}>
                 <Text style={[styles.label, selected && styles.labelActive]} numberOfLines={1}>
@@ -85,7 +85,7 @@ export function MemorialSwitcher({
         <PressableScale
           onPress={() => onEdit(active)}
           accessibilityRole="button"
-          accessibilityLabel={`تعديل ${active.name}`}
+          accessibilityLabel={t('switcher.edit', { name: active.name })}
           scaleTo={0.94}
         >
           <View style={styles.editButton}>

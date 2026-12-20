@@ -1,6 +1,7 @@
 import { Lock } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 
+import { useTranslation } from '../i18n/useTranslation';
 import { colors, radii, rtl, spacing, themedStyles } from '../theme';
 
 /**
@@ -8,21 +9,22 @@ import { colors, radii, rtl, spacing, themedStyles } from '../theme';
  * background. It carries nothing of the user's: no name, no date, no memory.
  */
 export function LockCover({ onUnlock }: { onUnlock: () => void }) {
+  const { t } = useTranslation();
   return (
     <View style={[styles.root, rtl]}>
       <View style={styles.card}>
         <View style={styles.badge}>
           <Lock size={26} color={colors.primary} strokeWidth={1.8} />
         </View>
-        <Text style={styles.title}>وصال مقفول</Text>
-        <Text style={styles.hint}>افتح ببصمة الجهاز لتشوف الذكريات والرسائل.</Text>
+        <Text style={styles.title}>{t('lock.coverTitle')}</Text>
+        <Text style={styles.hint}>{t('lock.coverHint')}</Text>
         <Pressable
           onPress={onUnlock}
           accessibilityRole="button"
-          accessibilityLabel="افتح التطبيق ببصمة الجهاز"
+          accessibilityLabel={t('lock.unlockA11y')}
           style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
         >
-          <Text style={styles.buttonText}>افتح</Text>
+          <Text style={styles.buttonText}>{t('lock.unlock')}</Text>
         </Pressable>
       </View>
     </View>

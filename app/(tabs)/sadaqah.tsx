@@ -11,6 +11,7 @@ import { HajjCard } from '../../src/components/HajjCard';
 import { KhatmaCard } from '../../src/components/KhatmaCard';
 import { SadaqahGoals } from '../../src/components/SadaqahGoals';
 import { useDigits } from '../../src/hooks/useDigits';
+import { useTranslation } from '../../src/i18n/useTranslation';
 import { useActiveMemorial, useMemorialStore } from '../../src/store/useMemorialStore';
 import { themedStyles, fonts, activeTextDirection} from '../../src/theme';
 
@@ -24,6 +25,7 @@ import { themedStyles, fonts, activeTextDirection} from '../../src/theme';
 export default function SadaqahScreen() {
   // Subscribes to the theme so a palette change redraws this screen.
   useMemorialStore((state) => state.theme);
+  const { t } = useTranslation();
   const memorial = useActiveMemorial();
   const { showSadaqahGoals, showKhatmaCard, showHajjCard } = useMemorialStore(
     (state) => state.settings,
@@ -66,15 +68,19 @@ export default function SadaqahScreen() {
   const today = format(formatDate(new Date(), 'd MMMM yyyy', { locale: ar }));
 
   const subtitle = !memorial
-    ? 'أضف سجلًا أولًا'
+    ? t('sadaqah.addFirst')
     : entries.length === 0
-      ? `في ذكرى ${memorial.name}`
-      : `${entries.length} ${entries.length === 1 ? 'صدقة' : 'صدقات'} في ذكرى ${memorial.name}`;
+      ? t('sadaqah.forMemorial', { name: memorial.name })
+      : t('sadaqah.countLine', {
+          count: entries.length,
+          unit: t(entries.length === 1 ? 'sadaqah.countOne' : 'sadaqah.countMany'),
+          name: memorial.name,
+        });
 
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="سجل الصدقات" subtitle={subtitle} />
+        <ScreenHeader title={t('sadaqah.title')} subtitle={subtitle} />
 
         {memorial && showSadaqahGoals && (
           <SadaqahGoals
@@ -107,11 +113,8 @@ export default function SadaqahScreen() {
           />
         ) : (
           <Card style={styles.empty}>
-            <Text style={styles.emptyTitle}>لا يوجد سجل بعد</Text>
-            <Text style={styles.emptyHint}>
-              من الشاشة الرئيسية أضف من تحب أن تتذكّره، وبعدها يمكنك تسجيل ما أهديته من صدقة أو
-              سقيا أو قرآن باسمه.
-            </Text>
+            <Text style={styles.emptyTitle}>{t('sadaqah.emptyTitle')}</Text>
+            <Text style={styles.emptyHint}>{t('sadaqah.emptyHint')}</Text>
           </Card>
         )}
       </ScrollView>

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import {View} from 'react-native';
 
-import {themedStyles} from '../theme';
-import { AppText } from './AppText';
+import {themedStyles, typography} from '../theme';
+import { TranslatedText } from './TranslatedText';
 
 interface ScreenHeaderProps {
   title: string;
@@ -14,13 +14,9 @@ export function ScreenHeader({ title, subtitle, action }: ScreenHeaderProps) {
   return (
     <View style={styles.row}>
       <View style={styles.textBlock}>
-        <AppText variant="title">
-          {title}
-        </AppText>
+        <TranslatedText text={title} style={typography.screenTitle} />
         {subtitle ? (
-          <AppText variant="subtitle" style={styles.subtitle}>
-            {subtitle}
-          </AppText>
+          <TranslatedText text={subtitle} style={[typography.screenSubtitle, styles.subtitle]} />
         ) : null}
       </View>
       {action ? <View style={styles.action}>{action}</View> : null}

@@ -10,7 +10,8 @@ import { MAX_CUSTOM_LINE } from '../data/notificationCopy';
 import { readCurrency } from './currency';
 import { normalizeTags } from './memoryTags';
 import { withNotificationDefaults } from '../store/defaults';
-import type { Language } from '../i18n/strings';
+import type { Language, StringKey } from '../i18n/strings';
+import { translate } from '../i18n/strings';
 import type {
   Gender,
   HajjRecord,
@@ -138,17 +139,25 @@ const isDateString = (value: unknown): value is string =>
 const MEMORY_TAGS: MemoryTag[] = ['moment', 'advice', 'food', 'photo', 'other'];
 const SADAQAH_KINDS: SadaqahKind[] = ['money', 'water', 'food', 'quran'];
 
-function checkMemorial(raw: unknown, index: number, errors: string[]): Memorial | null {
+/** One sentence in the language the screen is speaking. */
+type Translate = (key: StringKey, vars?: Record<string, string | number>) => string;
+
+function checkMemorial(
+  raw: unknown,
+  index: number,
+  errors: string[],
+  t: Translate,
+): Memorial | null {
   if (!isObject(raw)) {
-    errors.push(`السجل رقم ${index + 1} ليس صالحًا.`);
+    errors.push(t('backupError.memorialInvalid', { index: index + 1 }));
     return null;
   }
-  if (!isString(raw.id) || raw.id.length === 0) errors.push(`السجل رقم ${index + 1}: معرّف مفقود.`);
+  if (!isString(raw.id) || raw.id.length === 0) errors.push(t('backupError.memorialNoId', { index: index + 1 }));
   if (!isString(raw.name) || raw.name.trim().length === 0)
-    errors.push(`السجل رقم ${index + 1}: الاسم مفقود.`);
-  if (!isGender(raw.gender)) errors.push(`السجل رقم ${index + 1}: الجنس غير معروف.`);
+    errors.push(t('backupError.memorialNoName', { index: index + 1 }));
+  if (!isGender(raw.gender)) errors.push(t('backupError.memorialBadGender', { index: index + 1 }));
   if (!isDateString(raw.dateOfDeath))
-    errors.push(`السجل رقم ${index + 1}: تاريخ الوفاة غير صالح.`);
+    errors.push(t('backupError.memorialBadDate', { index: index + 1 }));
   if (errors.length > 0) return null;
 
   return {
@@ -161,51 +170,53 @@ function checkMemorial(raw: unknown, index: number, errors: string[]): Memorial 
   };
 }
 
-export function validateBackupPayload(raw: unknown): ValidationResult {
+export function validateBackupPayload(raw: unknown, language: Language = 'ar'): ValidationResult {
   const errors: string[] = [];
+  // The file is checked in the language the reader will see the refusal in.
+  const t: Translate = (key, vars) => translate(language, key, vars);
 
-  if (!isObject(raw)) return { ok: false, errors: ['الملف لا يحتوي بيانات صالحة.'] };
-  if (raw.app !== BACKUP_APP_TAG) return { ok: false, errors: ['هذا الملف ليس نسخة من وصال.'] };
+  if (!isObject(raw)) return { ok: false, errors: [t('backupError.notAnObject')] };
+  if (raw.app !== BACKUP_APP_TAG) return { ok: false, errors: [t('backupError.notWesaal')] };
   if (raw.schemaVersion !== BACKUP_SCHEMA_VERSION)
-    return { ok: false, errors: ['إصدار النسخة الاحتياطية غير مدعوم.'] };
-  if (!isObject(raw.state)) return { ok: false, errors: ['الملف ناقص: لا توجد بيانات.'] };
+    return { ok: false, errors: [t('backupError.badVersion')] };
+  if (!isObject(raw.state)) return { ok: false, errors: [t('backupError.noState')] };
 
   const state = raw.state;
 
   const memorials: Memorial[] = [];
   if (!Array.isArray(state.memorials) || state.memorials.length === 0) {
-    errors.push('النسخة لا تحتوي أي سجل.');
+    errors.push(t('backupError.noMemorials'));
   } else {
     state.memorials.forEach((entry, index) => {
-      const memorial = checkMemorial(entry, index, errors);
+      const memorial = checkMemorial(entry, index, errors, t);
       if (memorial) memorials.push(memorial);
     });
   }
 
   const ids = new Set(memorials.map((memorial) => memorial.id));
-  if (ids.size !== memorials.length) errors.push('معرّفات السجلات مكرّرة.');
+  if (ids.size !== memorials.length) errors.push(t('backupError.duplicateIds'));
 
   const activeMemorialId = isString(state.activeMemorialId) ? state.activeMemorialId : null;
   if (activeMemorialId && !ids.has(activeMemorialId)) {
-    errors.push('السجل النشط غير موجود في الملف.');
+    errors.push(t('backupError.activeMissing'));
   }
 
   const memories: Memory[] = [];
   if (state.memories !== undefined) {
     if (!Array.isArray(state.memories)) {
-      errors.push('قائمة الذكريات غير صالحة.');
+      errors.push(t('backupError.memoriesInvalid'));
     } else {
       state.memories.forEach((entry, index) => {
         if (!isObject(entry) || !isString(entry.id) || !isString(entry.memorialId)) {
-          errors.push(`الذكرى رقم ${index + 1} غير صالحة.`);
+          errors.push(t('backupError.memoryInvalid', { index: index + 1 }));
           return;
         }
         if (!ids.has(entry.memorialId)) {
-          errors.push(`الذكرى رقم ${index + 1} تشير إلى سجل غير موجود.`);
+          errors.push(t('backupError.memoryOrphan', { index: index + 1 }));
           return;
         }
         if (!isString(entry.title) || !isString(entry.body)) {
-          errors.push(`الذكرى رقم ${index + 1} ناقصة.`);
+          errors.push(t('backupError.memoryIncomplete', { index: index + 1 }));
           return;
         }
         memories.push({
@@ -236,7 +247,7 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
   if (Array.isArray(state.letters)) {
     state.letters.forEach((entry, index) => {
       if (!isObject(entry) || !isString(entry.id) || !isString(entry.memorialId) || !ids.has(entry.memorialId)) {
-        errors.push(`الرسالة رقم ${index + 1} غير صالحة.`);
+        errors.push(t('backupError.letterInvalid', { index: index + 1 }));
         return;
       }
       letters.push({
@@ -253,11 +264,11 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
   if (Array.isArray(state.sadaqah)) {
     state.sadaqah.forEach((entry, index) => {
       if (!isObject(entry) || !isString(entry.id) || !isString(entry.memorialId) || !ids.has(entry.memorialId)) {
-        errors.push(`سجل الصدقة رقم ${index + 1} غير صالح.`);
+        errors.push(t('backupError.sadaqahInvalid', { index: index + 1 }));
         return;
       }
       if (!SADAQAH_KINDS.includes(entry.kind as SadaqahKind)) {
-        errors.push(`سجل الصدقة رقم ${index + 1}: النوع غير معروف.`);
+        errors.push(t('backupError.sadaqahBadKind', { index: index + 1 }));
         return;
       }
       sadaqah.push({
@@ -275,12 +286,12 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
   const tasbihByMemorial: Record<string, TasbihCount> = {};
   if (state.tasbihByMemorial !== undefined) {
     if (!isObject(state.tasbihByMemorial)) {
-      errors.push('عدادات التسبيح غير صالحة.');
+      errors.push(t('backupError.tasbihInvalid'));
     } else {
       for (const [memorialId, value] of Object.entries(state.tasbihByMemorial)) {
         if (!ids.has(memorialId)) continue;
         if (!isObject(value) || !isFiniteNumber(value.session) || !isFiniteNumber(value.overall)) {
-          errors.push('عداد تسبيح غير صالح.');
+          errors.push(t('backupError.tasbihEntryInvalid'));
           continue;
         }
         tasbihByMemorial[memorialId] = {
@@ -298,14 +309,14 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
     ? { name: state.user.name, gender: state.user.gender }
     : null;
   if (state.user !== null && state.user !== undefined && user === null) {
-    errors.push('بيانات المستخدم غير صالحة.');
+    errors.push(t('backupError.userInvalid'));
   }
 
   const remembranceDays: Record<string, string[]> = {};
   if (isObject(state.remembranceDays)) {
     for (const [memorialId, value] of Object.entries(state.remembranceDays)) {
       if (!Array.isArray(value) || value.some((day) => !isString(day) || !DAY_PATTERN.test(day))) {
-        errors.push('سجل أيام التذكّر غير صالح.');
+        errors.push(t('backupError.remembranceInvalid'));
         continue;
       }
       remembranceDays[memorialId] = [...new Set(value as string[])].sort().reverse().slice(0, 400);
@@ -327,7 +338,7 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
         !isString(entry.memorialId) ||
         !known.has(entry.memorialId)
       ) {
-        errors.push('ختمة قرآن غير صالحة.');
+        errors.push(t('backupError.khatmaInvalid'));
         continue;
       }
       const target = isFiniteNumber(entry.targetJuz) ? Math.round(entry.targetJuz) : 30;
@@ -366,7 +377,7 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
         !isString(entry.date) ||
         !DAY_PATTERN.test(entry.date)
       ) {
-        errors.push('سجل حج أو عمرة غير صالح.');
+        errors.push(t('backupError.hajjInvalid'));
         continue;
       }
       records.push({
@@ -394,7 +405,7 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
         !isFiniteNumber(entry.target) ||
         entry.target <= 0
       ) {
-        errors.push(`هدف الصدقة رقم ${index + 1} غير صالح.`);
+        errors.push(t('backupError.goalInvalid', { index: index + 1 }));
         return;
       }
       const period: SadaqahPeriod = entry.period === 'month' ? 'month' : 'week';
@@ -415,7 +426,7 @@ export function validateBackupPayload(raw: unknown): ValidationResult {
   if (isObject(state.duaFavorites)) {
     for (const [memorialId, value] of Object.entries(state.duaFavorites)) {
       if (!Array.isArray(value) || value.some((id) => !isString(id))) {
-        errors.push('قائمة المفضلة غير صالحة.');
+        errors.push(t('backupError.favoritesInvalid'));
         continue;
       }
       // A favourite belongs to a memorial in this file. One that names a
