@@ -15,13 +15,26 @@ const GENDER_SEGMENTS: { key: Gender; label: StringKey }[] = [
   { key: 'female', label: 'onboarding.female' },
 ];
 
-export function StepProgress({ current, total = 2 }: { current: number; total?: number }) {
+export function StepProgress({
+  current,
+  total = 2,
+  onDark = false,
+}: {
+  current: number;
+  total?: number;
+  /** Set when the bars sit on a colour block and have to read light. */
+  onDark?: boolean;
+}) {
   return (
     <View style={styles.progress}>
       {Array.from({ length: total }).map((_, index) => (
         <View
           key={`step-${index}`}
-          style={[styles.progressBar, index < current && styles.progressBarActive]}
+          style={[
+            styles.progressBar,
+            onDark && styles.progressBarOnDark,
+            index < current && styles.progressBarActive,
+          ]}
         />
       ))}
     </View>
@@ -88,8 +101,14 @@ export function DeceasedStep({
   onGenderChange,
   onDateChange,
 }: DeceasedStepProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const segments = GENDER_SEGMENTS.map((item) => ({ key: item.key, label: t(item.label) }));
+  // The stored value is the Arabic label, because the rest of the app keys
+  // gender and pronouns off it; only what the list shows follows the language.
+  const relationshipOptions = RELATIONSHIPS.map((item) => ({
+    value: item.label,
+    label: language === 'en' ? item.labelEn : item.label,
+  }));
   return (
     <View style={styles.step}>
       <View style={styles.stepHeader}>
@@ -109,7 +128,7 @@ export function DeceasedStep({
         label={t('onboarding.relationshipLabel')}
         accessibilityLabel={t('onboarding.relationshipLabel')}
         value={relationship}
-        options={RELATIONSHIPS.map((item) => ({ value: item.label, label: item.label }))}
+        options={relationshipOptions}
         onChange={onRelationshipChange}
       />
 
@@ -144,6 +163,9 @@ const styles = themedStyles((c) => ({
   },
   progressBarActive: {
     backgroundColor: c.accent,
+  },
+  progressBarOnDark: {
+    backgroundColor: 'rgba(255,255,255,0.24)',
   },
   step: {
     gap: 20,

@@ -9,11 +9,12 @@ import { PrimaryButton } from '../src/components/PrimaryButton';
 import { Screen } from '../src/components/Screen';
 import { useTranslation } from '../src/i18n/useTranslation';
 import { ScreenHeader } from '../src/components/ScreenHeader';
+import { ScreenHero } from '../src/components/ScreenHero';
 import { useDigits } from '../src/hooks/useDigits';
 import { useMemorialStats } from '../src/hooks/useMemorialStats';
 import { useMemorialStore } from '../src/store/useMemorialStore';
 import type { Memorial } from '../src/store/types';
-import { colors, fonts, radii, themedStyles, activeTextAlign} from '../src/theme';
+import { colors, direction, fonts, radii, themedStyles, activeTextAlign} from '../src/theme';
 import { daysThisMonth, monthName } from '../src/utils/remembrance';
 import { calendarDaysBetween, parseDeathDate } from '../src/utils/time';
 
@@ -44,9 +45,13 @@ export default function MemorialsScreen() {
 
   return (
     <Screen>
-      <View style={styles.header}>
-        <ScreenHeader title={t('people.title')} subtitle={t('people.subtitle')} />
-      </View>
+      <ScreenHero section="people" style={styles.hero}>
+        <ScreenHeader
+          title={t('people.title')}
+          subtitle={t('people.subtitle')}
+          onDark={direction.header === 'block'}
+        />
+      </ScreenHero>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {memorials.length === 0 ? (
           <Text style={styles.empty}>{t('people.empty')}</Text>
@@ -118,8 +123,10 @@ export default function MemorialsScreen() {
 }
 
 const styles = themedStyles((c) => ({
+  // The block sits outside the padded list, so it keeps to the screen's width.
+  hero: { marginHorizontal: 0, marginTop: 0, paddingBottom: 16, gap: 8 },
   header: { paddingHorizontal: 20, paddingTop: 26, paddingBottom: 12 },
-  content: { paddingHorizontal: 20, paddingBottom: 34, gap: 12 },
+  content: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 34, gap: 12 },
   empty: { textAlign: activeTextAlign(), color: c.textSecondary, fontFamily: fonts.regular, fontSize: 14 },
   card: {
     backgroundColor: c.surface,

@@ -56,21 +56,19 @@ export default function MemoryScreen() {
   return (
     <SettingsPage title={memory.title.trim() || t('memoryScreen.title')} subtitle={date}>
       <Card style={styles.card}>
-        <View style={styles.meta}>
-          <Text style={styles.date}>{date}</Text>
-          {memory.favorite ? (
-            <Heart size={16} color={colors.accent} fill={colors.accent} strokeWidth={1.9} />
-          ) : null}
-        </View>
-
-        {category || (memory.customTags ?? []).length > 0 ? (
-          <View style={styles.tags}>
-            {category ? <Text style={styles.tag}>{category}</Text> : null}
-            {(memory.customTags ?? []).map((tag) => (
-              <Text key={tag} style={styles.customTag}>
-                {tag}
-              </Text>
-            ))}
+        {category || (memory.customTags ?? []).length > 0 || memory.favorite ? (
+          <View style={styles.meta}>
+            <View style={styles.tags}>
+              {category ? <Text style={styles.tag}>{category}</Text> : null}
+              {(memory.customTags ?? []).map((tag) => (
+                <Text key={tag} style={styles.customTag}>
+                  {tag}
+                </Text>
+              ))}
+            </View>
+            {memory.favorite ? (
+              <Heart size={16} color={colors.accent} fill={colors.accent} strokeWidth={1.9} />
+            ) : null}
           </View>
         ) : null}
 
@@ -89,7 +87,11 @@ export default function MemoryScreen() {
         ) : null}
       </Card>
 
-      <PrimaryButton label={t('memoryScreen.edit')} onPress={() => setEditing(true)} />
+      <PrimaryButton
+        variant="quiet"
+        label={t('memoryScreen.edit')}
+        onPress={() => setEditing(true)}
+      />
 
       <MemoryModal
         visible={editing}
@@ -135,21 +137,17 @@ const styles = themedStyles((c) => ({
     textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),
   },
-  card: { gap: 12 },
+  // The date already sits in the header, so the card no longer repeats it and
+  // the reading card keeps its own space under the block instead of riding up
+  // over the colour edge: the block ends here, not behind a card.
+  card: { gap: 14 },
   meta: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
   },
-  date: {
-    fontFamily: fonts.regular,
-    fontSize: 11.5,
-    lineHeight: 18,
-    color: c.textMuted,
-    writingDirection: activeTextDirection(),
-  },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, flex: 1 },
   tag: {
     fontFamily: fonts.medium,
     fontSize: 10.5,
@@ -182,8 +180,8 @@ const styles = themedStyles((c) => ({
   },
   body: {
     fontFamily: fonts.regular,
-    fontSize: 15,
-    lineHeight: 28,
+    fontSize: 16,
+    lineHeight: 30,
     color: c.text,
     textAlign: activeTextAlign(),
     writingDirection: activeTextDirection(),

@@ -6,6 +6,7 @@ import { ScrollView, Text } from 'react-native';
 import { Card } from '../../src/components/Card';
 import { Screen } from '../../src/components/Screen';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { ScreenHero } from '../../src/components/ScreenHero';
 import { SadaqahCard } from '../../src/components/SadaqahCard';
 import { HajjCard } from '../../src/components/HajjCard';
 import { KhatmaCard } from '../../src/components/KhatmaCard';
@@ -13,7 +14,7 @@ import { SadaqahGoals } from '../../src/components/SadaqahGoals';
 import { useDigits } from '../../src/hooks/useDigits';
 import { useTranslation } from '../../src/i18n/useTranslation';
 import { useActiveMemorial, useMemorialStore } from '../../src/store/useMemorialStore';
-import { themedStyles, fonts, activeTextDirection} from '../../src/theme';
+import { themedStyles, fonts, direction, activeTextDirection} from '../../src/theme';
 
 /**
  * The giving log, on its own tab.
@@ -67,6 +68,8 @@ export default function SadaqahScreen() {
   // The same date the rest of the app writes, in the user's own digits.
   const today = format(formatDate(new Date(), 'd MMMM yyyy', { locale: dateLocale(language) }));
 
+  // رواق opens the screen on its colour block, so the header reads light.
+  const dark = direction.header === 'block';
   const subtitle = !memorial
     ? t('sadaqah.addFirst')
     : entries.length === 0
@@ -80,7 +83,9 @@ export default function SadaqahScreen() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t('sadaqah.title')} subtitle={subtitle} />
+        <ScreenHero section="sadaqah" style={styles.hero}>
+          <ScreenHeader title={t('sadaqah.title')} subtitle={subtitle} onDark={dark} />
+        </ScreenHero>
 
         {memorial && showSadaqahGoals && (
           <SadaqahGoals
@@ -124,6 +129,7 @@ export default function SadaqahScreen() {
 
 const styles = themedStyles((c) => ({
   content: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 28, gap: 14 },
+  hero: { paddingBottom: 16, gap: 10 },
   empty: { gap: 6, alignItems: 'center', paddingVertical: 26 },
   emptyTitle: {
     fontFamily: fonts.semibold,

@@ -33,7 +33,7 @@ interface SadaqahQuickCardProps {
  */
 export function SadaqahQuickCard({ entries, onAdd, onOpenLog }: SadaqahQuickCardProps) {
   const format = useDigits();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const kindLabel = (key: SadaqahKind) => t(`kind.${key}` as StringKey);
   /** Four buttons share one row, so the quick add says the kind in one word. */
   const quickLabel = (key: SadaqahKind) => t(`quick.${key}` as StringKey);
@@ -91,7 +91,7 @@ export function SadaqahQuickCard({ entries, onAdd, onOpenLog }: SadaqahQuickCard
         <Text style={styles.juz}>
           {[
             totals.juz > 0 ? t('log.juzRead', { count: format(totals.juz) }) : null,
-            totals.amount > 0 ? t('log.amounts', { amount: format(formatAmount(totals.amount)) }) : null,
+            totals.amount > 0 ? t('log.amounts', { amount: format(formatAmount(totals.amount, language)) }) : null,
           ]
             .filter(Boolean)
             .join(' · ')}

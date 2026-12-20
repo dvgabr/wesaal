@@ -47,10 +47,10 @@ export function sadaqahTotals(entries: SadaqahEntry[]): SadaqahTotals {
 export const CURRENCY_LABEL = 'ج.م';
 
 /** A recorded amount, printed as a number with the currency after it: «150 ج.م». */
-export function formatAmount(amount: number): string {
+export function formatAmount(amount: number, language: 'ar' | 'en' = 'ar'): string {
   const rounded = Math.round(amount * 100) / 100;
   const number = Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(2);
-  return `${number} ${currencyLabel()}`;
+  return `${number} ${currencyLabel(undefined, language)}`;
 }
 
 /** A guard against a mistyped amount, not a limit on generosity. */
@@ -122,7 +122,7 @@ export function givingSummary(totals: SadaqahTotals, language: 'ar' | 'en' = 'ar
   const parts: string[] = [];
   if (totals.total > 0) parts.push(countPhrase(totals.total, language));
   if (totals.juz > 0) parts.push(juzPhrase(totals.juz, language));
-  if (totals.amount > 0) parts.push(formatAmount(totals.amount));
+  if (totals.amount > 0) parts.push(formatAmount(totals.amount, language));
   return parts.join(' · ');
 }
 

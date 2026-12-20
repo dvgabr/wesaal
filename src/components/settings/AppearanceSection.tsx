@@ -30,7 +30,7 @@ export function AppearanceSection() {
   const setArabicDigits = useMemorialStore((state) => state.setArabicDigits);
   const currency = useMemorialStore((state) => state.currency);
   const setCurrency = useMemorialStore((state) => state.setCurrency);
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const OPTIONS: ThemeOption[] = [
     {
       key: 'light',
@@ -67,7 +67,7 @@ export function AppearanceSection() {
       <View style={styles.currencyBlock}>
         <Text style={styles.currencyTitle}>{t('appearance.currency')}</Text>
         <Text style={styles.currencyHint}>
-          {t('appearance.currencyHint', { label: currencyLabel(currency) })}
+          {t('appearance.currencyHint', { label: currencyLabel(currency, language) })}
         </Text>
         <View style={styles.currencyChips}>
           {CURRENCIES.map((option) => {

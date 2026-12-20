@@ -138,7 +138,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
           <Text style={styles.juz}>
             {[
               totals.juz > 0 ? t('log.juzRead', { count: format(totals.juz) }) : null,
-              totals.amount > 0 ? t('log.amounts', { amount: format(formatAmount(totals.amount)) }) : null,
+              totals.amount > 0 ? t('log.amounts', { amount: format(formatAmount(totals.amount, language)) }) : null,
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -256,7 +256,7 @@ export function SadaqahCard({ entries, onAdd, onDelete }: SadaqahCardProps) {
             entry.juz
               ? `${entry.juz} ${entry.juz === 1 ? t('log.juzOne') : t('log.juzMany')}`
               : null,
-            entry.amount ? format(formatAmount(entry.amount)) : null,
+            entry.amount ? format(formatAmount(entry.amount, language)) : null,
           ]
             .filter(Boolean)
             .join(' · ');

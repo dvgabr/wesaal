@@ -14,24 +14,31 @@ export type CurrencyCode = 'EGP' | 'SAR' | 'AED' | 'KWD' | 'QAR' | 'JOD' | 'USD'
 
 export interface Currency {
   code: CurrencyCode;
-  /** Printed after the number. */
+  /** Printed after the number, in Arabic. */
   label: string;
+  /** The same label for an English screen: «E£» rather than «ج.م». */
+  labelEn: string;
   /** What the picker calls it. */
   name: string;
 }
 
-const EGYPTIAN_POUND: Currency = { code: 'EGP', label: 'ج.م', name: 'الجنيه المصري' };
+const EGYPTIAN_POUND: Currency = {
+  code: 'EGP',
+  label: 'ج.م',
+  labelEn: 'E£',
+  name: 'الجنيه المصري',
+};
 
 export const CURRENCIES: readonly Currency[] = [
   EGYPTIAN_POUND,
-  { code: 'SAR', label: 'ر.س', name: 'الريال السعودي' },
-  { code: 'AED', label: 'د.إ', name: 'الدرهم الإماراتي' },
-  { code: 'KWD', label: 'د.ك', name: 'الدينار الكويتي' },
-  { code: 'QAR', label: 'ر.ق', name: 'الريال القطري' },
-  { code: 'JOD', label: 'د.أ', name: 'الدينار الأردني' },
-  { code: 'USD', label: '$', name: 'الدولار الأمريكي' },
-  { code: 'EUR', label: '€', name: 'اليورو' },
-  { code: 'GBP', label: '£', name: 'الجنيه الإسترليني' },
+  { code: 'SAR', label: 'ر.س', labelEn: 'SAR', name: 'الريال السعودي' },
+  { code: 'AED', label: 'د.إ', labelEn: 'AED', name: 'الدرهم الإماراتي' },
+  { code: 'KWD', label: 'د.ك', labelEn: 'KWD', name: 'الدينار الكويتي' },
+  { code: 'QAR', label: 'ر.ق', labelEn: 'QAR', name: 'الريال القطري' },
+  { code: 'JOD', label: 'د.أ', labelEn: 'JOD', name: 'الدينار الأردني' },
+  { code: 'USD', label: '$', labelEn: '$', name: 'الدولار الأمريكي' },
+  { code: 'EUR', label: '€', labelEn: '€', name: 'اليورو' },
+  { code: 'GBP', label: '£', labelEn: '£', name: 'الجنيه الإسترليني' },
 ];
 
 /** Egypt is the default: the app is written for an Egyptian reader. */
@@ -57,8 +64,12 @@ export function currencyFor(code: CurrencyCode | string | null | undefined): Cur
 }
 
 /** The label printed after an amount: «ج.م» by default. */
-export function currencyLabel(code?: CurrencyCode | string | null): string {
-  return currencyFor(code ?? active).label;
+export function currencyLabel(
+  code?: CurrencyCode | string | null,
+  language: 'ar' | 'en' = 'ar',
+): string {
+  const currency = currencyFor(code ?? active);
+  return language === 'en' ? currency.labelEn : currency.label;
 }
 
 /** What a backup file carries when the field is missing (files made before it). */

@@ -68,6 +68,6 @@ export function TranslatedText({ text, valueStyle, style, ...rest }: TranslatedT
 
 const styles = themedStyles(() => ({
   value: {
-    fontFamily: fonts.duaNaskh,
+    fontFamily: fonts.regular,
   },
 }));

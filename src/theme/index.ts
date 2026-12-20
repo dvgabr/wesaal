@@ -144,14 +144,14 @@ export const cardShadow: ViewStyle = look.shadow;
  * their labels. Read at use, so a theme flip redraws it.
  */
 export function sectionTint(section: HeroSection): string {
-  // Settings is not a tab, so it borrows the home wash; only its own block
-  // colour matters, and that is the direction's, not a section's.
-  const key = section === 'settings' ? 'home' : section;
+  // Settings and the memorials list are not tabs, so they borrow the home
+  // wash; only their block colour matters, and that is the direction's.
+  const key = section === 'settings' || section === 'people' ? 'home' : section;
   return activePalette === nightColors ? look.nightTints[key] : look.tints[key];
 }
 
-/** The screens that open on a strip: the four tabs, and the settings stack. */
-export type HeroSection = 'home' | 'duas' | 'memories' | 'sadaqah' | 'settings';
+/** The screens that open on a strip: the four tabs, and the pages behind them. */
+export type HeroSection = 'home' | 'duas' | 'memories' | 'sadaqah' | 'settings' | 'people';
 
 /**
  * The colours of the strip at the top of a screen: the page itself, a tinted

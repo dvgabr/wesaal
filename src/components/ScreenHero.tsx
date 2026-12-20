@@ -49,6 +49,7 @@ const styles = themedStyles(() => ({
   block: {
     ...rtl,
     marginHorizontal: -20,
+    marginBottom:10,
     marginTop: -10,
     paddingHorizontal: 20,
     paddingTop: 16,

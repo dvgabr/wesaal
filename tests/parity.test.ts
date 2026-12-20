@@ -14,7 +14,9 @@ import { join } from 'node:path';
 import { format, parseISO } from 'date-fns';
 
 import { STRINGS, translate } from '../src/i18n/strings';
+import { CURRENCIES, currencyLabel } from '../src/utils/currency';
 import { dateLocale } from '../src/utils/dateLocale';
+import { formatAmount } from '../src/utils/sadaqah';
 import { formatHijri } from '../src/utils/hijri';
 
 let passed = 0;
@@ -83,6 +85,21 @@ for (const kind of sadaqahKinds) {
   const english = translate('en', `kind.${kind}` as never);
   check(`giving «${kind}» is said in English on an English screen`, english.length > 0 && !arabic.test(english), english);
 }
+
+// ── Money ──────────────────────────────────────────────────────────────────
+// An amount is printed with its currency after it; on an English screen that
+// label cannot be an Arabic one, or the giving log reads «Total: ج.م 500».
+const arabicCurrency = CURRENCIES.filter((currency) => arabic.test(currencyLabel(currency.code, 'en'))).map(
+  (currency) => currency.code,
+);
+check('every currency has an English label', arabicCurrency.length === 0, arabicCurrency.join(', '));
+check(
+  'and the Arabic label is still Arabic',
+  arabic.test(currencyLabel('EGP', 'ar')) && currencyLabel('EGP', 'ar') !== currencyLabel('EGP', 'en'),
+  `${currencyLabel('EGP', 'ar')} / ${currencyLabel('EGP', 'en')}`,
+);
+check('an English amount carries the English label', !arabic.test(formatAmount(500, 'en')), formatAmount(500, 'en'));
+check('an Arabic amount carries the Arabic one', arabic.test(formatAmount(500, 'ar')), formatAmount(500, 'ar'));
 
 // ── Nothing goes back to a hardcoded locale ────────────────────────────────
 // One helper decides the month names; a screen that imports its own locale is
