@@ -4,7 +4,7 @@
  */
 export const SHARE_BRAND = 'وصال';
 export const SHARE_SLOGAN = 'حتى لا ينقطع أثرهم';
-export const SHARE_COPYRIGHT = '© وصال';
+export const SHARE_COPYRIGHT = '';
 
 /**
  * The prayer, its reference when it has one, and the app's copyright, so text
