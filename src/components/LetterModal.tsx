@@ -55,7 +55,7 @@ export function LetterModal({ visible, letter, onClose, onSave, onDelete }: Lett
           accessibilityElementsHidden
         />
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior="padding"
           style={styles.sheetWrap}
         >
           <View
@@ -140,7 +140,7 @@ const styles = themedStyles((c) => ({
     borderTopRightRadius: radii.xl,
     paddingHorizontal: 20,
     paddingTop: 10,
-    maxHeight: '92%',
+    maxHeight: '100%',
   },
   scroll: { flexGrow: 0, flexShrink: 1 },
   footer: {

@@ -3,6 +3,7 @@ import { Heart, Image as ImageIcon, Plus, Trash2, X } from 'lucide-react-native'
 import { useEffect, useState } from 'react';
 import {
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -90,6 +91,9 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
 
   const pickImage = async () => {
     tapFeedback();
+    // The picker opens over the sheet: dismiss the keyboard first, or the
+    // picker comes up behind it and the form stays half-covered on return.
+    Keyboard.dismiss();
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
@@ -118,7 +122,9 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
           accessibilityElementsHidden
         />
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          // Inside a Modal the window is not resized on Android, so the
+          // keyboard only moves the sheet if we pad for it on both platforms.
+          behavior="padding"
           style={styles.sheetWrap}
         >
           <View
@@ -145,6 +151,10 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.form}
               keyboardShouldPersistTaps="handled"
+              // Keep the field being typed in above the keyboard, and let a
+              // drag put the keyboard away without losing the sheet.
+              automaticallyAdjustKeyboardInsets
+              keyboardDismissMode="on-drag"
             >
               <Field
                 label={t('memoryModal.titleLabel')}
@@ -320,7 +330,9 @@ const styles = themedStyles((c) => ({
     justifyContent: 'flex-end',
   },
   sheetWrap: {
+    flex: 1,
     width: '100%',
+    justifyContent: 'flex-end',
     ...rtl,
   },
   sheet: {
@@ -330,7 +342,9 @@ const styles = themedStyles((c) => ({
     borderTopRightRadius: radii.xl,
     paddingHorizontal: 20,
     paddingTop: 10,
-    maxHeight: '92%',
+    // The wrap is now the space left above the keyboard, so the sheet may use
+    // all of it: the header and the save button stay put and the form scrolls.
+    maxHeight: '100%',
   },
   scroll: { flexGrow: 0, flexShrink: 1 },
   footer: {

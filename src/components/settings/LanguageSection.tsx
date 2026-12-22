@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { LANGUAGES, type Language } from '../../i18n/strings';
 import { useTranslation } from '../../i18n/useTranslation';
 import { useMemorialStore } from '../../store/useMemorialStore';
-import { fonts, themedStyles, activeTextDirection} from '../../theme';
+import { fonts, themedStyles} from '../../theme';
 import { PressableScale } from '../PressableScale';
 import { SettingsSection } from './SettingsUI';
 
