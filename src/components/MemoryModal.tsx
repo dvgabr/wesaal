@@ -344,9 +344,16 @@ const styles = themedStyles((c) => ({
     paddingTop: 10,
     // The wrap is now the space left above the keyboard, so the sheet may use
     // all of it: the header and the save button stay put and the form scrolls.
+    flexShrink: 1,
     maxHeight: '100%',
   },
-  scroll: { flexGrow: 0, flexShrink: 1 },
+  // The form keeps a floor height. Without it the padded wrapper squeezes the
+  // list to nothing when the keyboard opens and the fields disappear, leaving
+  // only the header and the save button.
+  // The form keeps a floor height. Without it the padded wrapper squeezes the
+  // list to nothing when the keyboard opens and the fields disappear, leaving
+  // only the header and the save button.
+  scroll: { flexGrow: 0, flexShrink: 1, minHeight: 200 },
   footer: {
     paddingTop: 12,
     gap: 4,

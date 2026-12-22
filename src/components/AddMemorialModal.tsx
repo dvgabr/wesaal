@@ -120,6 +120,7 @@ export function AddMemorialModal({
               style={styles.scroll}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.form}
+              automaticallyAdjustKeyboardInsets
               keyboardShouldPersistTaps="handled"
             >
               <Field
@@ -212,7 +213,7 @@ const styles = themedStyles((c) => ({
     backgroundColor: 'rgba(30, 41, 38, 0.32)',
     justifyContent: 'flex-end',
   },
-  sheetWrap: { flex: 1, width: '100%', justifyContent: 'flex-end' },
+  sheetWrap: { flex: 1, width: '100%', justifyContent: 'flex-end', ...rtl },
   sheet: {
     ...rtl,
     backgroundColor: c.background,
@@ -222,7 +223,8 @@ const styles = themedStyles((c) => ({
     paddingTop: 8,
     maxHeight: '100%',
   },
-  scroll: { flexGrow: 0, flexShrink: 1 },
+  // Floor height, so the form cannot shrink to nothing under the keyboard.
+  scroll: { flexGrow: 0, flexShrink: 1, minHeight: 200 },
   handle: {
     width: 38,
     height: 4,

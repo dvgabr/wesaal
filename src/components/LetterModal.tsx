@@ -79,6 +79,7 @@ export function LetterModal({ visible, letter, onClose, onSave, onDelete }: Lett
               style={styles.scroll}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.form}
+              automaticallyAdjustKeyboardInsets
               keyboardShouldPersistTaps="handled"
             >
               <Text style={styles.hint}>
@@ -132,7 +133,7 @@ const styles = themedStyles((c) => ({
     backgroundColor: 'rgba(30, 41, 38, 0.32)',
     justifyContent: 'flex-end',
   },
-  sheetWrap: { width: '100%', ...rtl },
+  sheetWrap: { flex: 1, width: '100%', justifyContent: 'flex-end', ...rtl },
   sheet: {
     ...rtl,
     backgroundColor: c.background,
@@ -142,7 +143,8 @@ const styles = themedStyles((c) => ({
     paddingTop: 10,
     maxHeight: '100%',
   },
-  scroll: { flexGrow: 0, flexShrink: 1 },
+  // Floor height, so the form cannot shrink to nothing under the keyboard.
+  scroll: { flexGrow: 0, flexShrink: 1, minHeight: 200 },
   footer: {
     paddingTop: 12,
     gap: 4,
