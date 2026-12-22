@@ -53,7 +53,7 @@
   },
   "scripts": {
     "start": "expo start",
-    "build": "npm run build:android",
+    "build": "npx expo prebuild --platform android --clean && cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a",
     "build:android": "npx expo prebuild --platform android --clean && cd android && ./gradlew assembleRelease",
     "build:ios": "npx expo prebuild --platform ios --clean && npx expo run:ios --configuration Release",
     "android": "expo run:android",
