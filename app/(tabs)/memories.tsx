@@ -548,6 +548,8 @@ const styles = themedStyles((c) => ({
     gap: 8,
   },
   search: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -627,6 +629,7 @@ const styles = themedStyles((c) => ({
   switchLabelOnDark: { color: c.onBlock },
   tools: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
   favToggle: {
+    flexShrink: 0,
     width: 44,
     height: 44,
     borderRadius: radii.pill,
