@@ -15,7 +15,7 @@ import {
 import { captureRef } from 'react-native-view-shot';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, radii, rtl, themedStyles, activeTextDirection, activeTextAlign} from '../theme';
+import { colors, fonts, radii, rtl, themedStyles,  } from '../theme';
 import { successFeedback } from '../utils/haptics';
 import { shareText } from '../utils/share';
 import {
@@ -153,7 +153,7 @@ export function ShareableFreeTextCard({ visible, onClose }: ShareableFreeTextCar
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={[styles.overlay, rtl]}>
+      <View style={[styles.overlay, { ...rtl }]}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
@@ -374,20 +374,20 @@ const styles = themedStyles((c) => ({
   },
   headerText: { flex: 1, gap: 2 },
   title: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.bold,
     fontSize: 17,
     lineHeight: 26,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   subtitle: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 19,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   close: {
     width: 34,
@@ -399,12 +399,12 @@ const styles = themedStyles((c) => ({
   },
   section: { width: '100%', gap: 8 },
   sectionLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   ratioRow: { flexDirection: 'row', gap: 8 },
   ratioPressable: { flex: 1 },
@@ -425,7 +425,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   ratioLabelActive: { color: c.primary },
   ratioHint: {
@@ -434,7 +434,7 @@ const styles = themedStyles((c) => ({
     fontSize: 9.5,
     lineHeight: 15,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   themeRow: { flexDirection: 'row', gap: 6 },
   themePressable: { flex: 1 },
@@ -462,7 +462,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10.5,
     lineHeight: 16,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   themeLabelActive: { fontFamily: fonts.semibold, color: c.primary },
   actions: { flexDirection: 'row', gap: 8, width: '100%' },
@@ -481,12 +481,12 @@ const styles = themedStyles((c) => ({
   },
   quietButtonOff: { opacity: 0.5 },
   quietLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 15,
     lineHeight: 24,
     color: c.primary,
-    writingDirection: activeTextDirection(),
+    
   },
   status: {
     fontFamily: fonts.regular,
@@ -494,7 +494,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 19,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   hint: {
     fontFamily: fonts.regular,
@@ -502,6 +502,6 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
 }));

@@ -20,7 +20,7 @@ import {
   useMemorialStore,
 } from '../../src/store/useMemorialStore';
 import { useTranslation } from '../../src/i18n/useTranslation';
-import { themedStyles, colors, fonts, radii, direction, heroColors, activeTextDirection} from '../../src/theme';
+import { themedStyles, colors, fonts, radii, direction, heroColors} from '../../src/theme';
 import { successFeedback } from '../../src/utils/haptics';
 
 /**
@@ -337,7 +337,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10.5,
     lineHeight: 16,
     color: c.accentText,
-    writingDirection: activeTextDirection(),
+    
   },
   heroTitle: {
     textAlign: 'center',
@@ -345,7 +345,7 @@ const styles = themedStyles((c) => ({
     fontSize: 25,
     lineHeight: 38,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   heroSubtitle: {
     textAlign: 'center',
@@ -353,7 +353,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 22,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
     paddingHorizontal: 8,
   },
   stats: {
@@ -378,7 +378,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 26,
     color: c.primary,
     fontVariant: ['tabular-nums'],
-    writingDirection: activeTextDirection(),
+    
   },
   statLabel: {
     textAlign: 'center',
@@ -386,7 +386,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10,
     lineHeight: 16,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   filters: {
     flexDirection: 'row',
@@ -414,7 +414,7 @@ const styles = themedStyles((c) => ({
     paddingHorizontal: 9,
     paddingVertical: 1,
     overflow: 'hidden',
-    writingDirection: activeTextDirection(),
+    
   },
   duaText: {
     fontFamily: fonts.dua,
@@ -422,7 +422,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 36,
     color: c.text,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
     paddingHorizontal: 2,
   },
   actions: {
@@ -454,14 +454,14 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.primary,
-    writingDirection: activeTextDirection(),
+    
   },
   readLabelActive: {
     color: c.white,
   },
   readCount: {
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
     fontFamily: fonts.bold,
     fontSize: 11,
     lineHeight: 18,
@@ -490,7 +490,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   emptyHint: {
     fontFamily: fonts.regular,
@@ -498,7 +498,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 21,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   footerNote: {
     fontFamily: fonts.dua,
@@ -506,7 +506,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
     paddingTop: 18,
     paddingBottom: 4,
   },

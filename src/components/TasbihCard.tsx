@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
 import { TASBIH_SHORT } from '../data/duas';
-import {themedStyles, colors, fonts, activeTextDirection, activeTextAlign} from '../theme';
+import {themedStyles, colors, fonts, } from '../theme';
 import { useDigits } from '../hooks/useDigits';
 import { useTranslation } from '../i18n/useTranslation';
 import { formatNumber } from '../utils/text';
@@ -128,12 +128,12 @@ const styles = themedStyles((c) => ({
     justifyContent: 'space-between',
   },
   label: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   circleWrap: {
     alignItems: 'center',
@@ -172,7 +172,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   count: {
     fontFamily: fonts.bold,
@@ -181,7 +181,7 @@ const styles = themedStyles((c) => ({
     color: c.primary,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   tapHint: {
     fontFamily: fonts.regular,
@@ -189,7 +189,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 16,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   stats: {
     flexDirection: 'row',
@@ -210,7 +210,7 @@ const styles = themedStyles((c) => ({
   },
   statValue: {
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
     fontFamily: fonts.bold,
     fontSize: 18,
     lineHeight: 28,
@@ -223,6 +223,6 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

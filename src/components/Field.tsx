@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {Platform, Text, TextInput, View, type KeyboardTypeOptions, type TextStyle} from 'react-native';
 
-import {themedStyles, colors, fonts, radii, rtl, activeTextDirection, activeTextAlign} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl,  } from '../theme';
 
 interface FieldProps {
   label: string;
@@ -48,7 +48,6 @@ export function Field({
           focused && styles.inputFocused,
           Platform.OS === 'web' ? styles.webInput : null,
         ]}
-        textAlign={activeTextAlign()}
         selectionColor={colors.accent}
       />
       {helper ? <Text style={styles.helper}>{helper}</Text> : null}
@@ -66,11 +65,11 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   input: {
-    textAlign: activeTextAlign(),
+    
     minHeight: 52,
     borderRadius: radii.md,
     backgroundColor: c.tile,
@@ -82,7 +81,7 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   multiline: {
     minHeight: 128,
@@ -101,7 +100,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
 }));

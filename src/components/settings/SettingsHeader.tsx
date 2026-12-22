@@ -7,9 +7,7 @@ import {
   fonts,
   heroColors,
   themedStyles,
-  typography,
-  activeTextDirection,
-  activeTextAlign,
+  typography,  
 } from '../../theme';
 import { useTranslation } from '../../i18n/useTranslation';
 import { ScreenHero } from '../ScreenHero';
@@ -73,11 +71,11 @@ const styles = themedStyles((c) => ({
   titleBlock: { flex: 1, gap: 2 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   subtitle: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 19,
-    writingDirection: activeTextDirection(),
+    
   },
   savedPill: {
     flexDirection: 'row',
@@ -96,10 +94,10 @@ const styles = themedStyles((c) => ({
     borderColor: 'rgba(255,255,255,0.26)',
   },
   savedHint: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 10.5,
     lineHeight: 16,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

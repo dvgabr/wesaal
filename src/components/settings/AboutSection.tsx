@@ -6,7 +6,7 @@ import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 import { eraseUserTables } from '../../db/backup';
 import { getDb } from '../../db/index';
 import { useMemorialStore } from '../../store/useMemorialStore';
-import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
+import { colors, fonts, themedStyles,  } from '../../theme';
 import { SettingsNote, SettingsSection } from './SettingsUI';
 import { useTranslation } from '../../i18n/useTranslation';
 
@@ -108,37 +108,37 @@ const styles = themedStyles((c) => ({
   },
   linkText: { flex: 1, gap: 1 },
   linkLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 21,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   linkHint: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   aboutRow: { gap: 2 },
   aboutLine: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.bold,
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   aboutHint: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   resetRow: {
     flexDirection: 'row',
@@ -151,11 +151,11 @@ const styles = themedStyles((c) => ({
     borderTopColor: c.divider,
   },
   resetLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,
     color: c.danger,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

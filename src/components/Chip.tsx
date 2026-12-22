@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 
-import {direction, themedStyles, fonts, radii, activeTextDirection} from '../theme';
+import {direction, themedStyles, fonts, radii} from '../theme';
 import { PressableScale } from './PressableScale';
 import { useHeroDark } from './HeroDarkContext';
 
@@ -44,7 +44,7 @@ const styles = themedStyles((c) => ({
     borderRadius: radii.pill,
     overflow: 'hidden',
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
     borderWidth: StyleSheet.hairlineWidth,
   },
   compact: {

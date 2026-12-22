@@ -2,7 +2,7 @@ import { Check, Copy, RefreshCw, Share2 } from 'lucide-react-native';
 import {Text, View} from 'react-native';
 
 import { useTranslation } from '../i18n/useTranslation';
-import {themedStyles, colors, fonts, activeTextDirection, activeTextAlign} from '../theme';
+import {themedStyles, colors, fonts,  } from '../theme';
 import { Card } from './Card';
 import { IconButton } from './IconButton';
 
@@ -78,12 +78,12 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.accent,
   },
   label: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,
     color: c.accentText,
-    writingDirection: activeTextDirection(),
+    
   },
   actions: {
     flexDirection: 'row',

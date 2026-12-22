@@ -79,12 +79,14 @@ export function themedStyles<T extends Record<string, ViewStyle | TextStyle>>(
   factory: (c: Palette) => T,
 ): T {
   let builtFor: Palette | null = null;
+  let builtDirection: 'rtl' | 'ltr' | null = null;
   let built: T | null = null;
   return new Proxy({} as T, {
     get: (_target, key) => {
-      if (builtFor !== activePalette || built === null) {
+      if (builtFor !== activePalette || builtDirection !== activeDirection || built === null) {
         built = StyleSheet.create(factory(activePalette));
         builtFor = activePalette;
+        builtDirection = activeDirection;
       }
       return built[key as keyof T];
     },
@@ -109,7 +111,15 @@ export function themedStyles<T extends Record<string, ViewStyle | TextStyle>>(
  * direction from the View around it, and on the web from the root — and its
  * alignment is set explicitly wherever it matters.
  */
-export const rtl: ViewStyle = Platform.OS === 'web' ? {} : { direction: 'rtl' };
+export const rtl: ViewStyle =
+  Platform.OS === 'web'
+    ? {}
+    : {
+        // Read when spread, so it follows the chosen language.
+        get direction() {
+          return activeDirection;
+        },
+      };
 
 export const spacing = {
   xxs: 2,

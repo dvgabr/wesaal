@@ -41,16 +41,15 @@ const theme = code(readFileSync('src/theme/index.ts', 'utf8'));
 
 const declaring = sources.filter((file) => /direction\s*:/.test(code(readFileSync(file, 'utf8'))));
 check(
-  'the theme is the only place a direction is declared',
-  declaring.length === 1 && declaring[0] === 'src/theme/index.ts',
+  'no file hardcodes a layout direction',
+  declaring.length === 0,
   declaring.join(', '),
 );
 check('the rtl token is exported', /export const rtl\s*:\s*ViewStyle/.test(theme));
 check(
-  'the rtl token asks the platform',
-  /Platform\.OS === 'web'\s*\?\s*\{\}\s*:\s*\{\s*direction:\s*'rtl'\s*\}/.test(theme),
+  'the rtl token asks the platform and follows the language',
+  /Platform\.OS === 'web'\s*\?\s*\{\}[\s\S]*?get direction\(\)\s*\{\s*return activeDirection;/.test(theme),
 );
-check('a direction is declared once in the theme', (theme.match(/direction\s*:/g) ?? []).length === 1);
 
 // A Text that took the View token would print the same warning on a device.
 const offenders: string[] = [];
@@ -69,7 +68,7 @@ check('text styles that set a direction use writingDirection', textDirection.len
 
 // The web build pins the document itself, which is what the empty token relies on.
 const rtlUtil = readFileSync('src/utils/rtl.ts', 'utf8');
-check('the web document is pinned to rtl', /root\.style\.direction = 'rtl'/.test(rtlUtil) && /setAttribute\('dir', 'rtl'\)/.test(rtlUtil));
+check('the web document follows the language', /root\.style\.direction = dir/.test(rtlUtil) && /setAttribute\('dir', dir\)/.test(rtlUtil));
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log('FAIL:', failure);

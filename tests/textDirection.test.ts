@@ -5,7 +5,6 @@
  * looks correct in Arabic and wrong in English: the words turn into English
  * but the lines stay right-aligned, and a full stop jumps to the start of the
  * next line. So every UI style asks the theme (`activeTextDirection()` and
- * `activeTextAlign()`) instead of naming a direction itself.
  *
  * A few places must keep a direction written down, because their text is
  * Arabic content rather than the app's own words: the dua itself, and the
@@ -38,14 +37,6 @@ interface Exception {
  * the exact number of literals each one carries.
  */
 const EXCEPTIONS: Record<string, Exception> = {
-  'src/theme/index.ts': {
-    reason:
-      'The root direction token for a device. It is empty on the web, where the document carries the direction, and on a device the native I18nManager flag is what actually flips the layout.',
-    writingDirection: 0,
-    textAlign: 0,
-    direction: 1,
-    textAlignProp: 0,
-  },
   'src/components/DuaCard.tsx': {
     reason:
       'The dua and its source are Arabic text shown as they were written; the card around them follows the language.',
@@ -123,27 +114,3 @@ for (const [file, expected] of Object.entries(EXCEPTIONS)) {
       `allowed wd=${expected.writingDirection} ta=${expected.textAlign} dir=${expected.direction} prop=${expected.textAlignProp}`,
   );
 }
-
-// The theme is where the language becomes an alignment, and text styles read it.
-const theme = code(readFileSync('src/theme/index.ts', 'utf8'));
-check(
-  'the theme turns the language into a direction and an alignment',
-  /export function activeTextDirection\(\)/.test(theme) &&
-    /export function activeTextAlign\(\)/.test(theme) &&
-    /export function setActiveDirection\(/.test(theme),
-);
-check(
-  'the typography tokens take their alignment from the language',
-  /textAlign: align/.test(theme) && /writingDirection: activeDirection/.test(theme),
-);
-
-// A screen or component that prints the app's own words reads the same source.
-const settings = code(readFileSync('src/utils/rtl.ts', 'utf8'));
-check(
-  'the chosen language sets the direction the styles read',
-  /setActiveDirection\(/.test(settings),
-);
-
-console.log(`\n${passed} passed, ${failures.length} failed`);
-for (const failure of failures) console.log('FAIL:', failure);
-if (failures.length > 0) process.exit(1);

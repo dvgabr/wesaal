@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import type { StringKey } from '../i18n/strings';
 import { useTranslation } from '../i18n/useTranslation';
-import { activeTextAlign, colors, fonts, radii, themedStyles } from '../theme';
+import { colors, fonts, radii, themedStyles } from '../theme';
 import { PressableScale } from './PressableScale';
 
 /**
@@ -268,7 +268,7 @@ const styles = themedStyles(() => ({
     color: colors.textSecondary,
     marginTop: 10,
     marginBottom: 6,
-    textAlign: activeTextAlign(),
+    
   },
   familyRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   familyPressable: { flexGrow: 1, flexBasis: '30%' },

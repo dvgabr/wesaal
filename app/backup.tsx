@@ -21,7 +21,7 @@ import { PrimaryButton } from '../src/components/PrimaryButton';
 import { Screen } from '../src/components/Screen';
 import { useTranslation } from '../src/i18n/useTranslation';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import {themedStyles, colors, fonts, radii, activeTextDirection, activeTextAlign} from '../src/theme';
+import {themedStyles, colors, fonts, radii } from '../src/theme';
 import { BackupError, decryptBackup, encryptBackup } from '../src/utils/backupCrypto';
 import { partialFileName } from '../src/utils/backupName';
 import { validateBackupPayload } from '../src/utils/backupSchema';
@@ -44,7 +44,6 @@ function PasswordInput({ value, onChangeText, placeholder }: PasswordInputProps)
       placeholder={placeholder}
       placeholderTextColor={colors.textMuted}
       secureTextEntry
-      textAlign={activeTextAlign()}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       style={[
@@ -367,12 +366,12 @@ const styles = themedStyles((c) => ({
   header: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 10 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   backLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   content: { paddingHorizontal: 20, paddingBottom: 30, gap: 12 },
   section: { gap: 12 },
@@ -382,8 +381,8 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
     flex: 1,
   },
   body: {
@@ -391,8 +390,8 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 23,
     color: c.textSecondary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   note: {
@@ -401,8 +400,8 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textMuted,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   warning: {
     flexDirection: 'row',
@@ -419,8 +418,8 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 20,
     color: c.warning,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   webInput: {
     // The browser ring is replaced by our own accent border on focus, so the
@@ -433,7 +432,7 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.surface,
   },
   input: {
-    textAlign: activeTextAlign(),
+    
     minHeight: 50,
     borderRadius: radii.md,
     backgroundColor: c.tile,
@@ -443,15 +442,15 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.medium,
     fontSize: 14,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   error: {
     fontFamily: fonts.medium,
     fontSize: 11.5,
     lineHeight: 19,
     color: c.danger,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   status: { borderRadius: 14, padding: 14 },
   statusOk: { backgroundColor: c.primaryFaint },
@@ -460,8 +459,8 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.medium,
     fontSize: 12.5,
     lineHeight: 22,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   statusOkText: { color: c.primary },
   statusErrorText: { color: c.danger },

@@ -18,7 +18,7 @@ import { useTranslation } from '../../src/i18n/useTranslation';
 import { useActiveMemorial } from '../../src/store/useMemorialStore';
 import { useMemorialStore } from '../../src/store/useMemorialStore';
 import type { Letter, Memory, MemoryTag } from '../../src/store/types';
-import {themedStyles, colors, fonts, radii, direction, activeTextDirection, activeTextAlign} from '../../src/theme';
+import {themedStyles, colors, fonts, radii, direction } from '../../src/theme';
 import { confirmScreenUnlock } from '../../src/utils/biometrics';
 import { tapFeedback } from '../../src/utils/haptics';
 import { useDigits } from '../../src/hooks/useDigits';
@@ -345,7 +345,6 @@ export default function MemoriesScreen() {
                         onChangeText={setQuery}
                         placeholder={t('memories.search')}
                         placeholderTextColor={colors.textMuted}
-                        textAlign={activeTextAlign()}
                         style={[styles.searchInput, Platform.OS === 'web' ? styles.webInput : null]}
                       />
                     </View>
@@ -501,12 +500,12 @@ export default function MemoriesScreen() {
 const styles = themedStyles((c) => ({
 
   monthHeader: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 20,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
     marginBottom: 6,
     marginTop: 6,
   },
@@ -532,7 +531,7 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 18,
     color: c.primary,
-    writingDirection: activeTextDirection(),
+    
   },
   bookNote: {
     marginTop: 6,
@@ -540,8 +539,8 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   filters: {
     flexDirection: 'row',
@@ -564,18 +563,18 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.regular,
     fontSize: 13,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   webInput: {
     outlineStyle: 'none',
   } as unknown as TextStyle,
   searchLine: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   lockScreen: { flex: 1, paddingHorizontal: 20, paddingTop: 18 },
   lockWrap: { flex: 1, justifyContent: 'center' },
@@ -594,7 +593,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 26,
     color: c.text,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   lockBody: {
     fontFamily: fonts.regular,
@@ -602,7 +601,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 21,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   lockError: {
     fontFamily: fonts.medium,
@@ -610,7 +609,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 19,
     color: c.danger,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   body: { flex: 1 },
   content: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 100 },
@@ -623,7 +622,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   switchLabelOnDark: { color: c.onBlock },
   tools: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
@@ -658,7 +657,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   tagPillLabelOn: { color: c.onPrimary },
   tagPillCount: {
@@ -686,7 +685,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   emptyHint: {
     fontFamily: fonts.regular,
@@ -694,13 +693,13 @@ const styles = themedStyles((c) => ({
     lineHeight: 21,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
     paddingHorizontal: 16,
   },
   // The floating button sits on the end side of an RTL layout, which is the
   // left edge; `left` is physical on purpose, because the logical `end` would
   // resolve against the platform RTL flag and move on the first launch.
-  fabWrap: { position: 'absolute', left: 20, bottom: 20 },
+  fabWrap: { position: 'absolute', end: 20, bottom: 20 },
   fab: {
     width: 56,
     height: 56,

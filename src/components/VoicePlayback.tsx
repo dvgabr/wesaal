@@ -3,7 +3,7 @@ import { Pause, Play } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
-import { colors, fonts, themedStyles, activeTextDirection} from '../theme';
+import { colors, fonts, themedStyles} from '../theme';
 import { formatDuration } from '../utils/audio';
 import { useTranslation } from '../i18n/useTranslation';
 
@@ -75,6 +75,6 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

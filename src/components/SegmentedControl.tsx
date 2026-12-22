@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import {themedStyles, fonts, radii, rtl, activeTextDirection} from '../theme';
+import {themedStyles, fonts, radii, rtl} from '../theme';
 import { PressableScale } from './PressableScale';
 
 interface Segment<T extends string> {
@@ -83,7 +83,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
     textAlign: 'center',
   },
   activeLabel: {

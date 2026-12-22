@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RELATIONSHIPS } from '../data/relationships';
 import { genderFromRelationship } from '../store/useMemorialStore';
 import type { Gender, Memorial } from '../store/types';
-import {themedStyles, colors, fonts, radii, rtl, activeTextDirection, activeTextAlign} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl,  } from '../theme';
 import { formatHijri, hijriCalendar } from '../utils/hijri';
 import { DateField } from './DateField';
 import { Dropdown } from './Dropdown';
@@ -239,12 +239,12 @@ const styles = themedStyles((c) => ({
     marginBottom: 10,
   },
   title: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   form: { gap: 12, paddingBottom: 6 },
   block: { gap: 8 },
@@ -253,41 +253,41 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   blockHint: {
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   hijri: { gap: 1, backgroundColor: c.tile, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 },
   hijriLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 12,
     lineHeight: 22,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   hijriValue: {
     fontFamily: fonts.semibold,
     fontSize: 13.5,
     lineHeight: 22,
     color: c.primary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   hijriNote: {
     fontFamily: fonts.regular,
     fontSize: 10,
     lineHeight: 16,
     color: c.textMuted,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
     marginTop: 2,
   },
   footer: {
@@ -303,15 +303,15 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
     paddingVertical: 6,
   },
   deleteLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,
     color: c.danger,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

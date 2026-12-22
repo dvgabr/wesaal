@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { useDigits } from '../hooks/useDigits';
-import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../theme';
+import { colors, fonts, themedStyles,  } from '../theme';
 import { MAX_AUDIO_MS, formatDuration, removeAudioFile } from '../utils/audio';
 import { tapFeedback } from '../utils/haptics';
 import { VoicePlayback } from './VoicePlayback';
@@ -147,12 +147,12 @@ export function VoiceNote({ uri, durationMs, onChange }: VoiceNoteProps) {
 const styles = themedStyles((c) => ({
   block: { gap: 8 },
   label: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 12.5,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   recordButton: {
@@ -170,28 +170,28 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 18,
     color: c.white,
-    writingDirection: activeTextDirection(),
+    
   },
   elapsed: {
     fontFamily: fonts.medium,
     fontSize: 12,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   hint: {
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   error: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 18,
     color: c.danger,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

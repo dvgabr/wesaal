@@ -3,7 +3,7 @@ import { UserRound } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
 import { useMemorialStore } from '../../store/useMemorialStore';
-import { fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
+import { fonts, themedStyles,  } from '../../theme';
 import type { Gender } from '../../utils/text';
 import { Field } from '../Field';
 import { SegmentedControl } from '../SegmentedControl';
@@ -51,19 +51,19 @@ export function ProfileSection() {
 const styles = themedStyles((c) => ({
   block: { gap: 8 },
   blockLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   blockHint: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

@@ -12,7 +12,7 @@ import {
   dailyReminderTimes,
   dailyTimesLine,
 } from '../../utils/reminderSchedule';
-import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
+import { colors, fonts, themedStyles,  } from '../../theme';
 import {
   getPermissionState,
   getScheduledReminderCount,
@@ -372,46 +372,46 @@ export function RemindersSection() {
 const styles = themedStyles((c) => ({
   block: { gap: 8 },
   blockLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   blockHint: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 20,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   previewBlock: { gap: 6, backgroundColor: c.tile, borderRadius: 14, padding: 12 },
   previewLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   timesText: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 24,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   previewText: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.dua,
     fontSize: 15,
     lineHeight: 28,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   permissionRow: {
     flexDirection: 'row',
@@ -432,29 +432,29 @@ const styles = themedStyles((c) => ({
   },
   permissionTextBlock: { flex: 1, gap: 1 },
   permissionText: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   permissionHint: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 10,
     lineHeight: 16,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   permissionDot: { width: 8, height: 8, borderRadius: 4 },
   testMessage: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 12,
     lineHeight: 20,
     color: c.primary,
-    writingDirection: activeTextDirection(),
+    
   },
   testMessageWarning: { color: c.danger },
   testMessageMuted: { color: c.textMuted },

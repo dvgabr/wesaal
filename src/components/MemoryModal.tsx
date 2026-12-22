@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 
 import { MEMORY_TAGS, type Memory, type MemoryTag } from '../store/types';
-import {themedStyles, colors, fonts, radii, rtl, activeTextDirection, activeTextAlign} from '../theme';
+import {themedStyles, colors, fonts, radii, rtl,  } from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { MAX_TAGS_PER_MEMORY, normalizeTag, normalizeTags } from '../utils/memoryTags';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -198,7 +198,6 @@ export function MemoryModal({ visible, memory, onClose, onSave, onDelete }: Memo
                       placeholder={t('memoryModal.newTagPlaceholder')}
                       placeholderTextColor={colors.textMuted}
                       maxLength={24}
-                      textAlign={activeTextAlign()}
                       onSubmitEditing={addTag}
                       style={styles.tagInput}
                       accessibilityLabel={t('memoryModal.newTag')}
@@ -355,12 +354,12 @@ const styles = themedStyles((c) => ({
     marginBottom: 14,
   },
   title: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 30,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   form: {
     gap: 14,
@@ -372,8 +371,8 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   tagChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   imageWrap: {
@@ -409,12 +408,12 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.surface,
   },
   imagePickerLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,
     color: c.primary,
-    writingDirection: activeTextDirection(),
+    
   },
   deleteRow: {
     flexDirection: 'row',
@@ -424,20 +423,20 @@ const styles = themedStyles((c) => ({
     paddingVertical: 10,
   },
   deleteLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,
     color: c.danger,
-    writingDirection: activeTextDirection(),
+    
   },
   tagHint: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   tagPill: {
     backgroundColor: c.tile,
@@ -455,7 +454,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   tagEditor: {
     flexDirection: 'row',
@@ -473,7 +472,7 @@ const styles = themedStyles((c) => ({
     fontFamily: fonts.regular,
     fontSize: 13.5,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   tagAdd: {
     width: 40,
@@ -496,6 +495,6 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

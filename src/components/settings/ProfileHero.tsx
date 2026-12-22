@@ -6,7 +6,7 @@ import {
   useMemorialStore,
   useTotalFavorites,
 } from '../../store/useMemorialStore';
-import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
+import { colors, fonts, themedStyles,  } from '../../theme';
 import { Card } from '../Card';
 import { Ornament } from '../Ornament';
 import { useTranslation } from '../../i18n/useTranslation';
@@ -104,24 +104,24 @@ const styles = themedStyles((c) => ({
     fontSize: 22,
     lineHeight: 30,
     color: c.white,
-    writingDirection: activeTextDirection(),
+    
   },
   heroText: { flex: 1, gap: 2 },
   heroName: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 28,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   heroMeta: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   heroBadge: {
     width: 34,
@@ -146,7 +146,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 26,
     color: c.primary,
     fontVariant: ['tabular-nums'],
-    writingDirection: activeTextDirection(),
+    
   },
   statLabel: {
     textAlign: 'center',
@@ -154,7 +154,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10,
     lineHeight: 16,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   statDivider: {
     width: StyleSheet.hairlineWidth,
@@ -174,11 +174,11 @@ const styles = themedStyles((c) => ({
     paddingVertical: 5,
   },
   statusText: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 10.5,
     lineHeight: 17,
     color: c.primary,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

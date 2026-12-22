@@ -1,19 +1,10 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { reloadAppAsync } from 'expo';
 import { I18nManager, Platform } from 'react-native';
 
 import type { Language } from '../i18n/strings';
 import { setActiveDirection } from '../theme';
 
-/**
- * The app is Arabic first, so its alignment is fixed to RTL and never derived
- * from the device language, locale or browser language.
- *
- * On a device the native flag is forced for system UI, and every screen, tab
- * bar and sheet also declares `direction: 'rtl'` (the `rtl` token in
- * `src/theme`) so the very first frame is mirrored regardless of the flag's
- * next-cold-start behaviour or of the language the device is set to. On the
- * web the document is pinned to `dir="rtl"`/`lang="ar"`, matching the static
- * shell in `public/index.html`.
- */
 /**
  * The app's direction follows the language the user chose.
  *
@@ -30,6 +21,8 @@ export function applyDirection(language: Language): void {
   try {
     I18nManager.allowRTL(true);
     I18nManager.forceRTL(rtlLanguage);
+    // `textAlign: 'right'` and `left`/`right` offsets mean what they say.
+    I18nManager.swapLeftAndRightInRTL(false);
   } catch {
     // Some test environments have no native module; the layout still follows
     // the document direction on the web.
@@ -55,22 +48,20 @@ export function applyDirection(language: Language): void {
   }
 }
 
-export function applyRTL(): void {
-  try {
-    I18nManager.allowRTL(true);
-    // Force it even when the device is already RTL, so switching the device
-    // to another language never changes the app's layout direction.
-    I18nManager.forceRTL(true);
-  } catch {
-    // Some test environments have no native module; layout still uses the
-    // per-screen direction style.
-  }
+const RELOAD_KEY = 'direction-reload';
 
-  if (Platform.OS === 'web' && typeof document !== 'undefined') {
-    const root = document.documentElement;
-    root.setAttribute('dir', 'rtl');
-    root.setAttribute('lang', 'ar');
-    root.style.direction = 'rtl';
-    document.body?.setAttribute('dir', 'rtl');
+/**
+ * React Native reads the direction flag only when the app starts. If the
+ * running layout still disagrees with the language, reload once. The stored
+ * marker stops a loop on a host that ignores the flag.
+ */
+export async function reloadForDirection(language: Language): Promise<void> {
+  if (Platform.OS === 'web') return;
+  if (I18nManager.isRTL === (language === 'ar')) {
+    await AsyncStorage.removeItem(RELOAD_KEY);
+    return;
   }
+  if ((await AsyncStorage.getItem(RELOAD_KEY)) === language) return;
+  await AsyncStorage.setItem(RELOAD_KEY, language);
+  await reloadAppAsync('layout direction changed');
 }

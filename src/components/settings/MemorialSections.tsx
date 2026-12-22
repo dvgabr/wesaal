@@ -9,7 +9,7 @@ import {
   useActiveMemorial,
   useMemorialStore,
 } from '../../store/useMemorialStore';
-import { colors, fonts, radii, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
+import { colors, fonts, radii, themedStyles,  } from '../../theme';
 import { formatHijri } from '../../utils/hijri';
 import { deletionMessage } from '../../utils/memorialCopy';
 import { countMemoriesOf, deleteMemoriesOf } from '../../utils/memorialDeletion';
@@ -247,20 +247,20 @@ export function MemorialSections() {
 const styles = themedStyles((c) => ({
   block: { gap: 8 },
   blockLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   blockHint: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   memorialRow: {
     flexDirection: 'row',
@@ -290,25 +290,25 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 22,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   memorialAvatarTextActive: { color: c.white },
   memorialText: { flex: 1, gap: 1 },
   memorialName: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 14,
     lineHeight: 22,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   memorialMeta: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   activePill: {
     flexDirection: 'row',
@@ -320,12 +320,12 @@ const styles = themedStyles((c) => ({
     paddingVertical: 3,
   },
   activeLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 10,
     lineHeight: 16,
     color: c.white,
-    writingDirection: activeTextDirection(),
+    
   },
   memorialEdit: {
     width: 30,
@@ -348,11 +348,11 @@ const styles = themedStyles((c) => ({
     backgroundColor: c.primaryFaint,
   },
   addLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 20,
     color: c.primary,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

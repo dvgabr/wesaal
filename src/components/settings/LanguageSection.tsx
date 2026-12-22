@@ -65,7 +65,7 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 21,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   optionLabelActive: { color: c.primary },
 }));

@@ -11,7 +11,7 @@ import { ScreenHero } from '../src/components/ScreenHero';
 import { genderForRelationship } from '../src/data/relationships';
 import { useTranslation } from '../src/i18n/useTranslation';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import {themedStyles, direction, fonts, heroColors, activeTextDirection, activeTextAlign} from '../src/theme';
+import {themedStyles, direction, fonts, heroColors } from '../src/theme';
 import type { Gender } from '../src/utils/text';
 
 export default function OnboardingScreen() {
@@ -159,7 +159,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 26,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   topRow: {
     flexDirection: 'row',
@@ -168,11 +168,11 @@ const styles = themedStyles((c) => ({
     height: 30,
   },
   brand: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.duaBold,
     fontSize: 22,
     lineHeight: 32,
-    writingDirection: activeTextDirection(),
+    
   },
   backRow: {
     flexDirection: 'row',
@@ -180,12 +180,12 @@ const styles = themedStyles((c) => ({
     gap: 4,
   },
   backLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   footer: {
     paddingHorizontal: 22,
@@ -200,6 +200,6 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.textMuted,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
 }));

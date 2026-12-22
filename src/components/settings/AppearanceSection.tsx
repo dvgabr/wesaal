@@ -12,7 +12,7 @@ import {
   lightColors,
   nightColors,
   themedStyles,
-  type Palette, activeTextDirection, activeTextAlign} from '../../theme';
+  type Palette,  } from '../../theme';
 
 interface ThemeOption {
   key: 'light' | 'night';
@@ -165,8 +165,8 @@ export function AppearanceSection() {
 
 const styles = themedStyles((c) => ({
   currencyBlock: { gap: 6, paddingTop: 2 },
-  currencyTitle: { fontSize: 14, color: c.text, textAlign: activeTextAlign() },
-  currencyHint: { fontSize: 12, color: c.textSecondary, textAlign: activeTextAlign(), lineHeight: 20 },
+  currencyTitle: { fontSize: 14, color: c.text },
+  currencyHint: { fontSize: 12, color: c.textSecondary,  lineHeight: 20 },
   currencyChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   currencyChip: {
     paddingHorizontal: 14,
@@ -230,21 +230,21 @@ const styles = themedStyles((c) => ({
   },
   optionText: { flex: 1, gap: 0 },
   optionLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 12.5,
     lineHeight: 19,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   optionLabelActive: { color: c.primary },
   optionHint: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 9.5,
     lineHeight: 15,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   selectedCheck: {
     width: 20,

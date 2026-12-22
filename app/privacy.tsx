@@ -4,7 +4,7 @@ import { Card } from '../src/components/Card';
 import { SettingsPage } from '../src/components/SettingsPage';
 import { useTranslation } from '../src/i18n/useTranslation';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import { fonts, themedStyles, activeTextDirection, activeTextAlign} from '../src/theme';
+import { fonts, themedStyles,  } from '../src/theme';
 
 /**
  * الخصوصية — written from what this app actually does, not from a template.
@@ -64,27 +64,27 @@ export default function PrivacyScreen() {
 const styles = themedStyles((c) => ({
   section: { gap: 8 },
   title: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   body: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 24,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   bullet: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 24,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

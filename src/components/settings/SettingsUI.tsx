@@ -2,7 +2,7 @@ import { ChevronLeft, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import {colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
+import {colors, fonts, themedStyles,  } from '../../theme';
 import { Card } from '../Card';
 import { PressableScale } from '../PressableScale';
 import { Toggle } from '../Toggle';
@@ -175,20 +175,20 @@ const styles = themedStyles((c) => ({
   },
   sectionHeaderText: { flex: 1, gap: 1 },
   sectionTitle: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   sectionHint: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 21,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   statusPill: {
     minWidth: 26,
@@ -209,7 +209,7 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.primary,
-    writingDirection: activeTextDirection(),
+    
   },
   statusLabelMuted: { color: c.textMuted, fontFamily: fonts.semibold },
   statusLabelDanger: { color: c.danger },
@@ -221,7 +221,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 26,
     color: c.primary,
     fontVariant: ['tabular-nums'],
-    writingDirection: activeTextDirection(),
+    
   },
   statLabel: {
     textAlign: 'center',
@@ -229,7 +229,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10,
     lineHeight: 16,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   switchRow: {
     flexDirection: 'row',
@@ -239,20 +239,20 @@ const styles = themedStyles((c) => ({
   },
   switchText: { flex: 1, gap: 2 },
   rowTitle: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   rowHint: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 19,
     color: c.textMuted,
-    writingDirection: activeTextDirection(),
+    
   },
   linkPressable: { width: '100%' },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -267,21 +267,21 @@ const styles = themedStyles((c) => ({
   linkIconDanger: { backgroundColor: c.tile },
   linkText: { flex: 1, gap: 1 },
   linkTitle: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 14.5,
     lineHeight: 23,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   linkTitleDanger: { color: c.danger },
   linkHint: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 19,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   noteBox: {
     flexDirection: 'row',
@@ -294,12 +294,12 @@ const styles = themedStyles((c) => ({
   },
   noteText: {
     flex: 1,
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   noteTextDanger: { color: c.danger },
 }));

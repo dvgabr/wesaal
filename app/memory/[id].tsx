@@ -14,7 +14,7 @@ import { useDigits } from '../../src/hooks/useDigits';
 import { useMemory } from '../../src/hooks/useMemory';
 import { VoicePlayback } from '../../src/components/VoicePlayback';
 import type { StringKey } from '../../src/i18n/strings';
-import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../src/theme';
+import { colors, fonts, themedStyles,  } from '../../src/theme';
 
 /**
  * One memory, read on its own.
@@ -134,8 +134,8 @@ const styles = themedStyles((c) => ({
     fontSize: 14,
     lineHeight: 24,
     color: c.textSecondary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   // The date already sits in the header, so the card no longer repeats it and
   // the reading card keeps its own space under the block instead of riding up
@@ -158,7 +158,7 @@ const styles = themedStyles((c) => ({
     paddingHorizontal: 10,
     paddingVertical: 2,
     overflow: 'hidden',
-    writingDirection: activeTextDirection(),
+    
   },
   customTag: {
     fontFamily: fonts.medium,
@@ -170,7 +170,7 @@ const styles = themedStyles((c) => ({
     paddingHorizontal: 9,
     paddingVertical: 2,
     overflow: 'hidden',
-    writingDirection: activeTextDirection(),
+    
   },
   image: {
     width: '100%',
@@ -183,15 +183,15 @@ const styles = themedStyles((c) => ({
     fontSize: 16,
     lineHeight: 30,
     color: c.text,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   bodyEmpty: {
     fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 22,
     color: c.textMuted,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
 }));

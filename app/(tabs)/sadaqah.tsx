@@ -14,7 +14,7 @@ import { SadaqahGoals } from '../../src/components/SadaqahGoals';
 import { useDigits } from '../../src/hooks/useDigits';
 import { useTranslation } from '../../src/i18n/useTranslation';
 import { useActiveMemorial, useMemorialStore } from '../../src/store/useMemorialStore';
-import { themedStyles, fonts, direction, activeTextDirection} from '../../src/theme';
+import { themedStyles, fonts, direction} from '../../src/theme';
 
 /**
  * The giving log, on its own tab.
@@ -137,7 +137,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 24,
     color: c.text,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   emptyHint: {
     fontFamily: fonts.regular,
@@ -145,7 +145,7 @@ const styles = themedStyles((c) => ({
     lineHeight: 21,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
     paddingHorizontal: 14,
   },
 }));

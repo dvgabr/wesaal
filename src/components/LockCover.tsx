@@ -11,7 +11,7 @@ import { colors, radii, rtl, spacing, themedStyles } from '../theme';
 export function LockCover({ onUnlock }: { onUnlock: () => void }) {
   const { t } = useTranslation();
   return (
-    <View style={[styles.root, rtl]}>
+    <View style={[styles.root, { ...rtl }]}>
       <View style={styles.card}>
         <View style={styles.badge}>
           <Lock size={26} color={colors.primary} strokeWidth={1.8} />

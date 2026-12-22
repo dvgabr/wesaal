@@ -40,6 +40,8 @@ const styles = themedStyles((c) => ({
     gap: 12,
   },
   textBlock: {
+    display:'flex',
+    alignItems:'flex-start',
     flex: 1,
     gap: 2,
   },

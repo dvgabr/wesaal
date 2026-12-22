@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahKind } from '../store/types';
-import { themedStyles, colors, fonts, radii, activeTextDirection, activeTextAlign} from '../theme';
+import { themedStyles, colors, fonts, radii,  } from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { useDigits } from '../hooks/useDigits';
 import type { StringKey } from '../i18n/strings';
@@ -144,8 +144,8 @@ const styles = themedStyles((c) => ({
     fontSize: 13,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   logLink: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   logLabel: {
@@ -153,8 +153,8 @@ const styles = themedStyles((c) => ({
     fontSize: 11,
     lineHeight: 18,
     color: c.primary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   totals: { flexDirection: 'row', gap: 8 },
   totalCell: {
@@ -172,7 +172,7 @@ const styles = themedStyles((c) => ({
     color: c.primary,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   totalLabel: {
     fontFamily: fonts.regular,
@@ -180,15 +180,15 @@ const styles = themedStyles((c) => ({
     lineHeight: 16,
     color: c.textSecondary,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   juz: {
     fontFamily: fonts.regular,
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   quickRow: { flexDirection: 'row', gap: 8 },
   quickPressable: { flex: 1 },
@@ -210,22 +210,22 @@ const styles = themedStyles((c) => ({
     lineHeight: 18,
     color: c.primary,
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    
   },
   note: {
     fontFamily: fonts.regular,
     fontSize: 10.5,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   noteDone: {
     fontFamily: fonts.semibold,
     fontSize: 10.5,
     lineHeight: 18,
     color: c.primary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
 }));

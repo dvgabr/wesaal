@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useDigits } from '../hooks/useDigits';
 import { useTranslation } from '../i18n/useTranslation';
 
-import {themedStyles, fonts, radii, activeTextDirection, activeTextAlign} from '../theme';
+import {themedStyles, fonts, radii} from '../theme';
 import { dayCountPhrase } from '../utils/remembrance';
 import { Card } from './Card';
 
@@ -53,22 +53,22 @@ export function GentleStreakBanner({ name, days, month }: GentleStreakBannerProp
 const styles = themedStyles((c) => ({
   card: { gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  text: { flex: 1, gap: 2 },
+  text: { flex: 1, gap: 2,  },
   label: {
     fontFamily: fonts.medium,
     fontSize: 11,
     lineHeight: 18,
     color: c.textMuted,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    // 
+    // 
   },
   value: {
     fontFamily: fonts.semibold,
     fontSize: 14,
     lineHeight: 24,
     color: c.text,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    // 
+    // 
   },
   counter: {
     minWidth: 44,
@@ -83,7 +83,7 @@ const styles = themedStyles((c) => ({
   counterEmpty: { backgroundColor: c.tile, borderColor: c.border },
   count: {
     textAlign: 'center',
-    writingDirection: activeTextDirection(),
+    // 
     fontFamily: fonts.bold,
     fontSize: 17,
     lineHeight: 26,
@@ -96,7 +96,7 @@ const styles = themedStyles((c) => ({
     fontSize: 10.5,
     lineHeight: 17,
     color: c.textMuted,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    // 
+    // 
   },
 }));

@@ -19,13 +19,12 @@ import { LockCover } from '../src/components/LockCover';
 import { ensureMemoriesReady } from '../src/db/bootstrap';
 import { useAppLock } from '../src/hooks/useAppLock';
 import { useReminders } from '../src/hooks/useReminders';
-import { hydrateStore, useMemorialStore } from '../src/store/useMemorialStore';
-import { colors, rtl, setActiveTheme, themedStyles } from '../src/theme';
+import { flushAppState, hydrateStore, useMemorialStore } from '../src/store/useMemorialStore';
+import { colors, rtl, setActiveDirection, setActiveTheme, themedStyles } from '../src/theme';
 import { setActiveCurrency } from '../src/utils/currency';
 import { configureNotifications } from '../src/utils/notifications';
-import { applyDirection, applyRTL } from '../src/utils/rtl';
+import { applyDirection, reloadForDirection } from '../src/utils/rtl';
 
-applyRTL();
 configureNotifications();
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -53,11 +52,19 @@ export default function RootLayout() {
   setActiveTheme(theme);
   // Amounts are printed through `formatAmount`, which reads this.
   setActiveCurrency(currency);
-  // Arabic reads right to left and English left to right; the whole tree
-  // follows the document direction, so this is the only place it is set.
+  // Set before the tree draws, so the first frame after a language change is
+  // already built in the right direction.
+  setActiveDirection(language === 'ar' ? 'rtl' : 'ltr');
+
+  // Wait for the saved language: before that it is only the default.
   useEffect(() => {
+    if (!hasHydrated) return;
     applyDirection(language);
-  }, [language]);
+    // Save first, so the reload cannot lose the choice just made.
+    void flushAppState()
+      .then(() => reloadForDirection(language))
+      .catch(() => undefined);
+  }, [language, hasHydrated]);
 
   useReminders();
 
@@ -92,12 +99,12 @@ export default function RootLayout() {
   }, [hasHydrated]);
 
   if (!ready) {
-    return <View style={[styles.boot, rtl]} />;
+    return <View style={[styles.boot, { ...rtl }]} />;
   }
 
   return (
     <SafeAreaProvider>
-      <View style={[styles.root, rtl]}>
+      <View style={[styles.root, { ...rtl }]}>
         <StatusBar style={theme === 'night' ? 'light' : 'dark'} />
         <Stack
           screenOptions={{

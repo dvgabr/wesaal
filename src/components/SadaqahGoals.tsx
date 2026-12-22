@@ -6,7 +6,7 @@ import { useDigits } from '../hooks/useDigits';
 import type { StringKey } from '../i18n/strings';
 import { useTranslation } from '../i18n/useTranslation';
 import { SADAQAH_KINDS, type SadaqahEntry, type SadaqahGoal, type SadaqahKind, type SadaqahPeriod } from '../store/types';
-import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../theme';
+import { colors, fonts, themedStyles,  } from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { goalLine, goalProgress, periodLabel } from '../utils/sadaqah';
 import { Card } from './Card';
@@ -169,16 +169,16 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   hint: {
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   goal: { gap: 6 },
   goalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
@@ -188,14 +188,14 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   goalValue: {
     fontFamily: fonts.medium,
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   goalDone: { color: c.accentText },
   track: {
@@ -212,8 +212,8 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 18,
     color: c.textSecondary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   addButton: {
@@ -229,6 +229,6 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 18,
     color: c.primary,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

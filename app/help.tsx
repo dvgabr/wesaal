@@ -10,7 +10,7 @@ import type { StringKey } from '../src/i18n/strings';
 import { isolate } from '../src/i18n/strings';
 import { useTranslation } from '../src/i18n/useTranslation';
 import { useMemorialStore } from '../src/store/useMemorialStore';
-import { colors, fonts, radii, themedStyles, activeTextDirection, activeTextAlign} from '../src/theme';
+import { colors, fonts, radii, themedStyles } from '../src/theme';
 import { tapFeedback } from '../src/utils/haptics';
 
 interface Question {
@@ -131,20 +131,20 @@ export default function HelpScreen() {
 const styles = themedStyles((c) => ({
   section: { gap: 6 },
   question: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.semibold,
     fontSize: 14,
     lineHeight: 24,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   answer: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 24,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   rows: { gap: 8, marginTop: 6 },
   rowPressable: { width: '100%' },
@@ -167,19 +167,19 @@ const styles = themedStyles((c) => ({
   },
   rowText: { flex: 1, gap: 1 },
   rowLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 12.5,
     lineHeight: 20,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   rowValue: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

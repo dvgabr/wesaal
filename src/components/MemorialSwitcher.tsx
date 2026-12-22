@@ -2,7 +2,7 @@ import { Pencil, Plus, Users } from 'lucide-react-native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { Memorial } from '../store/types';
-import {themedStyles, colors, fonts, radii, activeTextDirection, activeTextAlign} from '../theme';
+import {themedStyles, colors, fonts, radii,  } from '../theme';
 import { PressableScale } from './PressableScale';
 import { useHeroDark } from './HeroDarkContext';
 import { useTranslation } from '../i18n/useTranslation';
@@ -139,12 +139,12 @@ const styles = themedStyles((c) => ({
   labelOnDark: { color: c.onBlock },
   labelActiveOnDark: { fontFamily: fonts.semibold, color: c.onAccent },
   label: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 12.5,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   labelActive: { fontFamily: fonts.semibold, color: c.white },
   seeAll: {
@@ -163,8 +163,8 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   addChip: {
     flexDirection: 'row',
@@ -182,8 +182,8 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 20,
     color: c.primary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   editButton: {
     width: 32,

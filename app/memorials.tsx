@@ -14,7 +14,7 @@ import { useDigits } from '../src/hooks/useDigits';
 import { useMemorialStats } from '../src/hooks/useMemorialStats';
 import { useMemorialStore } from '../src/store/useMemorialStore';
 import type { Memorial } from '../src/store/types';
-import { colors, direction, fonts, radii, themedStyles, activeTextAlign} from '../src/theme';
+import { colors, direction, fonts, radii, themedStyles, } from '../src/theme';
 import { daysThisMonth, monthName } from '../src/utils/remembrance';
 import { calendarDaysBetween, parseDeathDate } from '../src/utils/time';
 
@@ -127,7 +127,7 @@ const styles = themedStyles((c) => ({
   hero: { marginHorizontal: 0, marginTop: 0, paddingBottom: 16, gap: 8 },
   header: { paddingHorizontal: 20, paddingTop: 26, paddingBottom: 12 },
   content: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 34, gap: 12 },
-  empty: { textAlign: activeTextAlign(), color: c.textSecondary, fontFamily: fonts.regular, fontSize: 14 },
+  empty: {  color: c.textSecondary, fontFamily: fonts.regular, fontSize: 14 },
   card: {
     backgroundColor: c.surface,
     borderRadius: radii.lg,
@@ -139,8 +139,8 @@ const styles = themedStyles((c) => ({
   cardActive: { borderColor: c.primary },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   cardTitles: { flex: 1, gap: 2 },
-  name: { textAlign: activeTextAlign(), color: c.text, fontFamily: fonts.semibold, fontSize: 17 },
-  relationship: { textAlign: activeTextAlign(), color: c.textSecondary, fontFamily: fonts.regular, fontSize: 13 },
+  name: {  color: c.text, fontFamily: fonts.semibold, fontSize: 17 },
+  relationship: {  color: c.textSecondary, fontFamily: fonts.regular, fontSize: 13 },
   figures: { flexDirection: 'row', gap: 10 },
   figure: {
     flex: 1,

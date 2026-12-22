@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { useDigits } from '../hooks/useDigits';
 import { useTranslation } from '../i18n/useTranslation';
 import type { HajjKind, HajjRecord } from '../store/types';
-import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../theme';
+import { colors, fonts, themedStyles,  } from '../theme';
 import { tapFeedback } from '../utils/haptics';
 import { HAJJ_KINDS, hajjDayLabel, hajjKindLabel, sortHajjRecords } from '../utils/hajj';
 import { toDateKey } from '../utils/time';
@@ -139,16 +139,16 @@ const styles = themedStyles((c) => ({
     fontSize: 15,
     lineHeight: 24,
     color: c.text,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   hint: {
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textSecondary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   record: { gap: 4 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
@@ -159,22 +159,22 @@ const styles = themedStyles((c) => ({
     fontSize: 12.5,
     lineHeight: 20,
     color: c.text,
-    writingDirection: activeTextDirection(),
+    
   },
   date: {
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 18,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   notes: {
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 19,
     color: c.textSecondary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   composer: { gap: 10 },
   label: {
@@ -182,8 +182,8 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 18,
     color: c.textSecondary,
-    textAlign: activeTextAlign(),
-    writingDirection: activeTextDirection(),
+    
+    
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   addButton: {
@@ -199,6 +199,6 @@ const styles = themedStyles((c) => ({
     fontSize: 12,
     lineHeight: 18,
     color: c.primary,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

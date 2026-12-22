@@ -3,7 +3,7 @@ import { ShieldCheck } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
 import { useMemorialStore } from '../../store/useMemorialStore';
-import { colors, fonts, themedStyles, activeTextDirection, activeTextAlign} from '../../theme';
+import { colors, fonts, themedStyles,  } from '../../theme';
 import { BACKUP_CADENCES, isBackupDue } from '../../utils/backupSchedule';
 import { backupAgeLabel, backupNudgeLine } from '../../utils/photoBackup';
 import { PressableScale } from '../PressableScale';
@@ -100,7 +100,7 @@ export function BackupSection() {
 
 const styles = themedStyles((c) => ({
   cadenceBlock: { gap: 8, paddingTop: 2 },
-  cadenceLabel: { fontSize: 13, color: c.textSecondary, textAlign: activeTextAlign() },
+  cadenceLabel: { fontSize: 13, color: c.textSecondary },
   cadenceChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cadenceChip: {
     paddingHorizontal: 14,
@@ -114,12 +114,12 @@ const styles = themedStyles((c) => ({
   cadenceChipText: { fontSize: 13, color: c.textSecondary },
   cadenceChipTextActive: { color: c.white },
   age: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 11.5,
     lineHeight: 20,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
   ageNudge: { color: c.warning },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -132,11 +132,11 @@ const styles = themedStyles((c) => ({
     paddingVertical: 5,
   },
   factLabel: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.medium,
     fontSize: 10.5,
     lineHeight: 17,
     color: c.textSecondary,
-    writingDirection: activeTextDirection(),
+    
   },
 }));

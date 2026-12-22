@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Text } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { fonts, heroColors, themedStyles, typography, activeTextDirection, activeTextAlign } from '../theme';
+import { fonts, heroColors, themedStyles, typography } from '../theme';
 import { useTranslation } from '../i18n/useTranslation';
 import { Screen } from './Screen';
 import { ScreenHero } from './ScreenHero';
@@ -65,11 +65,11 @@ const styles = themedStyles(() => ({
   hero: { marginHorizontal: 0, marginTop: 0, paddingBottom: 16, gap: 4 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   subtitle: {
-    textAlign: activeTextAlign(),
+    
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 20,
-    writingDirection: activeTextDirection(),
+    
   },
   content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32, gap: 12 },
 }));
