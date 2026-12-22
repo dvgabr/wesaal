@@ -13,7 +13,7 @@ import { ScreenHero } from '../../src/components/ScreenHero';
 import { TranslatedText } from '../../src/components/TranslatedText';
 import { ShareableDuaCard } from '../../src/components/ShareableDuaCard';
 import { ShareableFreeTextCard } from '../../src/components/ShareableFreeTextCard';
-import { DUAS, formatDua, type Dua } from '../../src/data/duas';
+import { DUAS, duaFor, type Dua } from '../../src/data/duas';
 import {
   useActiveMemorial,
   useDuaFavorites,
@@ -63,7 +63,7 @@ export default function DuasScreen() {
   const gender = memorial?.gender ?? 'male';
 
   const handleCopy = async (dua: Dua) => {
-    await Clipboard.setStringAsync(formatDua(dua.text, gender, memorial?.name));
+    await Clipboard.setStringAsync(duaFor(dua, gender, memorial?.name));
     successFeedback();
     setCopiedId(dua.id);
     if (copyTimer.current) clearTimeout(copyTimer.current);
@@ -80,7 +80,7 @@ export default function DuasScreen() {
           <Text style={styles.duaIndex}>{`${index + 1}`}</Text>
         </View>
 
-        <Text style={styles.duaText}>{formatDua(item.text, gender, memorial?.name)}</Text>
+        <Text style={styles.duaText}>{duaFor(item, gender, memorial?.name)}</Text>
 
         <Ornament width={26} />
 
@@ -261,7 +261,7 @@ export default function DuasScreen() {
 
       <ShareableDuaCard
         visible={cardDua !== null}
-        text={cardDua ? formatDua(cardDua.text, gender, memorial?.name) : ''}
+        text={cardDua ? duaFor(cardDua, gender, memorial?.name) : ''}
         name={memorial?.name ?? ''}
         relationship={memorial?.relationship}
         gender={gender}

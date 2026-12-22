@@ -9,7 +9,7 @@
  */
 import { dayCountLabel } from './remembrance';
 import { relationshipWithPronoun } from './shareText';
-import { genderize, type Gender } from './text';
+import type { Gender } from './text';
 
 export type MemorialCardField = 'relationship' | 'passing' | 'elapsed' | 'dua';
 
@@ -106,8 +106,13 @@ export const MEMORIAL_CARD_DUAS: { key: MemorialCardDua; label: string }[] = [
  * card is for: the same words the app's own share text uses, so the card and
  * the text never say the prayer differently.
  */
+export const MERCY_DUA = {
+  male: 'اللهم ارحمه واغفر له واجعل قبره روضة من رياض الجنة.',
+  female: 'اللهم ارحمها واغفر لها واجعل قبرها روضة من رياض الجنة.',
+} as const;
+
 export function mercyDua(gender: Gender): string {
-  return genderize('اللهم ارحم{hu} واغفر {himHer} واجعل قبر{hu} روضة من رياض الجنة.', gender);
+  return MERCY_DUA[gender];
 }
 
 /** The prayer the card carries for the chosen option; empty when there is none. */

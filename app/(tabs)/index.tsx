@@ -22,7 +22,7 @@ import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { ScreenHero } from '../../src/components/ScreenHero';
 import { SadaqahQuickCard } from '../../src/components/SadaqahQuickCard';
 import { TasbihCard } from '../../src/components/TasbihCard';
-import { ROTATING_DUAS, formatDua } from '../../src/data/duas';
+import { ROTATING_DUAS, duaFor } from '../../src/data/duas';
 import { useDuaRotation } from '../../src/hooks/useDuaRotation';
 import { useActiveMemorial, useActiveTasbih, useMemorialStore } from '../../src/store/useMemorialStore';
 import {themedStyles, colors, fonts, direction, activeTextDirection, activeTextAlign} from '../../src/theme';
@@ -123,7 +123,7 @@ export default function HomeScreen() {
 
   const rotating = ROTATING_DUAS[duaState.index % ROTATING_DUAS.length] ?? ROTATING_DUAS[0];
   const duaText = rotating
-    ? formatDua(rotating.text, memorial?.gender ?? 'male', memorial?.name)
+    ? duaFor(rotating, memorial?.gender ?? 'male', memorial?.name)
     : '';
 
   const handleCopy = async () => {
@@ -176,6 +176,8 @@ export default function HomeScreen() {
     }
     closeSwitcher();
   };
+
+  console.info('app direction ==========>>', activeTextDirection())
 
   const handleDeleteMemorial = async (id: string) => {
     const target = memorials.find((item) => item.id === id);

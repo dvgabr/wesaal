@@ -13,7 +13,8 @@ import { ar } from 'date-fns/locale';
 import { HIJRI_MONTHS, type HijriParts } from './hijri';
 import { dayCountLabel } from './remembrance';
 import { SHARE_BRAND, SHARE_COPYRIGHT, relationshipWithPronoun } from './shareText';
-import { genderize, type Gender } from './text';
+import type { Gender } from './text';
+import { MERCY_DUA } from './memorialCard';
 
 export interface MemorialShareInput {
   name: string;
@@ -86,10 +87,7 @@ export function composeMemorialShare(input: MemorialShareInput): string {
     .join(' — ');
   const passingLine = passing ? `الرحيل: ${passing}` : '';
 
-  const mercy = genderize(
-    'اللهم ارحم{hu} واغفر {himHer} واجعل قبر{hu} روضة من رياض الجنة.',
-    input.gender,
-  );
+  const mercy = MERCY_DUA[input.gender];
 
   return [opening, elapsed, passingLine, mercy, `${SHARE_BRAND} · ${SHARE_COPYRIGHT}`]
     .filter((line) => Boolean(line))

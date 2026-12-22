@@ -39,7 +39,7 @@ let activePalette: Palette = lightColors;
  * its full stop at the end of the line, and the same sentence in Arabic is
  * right aligned. Nothing else in the theme depends on it.
  */
-let activeDirection: 'rtl' | 'ltr' = 'rtl';
+let activeDirection: 'ltr' | 'rtl' = 'rtl';
 
 export function setActiveTheme(theme: 'light' | 'night'): void {
   activePalette = theme === 'night' ? nightColors : lightColors;

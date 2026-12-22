@@ -4,7 +4,7 @@
  */
 import { randomBytes } from 'node:crypto';
 
-import { CATEGORIES, DUAS, ROTATING_DUAS, SHARE_CARDS, duaReference, formatDua } from '../src/data/duas';
+import { CATEGORIES, DUAS, ROTATING_DUAS, SHARE_CARDS, duaFor, duaReference, formatDua } from '../src/data/duas';
 import {
   MAX_CUSTOM_LINE,
   REMINDER_COPIES,
@@ -220,23 +220,23 @@ const NAMES = { male: 'محمد', female: 'فاطمة' } as const;
 for (const dua of [...DUAS, ...ROTATING_DUAS]) {
   const label = 'id' in dua ? dua.id : 'rot';
   for (const gender of genders) {
-    const text = genderize(dua.text, gender, NAMES[gender]);
+    const text = duaFor(dua, gender, NAMES[gender]);
     check(`dua ${label} clean (${gender})`, !text.includes('{'), text.slice(0, 60));
   }
 }
 
 // A display name can itself be a relationship word («أبي», «جدتي»). No sentence
 // may then treat the deceased as a man when the gender says otherwise.
-const c3FemaleAsFather = genderize(DUAS.find((dua) => dua.id === 'c3')!.text, 'female', 'أبي');
+const c3FemaleAsFather = duaFor(DUAS.find((dua) => dua.id === 'c3')!, 'female', 'أبي');
 check('female deceased named «أبي» is still feminine', c3FemaleAsFather.startsWith('اللهم إنها') && !c3FemaleAsFather.includes('إن أبي'), c3FemaleAsFather.slice(0, 40));
-const c3MaleAsFather = genderize(DUAS.find((dua) => dua.id === 'c3')!.text, 'male', 'أبي');
+const c3MaleAsFather = duaFor(DUAS.find((dua) => dua.id === 'c3')!, 'male', 'أبي');
 check('male deceased named «أبي» is masculine', c3MaleAsFather.startsWith('اللهم إنه'), c3MaleAsFather.slice(0, 40));
 
-const femaleC1 = genderize(DUAS[0]!.text, 'female');
+const femaleC1 = duaFor(DUAS[0]!, 'female');
 check('female dua uses لها وارحمها', femaleC1.includes('اغفر لها وارحمها'));
-const femaleC3 = genderize(DUAS.find((dua) => dua.id === 'c3')!.text, 'female', 'فاطمة');
+const femaleC3 = duaFor(DUAS.find((dua) => dua.id === 'c3')!, 'female', 'فاطمة');
 check('female adapted dua opens with إنها', femaleC3.startsWith('اللهم إنها في ذمّتِك'), femaleC3.slice(0, 40));
-const maleC3 = genderize(DUAS.find((dua) => dua.id === 'c3')!.text, 'male', 'محمد');
+const maleC3 = duaFor(DUAS.find((dua) => dua.id === 'c3')!, 'male', 'محمد');
 check('male adapted dua opens with إنه', maleC3.startsWith('اللهم إنه في ذمّتِك'), maleC3.slice(0, 40));
 
 // ── Provenance labels ───────────────────────────────────────────────────────
@@ -246,10 +246,10 @@ const c3 = DUAS.find((dua) => dua.id === 'c3')!;
 check('adaptation is labelled', duaReference(c3).includes('بصياغة معدّلة'), duaReference(c3));
 const c1 = DUAS.find((dua) => dua.id === 'c1')!;
 check('verbatim male render is «بلفظه»', duaReference(c1, 'male').includes('بلفظه') && duaReference(c1, 'male').includes('رواه مسلم'), duaReference(c1, 'male'));
-check('verbatim female render is a pronoun adaptation', duaReference(c1, 'female').includes('بتعديل الضمائر') && !duaReference(c1, 'female').includes('بلفظه'), duaReference(c1, 'female'));
+check('verbatim feminine copy is marked as a re-wording', duaReference(c1, 'female').includes('بصياغة'), duaReference(c1, 'female'));
 check('token-free excerpt is not labelled as a pronoun change', duaReference(c2, 'female') === duaReference(c2, 'male'), duaReference(c2, 'female'));
 const c4 = DUAS.find((dua) => dua.id === 'c4')!;
-check('gendered excerpt carries both labels', duaReference(c4, 'female').includes('مقتطف') && duaReference(c4, 'female').includes('بتعديل الضمائر'), duaReference(c4, 'female'));
+check('gendered excerpt carries both labels', duaReference(c4, 'female').includes('مقتطف') && duaReference(c4, 'female').includes('بصياغة'), duaReference(c4, 'female'));
 check('excerpt without gendered tokens stays plain (male)', duaReference(c2, 'male') === 'رواه الترمذي · مقتطف', duaReference(c2, 'male'));
 const unsourced = DUAS.find((dua) => dua.id === 'c6')!;
 check('unsourced prayer has no reference', duaReference(unsourced, 'female') === '', duaReference(unsourced, 'female'));
@@ -264,28 +264,27 @@ check('five share cards', SHARE_CARDS.length === 5, String(SHARE_CARDS.length));
 for (const card of SHARE_CARDS) {
   // The four relationship cards are fixed and already gendered; the general
   // one carries tokens so it can follow whoever the memorial is for.
-  const tokenFree = card.id !== 'all';
   check(
-    `share card ${card.id} ${tokenFree ? 'has no gender tokens' : 'carries gender tokens'}`,
-    tokenFree ? !card.text.includes('{') : card.text.includes('{hu}'),
-    card.text.slice(0, 40),
+    `share card ${card.id} has both authored forms`,
+    Boolean(card.male && card.female) && !/[{}]/.test(card.male) && !/[{}]/.test(card.female),
+    card.male.slice(0, 40),
   );
-  check(`share card ${card.id} names the app's prayer`, card.text.startsWith('اللهم اغفر'), card.text.slice(0, 30));
+  check(`share card ${card.id} names the app's prayer`, card.male.startsWith('اللهم اغفر'), card.male.slice(0, 30));
 }
 check(
   'mother card is feminine and father card masculine',
-  SHARE_CARDS.find((card) => card.id === 'mother')!.text.includes('وارحمها') &&
-    SHARE_CARDS.find((card) => card.id === 'father')!.text.includes('وارحمه'),
+  SHARE_CARDS.find((card) => card.id === 'mother')!.female.includes('وارحمها') &&
+    SHARE_CARDS.find((card) => card.id === 'father')!.male.includes('وارحمه'),
 );
 const sisterCard = SHARE_CARDS.find((card) => card.id === 'sister')!;
-const copied = composeShareText(sisterCard.text, 'دعاء عام');
-check('copied text keeps the dua', copied.startsWith(sisterCard.text), copied.slice(0, 40));
+const copied = composeShareText(sisterCard.female, 'دعاء عام');
+check('copied text keeps the dua', copied.startsWith(sisterCard.female), copied.slice(0, 40));
 check('copied text keeps the reference', copied.includes('دعاء عام'));
 check('copied text carries the app copyright', copied.includes('© وصال') && copied.includes('وصال'), copied);
 check(
   'copied text without a reference still carries the copyright',
-  composeShareText(sisterCard.text).endsWith('وصال · © وصال'),
-  composeShareText(sisterCard.text),
+  composeShareText(sisterCard.female).endsWith('وصال · © وصال'),
+  composeShareText(sisterCard.female),
 );
 // the card's heading and date, as the reference card writes them
 check(
@@ -338,15 +337,15 @@ check(
 
 check(
   'sister card is feminine and brother card masculine',
-  SHARE_CARDS.find((card) => card.id === 'sister')!.text.includes('وارحمها') &&
-    SHARE_CARDS.find((card) => card.id === 'brother')!.text.includes('وارحمه'),
+  SHARE_CARDS.find((card) => card.id === 'sister')!.female.includes('وارحمها') &&
+    SHARE_CARDS.find((card) => card.id === 'brother')!.male.includes('وارحمه'),
 );
 
 // the contract's named API: formatDua is the same render as genderize
-check('formatDua is exported and matches genderize', formatDua(c1.text, 'female', 'فاطمة') === genderize(c1.text, 'female', 'فاطمة'), formatDua(c1.text, 'female', 'فاطمة'));
-check('formatDua fills the name token', formatDua(DUAS.find((dua) => dua.text.includes('{name}'))!.text, 'male', 'أبي').includes('أبي'), 'name');
-check('formatDua leaves a token-free dua untouched', formatDua(c2.text, 'female') === c2.text, formatDua(c2.text, 'female'));
-check('formatDua keeps a masculine render masculine', formatDua(c1.text, 'male').includes('وارحمه') && !formatDua(c1.text, 'male').includes('وارحمها'), formatDua(c1.text, 'male'));
+check('formatDua is exported and matches genderize', formatDua(c1.female, 'female', 'فاطمة') === genderize(c1.female, 'female', 'فاطمة'), formatDua(c1.female, 'female', 'فاطمة'));
+check('formatDua fills the name token', formatDua(DUAS.find((dua) => dua.male.includes('{name}'))!.male, 'male', 'أبي').includes('أبي'), 'name');
+check('formatDua leaves a token-free dua untouched', formatDua(c2.female, 'female') === c2.female, formatDua(c2.female, 'female'));
+check('formatDua keeps a masculine render masculine', formatDua(c1.male, 'male').includes('وارحمه') && !formatDua(c1.male, 'male').includes('وارحمها'), formatDua(c1.male, 'male'));
 
 // ── Gender, end to end: no feminine word may reach a masculine memorial ─────
 // The two lists are words that point at the person remembered, never neutral
@@ -369,13 +368,13 @@ const MASCULINE_WORDS = [
   'أنزله', 'أسكنه', 'شفيعيه', 'لسانه', 'صحائفه', 'سيرته', 'روحه', 'أثره', 'مقامه',
 ];
 
-const everyPrayer = [
-  ...DUAS.map((dua) => ({ id: dua.id, text: dua.text })),
-  ...ROTATING_DUAS.map((dua, index) => ({ id: `rotating-${index}`, text: dua.text })),
+const everyPrayer: { id: string; male: string; female: string }[] = [
+  ...DUAS.map((dua) => ({ id: dua.id, male: dua.male, female: dua.female })),
+  ...ROTATING_DUAS.map((dua, index) => ({ id: `rotating-${index}`, male: dua.male, female: dua.female })),
 ];
 
 const feminineLeaks = everyPrayer
-  .filter((prayer) => FEMININE_WORDS.some((word) => hasWord(formatDua(prayer.text, 'male', 'محمد'), word)))
+  .filter((prayer) => FEMININE_WORDS.some((word) => hasWord(duaFor(prayer, 'male', 'محمد'), word)))
   .map((prayer) => prayer.id);
 check(
   'no prayer carries a feminine pronoun when it is for a man',
@@ -384,7 +383,7 @@ check(
 );
 
 const masculineLeaks = everyPrayer
-  .filter((prayer) => MASCULINE_WORDS.some((word) => hasWord(formatDua(prayer.text, 'female', 'فاطمة'), word)))
+  .filter((prayer) => MASCULINE_WORDS.some((word) => hasWord(duaFor(prayer, 'female', 'فاطمة'), word)))
   .map((prayer) => prayer.id);
 check(
   'no prayer carries a masculine pronoun when it is for a woman',
@@ -394,7 +393,7 @@ check(
 
 check(
   'every token is resolved before the text is shown',
-  everyPrayer.every((prayer) => !formatDua(prayer.text, 'male', 'محمد').includes('{')),
+  everyPrayer.every((prayer) => !duaFor(prayer, 'male', 'محمد').includes('{')),
 );
 
 // A pronoun that was typed into the template as well as added by the token
@@ -403,8 +402,8 @@ const doubled = ['إليهه', 'إليهاها', 'بهه', 'بهاها'];
 check(
   'no prayer repeats the attached pronoun',
   everyPrayer.every((prayer) => {
-    const male = formatDua(prayer.text, 'male', 'محمد');
-    const female = formatDua(prayer.text, 'female', 'فاطمة');
+    const male = duaFor(prayer, 'male', 'محمد');
+    const female = duaFor(prayer, 'female', 'فاطمة');
     return doubled.every((bad) => !male.includes(bad) && !female.includes(bad));
   }),
 );
@@ -412,17 +411,17 @@ check(
 const generalCard = SHARE_CARDS.find((card) => card.id === 'all')!;
 check(
   'the general card follows the memorial gender',
-  formatDua(generalCard.text, 'male').includes('وارحمه') &&
-    formatDua(generalCard.text, 'female').includes('وارحمها') &&
-    formatDua(generalCard.text, 'male').includes('وحدته') &&
-    formatDua(generalCard.text, 'female').includes('وحدتها'),
-  formatDua(generalCard.text, 'male'),
+  duaFor(generalCard, 'male').includes('وارحمه') &&
+    duaFor(generalCard, 'female').includes('وارحمها') &&
+    duaFor(generalCard, 'male').includes('وحدته') &&
+    duaFor(generalCard, 'female').includes('وحدتها'),
+  duaFor(generalCard, 'male'),
 );
 check(
   'the relationship cards keep their own gender',
-  SHARE_CARDS.find((card) => card.id === 'mother')!.text.includes('لأمي') &&
-    SHARE_CARDS.find((card) => card.id === 'father')!.text.includes('لأبي') &&
-    !SHARE_CARDS.find((card) => card.id === 'mother')!.text.includes('{'),
+  SHARE_CARDS.find((card) => card.id === 'mother')!.female.includes('لأمي') &&
+    SHARE_CARDS.find((card) => card.id === 'father')!.male.includes('لأبي') &&
+    !/[{}]/.test(SHARE_CARDS.find((card) => card.id === 'mother')!.female),
 );
 
 // ── Arabic counts read correctly after a verb ──────────────────────────────

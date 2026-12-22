@@ -14,7 +14,7 @@ import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDime
 import { captureRef } from 'react-native-view-shot';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SHARE_CARDS, formatDua } from '../data/duas';
+import { SHARE_CARDS, duaFor } from '../data/duas';
 import { colors, fonts, radii, rtl, themedStyles, activeTextDirection, activeTextAlign} from '../theme';
 import { successFeedback } from '../utils/haptics';
 import {
@@ -505,7 +505,7 @@ export function ShareableDuaCard({
   // A ready-made card is written with the same tokens as the rest of the
   // prayers, so «لمن أحب» follows the memorial's gender; the relationship
   // cards (لأمي، لأبي…) carry no tokens and stay exactly as they are.
-  const cardText = chosen ? formatDua(chosen.text, gender) : text;
+  const cardText = chosen ? duaFor(chosen, gender) : text;
   const cardTitle = shareCardHeading({
     relationship,
     name,
